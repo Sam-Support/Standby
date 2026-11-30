@@ -8,6 +8,10 @@
  *   npx tsx scripts/build-salons-2027.ts           # écrit scripts/data/salons-2027.xlsx
  *   npx tsx scripts/build-salons-2027.ts --check   # et l'importe dans une base locale jetable, logos compris
  *
+ * Les salons déjà au calendrier de production sous un autre nom (champ `online` : nom affiché en ligne, relevé du
+ * 1er décembre 2026) vont dans la feuille « Déjà en ligne », que l'import ne lit pas : l'import n'écarte que les noms
+ * identiques, ils seraient sinon en double. Refaire ce relevé si des salons ont été ajoutés en ligne depuis.
+ *
  * Import en production : /admin/salons → « Importer un fichier », avec ce fichier relu (les salons déjà présents
  * sont ignorés ; les logos sont téléchargés après l'import, puis par la tâche planifiée).
  */
@@ -39,7 +43,11 @@ type Salon = {
   checkedOn: string | null;
   note?: string;
   logoNote?: string;
+  /** déjà au calendrier de production, sous ce nom */
+  online?: string;
 };
+
+const ONLINE_SHEET = "Déjà en ligne";
 
 const DIR = path.join(__dirname, "data");
 const SOURCE = path.join(DIR, "salons-2027.json");
@@ -64,7 +72,8 @@ function check(list: Salon[]) {
   if (problems.length) throw new Error(`Fichier des salons invalide :\n- ${problems.join("\n- ")}`);
 }
 
-async function build(list: Salon[]) {
+async function build(all: Salon[]) {
+  const list = all.filter((e) => !e.online);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load((await buildEventsTemplate()) as unknown as ArrayBuffer);
   const ws = wb.getWorksheet(EVENTS_SHEET)!;
@@ -103,11 +112,40 @@ async function build(list: Salon[]) {
     if (remark) row.getCell(14).font = { color: { argb: "FFB45309" } };
   });
   ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1 + list.length, column: 14 } };
+
+  // salons déjà au calendrier : pour la relecture seulement (l'import ne lit que la feuille de saisie)
+  const online = all.filter((e) => e.online);
+  const sheet = wb.addWorksheet(ONLINE_SHEET, { views: [{ state: "frozen", ySplit: 2 }] });
+  sheet.columns = [
+    { header: "Nom dans ce fichier", width: 44 },
+    { header: "Nom en ligne", width: 36 },
+    { header: "Ville", width: 16 },
+    { header: "Début", width: 12, style: { numFmt: "yyyy-mm-dd" } },
+    { header: "Fin", width: 12, style: { numFmt: "yyyy-mm-dd" } },
+    { header: "Logo (URL)", width: 40 },
+    { header: "Source", width: 48 },
+  ];
+  sheet.spliceRows(1, 0, [`Déjà au calendrier du site (relevé du 1er décembre 2026) : non importés. ${online.length} salons.`]);
+  sheet.getRow(1).font = { bold: true, color: { argb: "FFB45309" } };
+  sheet.getRow(2).font = { bold: true };
+  online.forEach((e, i) => {
+    const row = sheet.getRow(3 + i);
+    [
+      e.name,
+      e.online!,
+      e.city,
+      date(e.start),
+      date(e.end),
+      e.logoUrl ? { text: e.logoUrl, hyperlink: e.logoUrl } : null,
+      { text: e.source, hyperlink: e.source },
+    ].forEach((v, c) => (row.getCell(c + 1).value = v));
+  });
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
 /** Essai à blanc : le fichier passe par le même chemin que « Importer un fichier » de /admin/salons. */
-async function dryRun(buffer: Buffer, list: Salon[]) {
+async function dryRun(buffer: Buffer, all: Salon[]) {
+  const list = all.filter((e) => !e.online);
   const db = await createPgliteDb(null, false);
   const [admin] = await db
     .insert(s.profiles)
@@ -149,11 +187,12 @@ async function main() {
   check(list);
   const buffer = await build(list);
   fs.writeFileSync(OUT, buffer);
-  const foires = list.filter((e) => e.kind === "foire").length;
+  const fresh = list.filter((e) => !e.online);
+  const foires = fresh.filter((e) => e.kind === "foire").length;
   console.log(
-    `${path.relative(process.cwd(), OUT)} : ${list.length} événements (${list.length - foires} salons, ${foires} foires), ` +
-      `${new Set(list.map((e) => e.city)).size} villes, ${list.filter((e) => e.logoUrl).length} logos, ` +
-      `${list.filter((e) => !e.checkedOn).length} dates à revérifier.`,
+    `${path.relative(process.cwd(), OUT)} : ${fresh.length} événements à importer (${fresh.length - foires} salons, ${foires} foires), ` +
+      `${new Set(fresh.map((e) => e.city)).size} villes, ${fresh.filter((e) => e.logoUrl).length} logos, ` +
+      `${fresh.filter((e) => !e.checkedOn).length} dates à revérifier ; ${list.length - fresh.length} déjà en ligne (feuille « ${ONLINE_SHEET} »).`,
   );
   if (process.argv.includes("--check") && !(await dryRun(buffer, list))) process.exitCode = 1;
 }
