@@ -20,6 +20,10 @@ import { home } from "./messages/home";
 import { translateInvoiceText } from "./messages/invoice";
 import { notices } from "./messages/notices";
 import { pages } from "./messages/pages";
+import { proposals } from "./messages/proposals";
+import { profileFields } from "./messages/profile-fields";
+import { catalog } from "./messages/catalog";
+import { features } from "./messages/features";
 import { signup } from "./messages/signup";
 
 describe("adresses localisées", () => {
@@ -71,7 +75,7 @@ describe("dictionnaires", () => {
   const empty = (v: unknown, path: string): string[] =>
     typeof v === "string" ? (v.trim() || path.endsWith("frenchPrevails") ? [] : [path]) : Array.isArray(v) || (v && typeof v === "object") ? Object.entries(v as object).flatMap(([k, x]) => empty(x, `${path}.${k}`)) : [];
 
-  it.each(Object.entries({ account, booking, common, company, freelancer, home, pages, signup }))("%s : aucune traduction vide", (_, m) => {
+  it.each(Object.entries({ account, booking, catalog, common, company, features, freelancer, home, pages, profileFields, proposals, signup }))("%s : aucune traduction vide", (_, m) => {
     expect([...empty(m.en, "en"), ...empty(m.es, "es")]).toEqual([]);
   });
 

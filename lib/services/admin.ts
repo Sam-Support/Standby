@@ -1,10 +1,13 @@
 import { and, count, countDistinct, eq, gte, inArray, isNotNull, sql, sum } from "drizzle-orm";
+import { assertPublicUrl } from "@/lib/remote-image";
+import { listDays, todayIso } from "@/lib/format";
+import { publicEvent } from "@/lib/event-filters";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { PRICING_DEFAULTS } from "@/lib/domain";
 import { imageSize } from "@/lib/logo";
 import { audit, notify } from "@/lib/notify";
-import { putFile } from "@/lib/storage";
+import { putFile, deleteFile } from "@/lib/storage";
 
 export class AdminError extends Error {}
 
@@ -48,6 +51,10 @@ export type EventInput = {
   published: boolean;
   verified: boolean;
   logoAuthorized: boolean;
+  /** date de vérification sur le site officiel (import), sinon aujourd'hui si `verified` */
+  verifiedOn?: string | null;
+  /** logo officiel à télécharger (import, fiche du salon) ; absent = inchangé */
+  logoSourceUrl?: string | null;
 };
 
 function checkEvent(e: EventInput) {
@@ -71,8 +78,9 @@ export async function saveEvent(db: Db, adminId: string, id: string | null, e: E
     siteUrl: httpUrl(e.siteUrl),
     color: /^#[0-9a-fA-F]{6}$/.test(e.color ?? "") ? e.color! : "#FFCD4A",
     published: e.published,
-    verifiedOn: e.verified ? new Date().toISOString().slice(0, 10) : null,
+    verifiedOn: e.verifiedOn && ISO.test(e.verifiedOn) ? e.verifiedOn : e.verified ? new Date().toISOString().slice(0, 10) : null,
     logoAuthorized: e.logoAuthorized,
+    ...(e.logoSourceUrl !== undefined ? { logoSourceUrl: e.logoSourceUrl?.trim() || null, logoFetchError: null } : {}),
   };
   let eventId = id;
   if (id) {
@@ -80,7 +88,8 @@ export async function saveEvent(db: Db, adminId: string, id: string | null, e: E
     if (!cur) throw new AdminError("Salon introuvable.");
     await db
       .update(s.events)
-      .set({ ...values, verifiedOn: e.verified ? (cur.verifiedOn ?? values.verifiedOn) : null })
+      // un salon proposé par une entreprise n'est publié que par « Valider et publier » (Salons proposés)
+      .set({ ...values, published: cur.reviewStatus === "valide" ? values.published : false, verifiedOn: e.verified ? (cur.verifiedOn ?? values.verifiedOn) : null })
       .where(eq(s.events.id, id));
   } else {
     let slug = slugify(`${e.name}-${e.startsOn.slice(0, 4)}`);
@@ -89,23 +98,93 @@ export async function saveEvent(db: Db, adminId: string, id: string | null, e: E
     const [created] = await db.insert(s.events).values({ slug, ...values }).returning();
     eventId = created.id;
   }
-  if (logo) {
-    const ext = logo.name.split(".").pop() ?? "";
-    const size = imageSize(logo.data, ext);
-    if (!size) throw new AdminError("Logo illisible : déposez un PNG, JPG, WebP ou SVG valide.");
-    const key = `public/events/${eventId}-${Date.now()}.${ext}`;
-    await putFile(key, logo.data, logo.name);
-    await db
-      .update(s.events)
-      .set({ logoPath: key, logoWidth: Math.round(size.width), logoHeight: Math.round(size.height) })
-      .where(eq(s.events.id, eventId!));
-  }
+  if (logo) await storeEventLogo(db, eventId!, logo.data, (logo.name.split(".").pop() ?? "").toLowerCase());
   await audit(db, adminId, id ? "event.update" : "event.create", "event", eventId!, { name: values.name });
   return eventId!;
 }
 
+type EventRow = typeof s.events.$inferSelect;
+
+/** Prévient l'entreprise qui a proposé le salon (lien vers sa réservation en cours quand le salon est validé). */
+async function notifyProposer(db: Db, e: EventRow, text: Parameters<typeof notify>[2] extends infer N ? (N extends { t: infer T } ? T : never) : never, validated: boolean) {
+  if (!e.submittedByCompanyId) return;
+  const [c] = await db.select({ ownerId: s.companies.ownerId }).from(s.companies).where(eq(s.companies.id, e.submittedByCompanyId));
+  if (!c) return;
+  let link = "/entreprise";
+  if (validated) {
+    const [draft] = await db
+      .select({ id: s.bookings.id })
+      .from(s.bookings)
+      .where(and(eq(s.bookings.eventId, e.id), eq(s.bookings.companyId, e.submittedByCompanyId), eq(s.bookings.status, "brouillon")))
+      .limit(1);
+    link = draft ? `/reserver/${draft.id}/recap` : `/reserver/nouveau?salon=${e.slug}`;
+  }
+  await notify(db, c.ownerId, { t: text, link });
+}
+
+/** Salon proposé par une entreprise : vérifié par l'équipe, il est publié et la réservation peut partir. */
+export async function validateProposedEvent(db: Db, adminId: string, id: string, opts: { verified: boolean }) {
+  const [e] = await db.select().from(s.events).where(eq(s.events.id, id));
+  if (!e) throw new AdminError("Salon introuvable.");
+  if (e.reviewStatus !== "en_attente") throw new AdminError("Ce salon n’est plus en attente de validation.");
+  await db
+    .update(s.events)
+    .set({ reviewStatus: "valide", published: true, reviewNote: null, reviewedAt: new Date(), reviewedBy: adminId, ...(opts.verified ? { verifiedOn: todayIso() } : {}) })
+    .where(eq(s.events.id, id));
+  await audit(db, adminId, "event.validate", "event", id, { name: e.name });
+  await notifyProposer(db, e, (n) => n.eventValidated({ name: e.name }), true);
+}
+
+/**
+ * Salon proposé refusé, avec un motif transmis à l'entreprise. Doublon d'un salon publié : les réservations en cours
+ * y sont rattachées (jours d'ouverture du salon existant, sélection relancée).
+ */
+export async function refuseProposedEvent(db: Db, adminId: string, id: string, reason: string, replacementId?: string | null) {
+  const motive = reason.trim().slice(0, 500);
+  if (!motive) throw new AdminError("Indiquez le motif du refus : il est transmis à l’entreprise.");
+  const [e] = await db.select().from(s.events).where(eq(s.events.id, id));
+  if (!e) throw new AdminError("Salon introuvable.");
+  if (e.reviewStatus !== "en_attente") throw new AdminError("Ce salon n’est plus en attente de validation.");
+  let replacement: EventRow | null = null;
+  if (replacementId) {
+    [replacement] = await db.select().from(s.events).where(and(eq(s.events.id, replacementId), publicEvent()));
+    if (!replacement) throw new AdminError("Salon de remplacement introuvable ou non publié.");
+    const drafts = await db.select({ id: s.bookings.id }).from(s.bookings).where(and(eq(s.bookings.eventId, id), eq(s.bookings.status, "brouillon")));
+    for (const d of drafts) {
+      await db.delete(s.assignments).where(and(eq(s.assignments.bookingId, d.id), eq(s.assignments.status, "selectionne")));
+      await db.update(s.bookings).set({ eventId: replacement.id, days: listDays(replacement.startsOn, replacement.endsOn) }).where(eq(s.bookings.id, d.id));
+    }
+  }
+  await db.update(s.events).set({ reviewStatus: "refuse", published: false, reviewNote: motive, reviewedAt: new Date(), reviewedBy: adminId }).where(eq(s.events.id, id));
+  await audit(db, adminId, "event.refuse", "event", id, { name: e.name, replacement: replacement?.name ?? null });
+  const name = replacement?.name ?? null;
+  await notifyProposer(db, e, (n) => n.eventRefused({ name: e.name, reason: motive, replacement: name }), false);
+}
+
+/**
+ * Enregistre le logo d'un salon (dépôt dans l'admin ou téléchargement depuis le site de l'organisateur) : dimensions
+ * lues pour la règle d'affichage (LOGO_RULES), ancien fichier supprimé.
+ */
+export async function storeEventLogo(db: Db, eventId: string, data: Buffer, ext: string) {
+  const size = imageSize(data, ext);
+  if (!size) throw new AdminError("Logo illisible : déposez un PNG, JPG, WebP ou SVG valide.");
+  const [cur] = await db.select({ logoPath: s.events.logoPath }).from(s.events).where(eq(s.events.id, eventId));
+  const key = `public/events/${eventId}-${Date.now()}.${ext}`;
+  await putFile(key, data, `logo.${ext}`);
+  await db
+    .update(s.events)
+    .set({ logoPath: key, logoWidth: Math.round(size.width), logoHeight: Math.round(size.height), logoFetchError: null })
+    .where(eq(s.events.id, eventId));
+  if (cur?.logoPath && cur.logoPath !== key) await deleteFile(cur.logoPath).catch(() => undefined);
+  return size;
+}
+
+/** Retrait du logo (par exemple à la demande de l'organisateur) : le nom du salon s'affiche sur sa couleur. */
 export async function removeEventLogo(db: Db, adminId: string, id: string) {
-  await db.update(s.events).set({ logoPath: null, logoWidth: null, logoHeight: null }).where(eq(s.events.id, id));
+  const [cur] = await db.select({ logoPath: s.events.logoPath }).from(s.events).where(eq(s.events.id, id));
+  // l'adresse source est oubliée aussi : le logo ne revient pas à la prochaine récupération automatique
+  await db.update(s.events).set({ logoPath: null, logoWidth: null, logoHeight: null, logoSourceUrl: null, logoFetchError: null }).where(eq(s.events.id, id));
+  if (cur?.logoPath) await deleteFile(cur.logoPath).catch(() => undefined);
   await audit(db, adminId, "event.logo_remove", "event", id);
 }
 
@@ -125,16 +204,39 @@ export async function importEventsCsv(db: Db, adminId: string, text: string) {
     return i >= 0 ? (row[i] ?? "").trim().replace(/^"|"$/g, "") : "";
   };
   const errors: string[] = [];
-  let created = 0;
+  const warnings: string[] = [];
+  const createdIds: string[] = [];
+  const today = new Date().toISOString().slice(0, 10);
   for (const { line, n } of lines.slice(1)) {
     const row = line.split(sep);
     const kind = slugify(col(row, "type", "kind")) === "foire" ? "foire" : "salon";
+    const name = col(row, "nom", "name");
+    const startsOn = col(row, "debut", "date-debut", "start");
+    // ré-import du même fichier (par exemple après une interruption) : les salons déjà créés sont ignorés
+    if (name && ISO.test(startsOn)) {
+      const [dup] = await db.select({ id: s.events.id }).from(s.events).where(eq(s.events.slug, slugify(`${name}-${startsOn.slice(0, 4)}`)));
+      if (dup) {
+        warnings.push(`Ligne ${n} : déjà au calendrier, ignorée`);
+        continue;
+      }
+    }
+    let logoSourceUrl: string | null = null;
+    const logo = col(row, "logo-url", "logo");
+    if (logo) {
+      try {
+        logoSourceUrl = assertPublicUrl(logo).toString();
+      } catch (e) {
+        warnings.push(`Ligne ${n} : logo ignoré (${e instanceof Error ? e.message : "adresse invalide"})`);
+      }
+    }
+    const checked = col(row, "verifie-le", "verified-on");
     try {
-      await saveEvent(db, adminId, null, {
-        name: col(row, "nom", "name"),
+      const id = await saveEvent(db, adminId, null, {
+        name,
         kind,
         city: col(row, "ville", "city"),
-        startsOn: col(row, "debut", "date-debut", "start"),
+        venue: col(row, "lieu", "venue"),
+        startsOn,
         endsOn: col(row, "fin", "date-fin", "end"),
         setupOn: col(row, "montage", "setup") || null,
         sector: col(row, "secteur", "sector"),
@@ -142,14 +244,16 @@ export async function importEventsCsv(db: Db, adminId: string, text: string) {
         siteUrl: col(row, "site", "url") || null,
         published: true,
         verified: false,
+        verifiedOn: ISO.test(checked) && checked <= today ? checked : null,
         logoAuthorized: false,
+        logoSourceUrl,
       });
-      created++;
+      createdIds.push(id);
     } catch (e) {
       errors.push(`Ligne ${n} : ${e instanceof Error ? e.message : "erreur"}`);
     }
   }
-  return { created, errors };
+  return { created: createdIds.length, errors, warnings, createdIds };
 }
 
 export async function setPricing(db: Db, adminId: string, key: string, value: number, effectiveFrom: Date) {
@@ -194,6 +298,7 @@ export async function dashboardStats(db: Db) {
     unfilled = seats.filter((x) => Number(x.qty) > (taken.find((t) => t.bookingId === x.bookingId)?.n ?? 0)).length;
   }
   const [pendingDocs] = await db.select({ n: count() }).from(s.freelancerDocuments).where(eq(s.freelancerDocuments.status, "en_attente"));
+  const [proposalsPending] = await db.select({ n: count() }).from(s.events).where(eq(s.events.reviewStatus, "en_attente"));
   const [inReview] = await db.select({ n: count() }).from(s.freelancers).where(eq(s.freelancers.status, "en_revue"));
   const [validFreelancers] = await db.select({ n: count() }).from(s.freelancers).where(eq(s.freelancers.status, "valide"));
   const [companies] = await db.select({ n: count() }).from(s.companies);
@@ -207,7 +312,7 @@ export async function dashboardStats(db: Db) {
   const [upcoming] = await db
     .select({ n: count() })
     .from(s.events)
-    .where(and(eq(s.events.published, true), gte(s.events.endsOn, new Date().toISOString().slice(0, 10))));
+    .where(and(publicEvent(), gte(s.events.endsOn, new Date().toISOString().slice(0, 10))));
   return {
     byStatus: Object.fromEntries(byStatus.map((r) => [r.status, r.n])) as Record<string, number>,
     monthHt: Number(rev?.ht ?? 0) - Number(monthCredits?.ht ?? 0),
@@ -219,6 +324,7 @@ export async function dashboardStats(db: Db) {
     failedRefunds: failedRefunds.n,
     unfilledBookings: unfilled,
     pendingDocs: pendingDocs.n,
+    pendingProposals: proposalsPending.n,
     inReview: inReview.n,
     validFreelancers: validFreelancers.n,
     companies: companies.n,

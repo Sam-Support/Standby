@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ACCOUNTS, dismissCookies, expectAccessible, login } from "./helpers";
+import { ACCOUNTS, dismissCookies, expectAccessible, headerFits, login } from "./helpers";
 
 // Téléphone (375 px) : accueil sans carrousel, en-tête compact, aucune page plus large que l'écran.
 
@@ -40,17 +40,20 @@ test.describe("téléphone", () => {
   });
 
   test("tablette : l'en-tête d'un compte connecté tient dans l'écran", async ({ browser }) => {
-    for (const width of [768, 820, 961, 1000, 1101]) {
-      const ctx = await browser.newContext({ viewport: { width, height: 900 }, locale: "fr-FR" });
-      const page = await ctx.newPage();
-      await dismissCookies(page);
-      await login(page, ACCOUNTS.admin);
+    // une seule connexion (limite de tentatives par adresse IP), puis toutes les largeurs
+    const ctx = await browser.newContext({ viewport: { width: 768, height: 900 }, locale: "fr-FR" });
+    const page = await ctx.newPage();
+    await dismissCookies(page);
+    await login(page, ACCOUNTS.admin);
+    for (const width of [768, 820, 961, 1000, 1101, 1180, 1181, 1240, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
       // l'espagnol a les libellés les plus longs (« Administración »)
       await page.goto("/es");
       await expect(page.getByRole("navigation").first()).toBeVisible();
       await noHorizontalScroll(page);
-      await ctx.close();
+      await headerFits(page);
     }
+    await ctx.close();
   });
 
   test("menu de langue compact", async ({ page }) => {
@@ -68,7 +71,12 @@ test.describe("téléphone", () => {
     await page.goto("/entreprise");
     await expect(page.getByRole("link", { name: "Maison Lumen" }).first()).toBeVisible();
     await expect(page.locator(".acct .short")).toHaveText("ML");
-    await expect(page.getByRole("link", { name: "Entreprise", exact: true })).toBeInViewport();
+    // menu replié derrière le bouton « Menu », panneau dans la page
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.locator("#nav-panel").getByRole("link", { name: "Entreprises", exact: true })).toBeInViewport();
+    await expect(page.locator("#nav-panel").getByRole("link", { name: "Entreprises", exact: true })).toHaveAttribute("aria-current", "page");
+    await noHorizontalScroll(page);
+    await page.getByRole("button", { name: "Menu" }).click();
     const kpis = await page.locator(".kpi").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(kpis).size).toBe(1);
     await noHorizontalScroll(page);
@@ -92,7 +100,9 @@ test.describe("téléphone", () => {
     await expectAccessible(page);
     await login(page, ACCOUNTS.commercial);
     await page.goto("/commercial");
-    await expect(page.getByRole("link", { name: "Commercial", exact: true })).toBeInViewport();
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.locator("#nav-panel").getByRole("link", { name: "Indépendants", exact: true })).toBeInViewport();
+    await page.getByRole("button", { name: "Menu" }).click();
     await noHorizontalScroll(page);
     await expectAccessible(page);
   });

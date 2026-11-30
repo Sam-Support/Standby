@@ -253,14 +253,18 @@ Une fois les textes modifiés, fusionnez-les dans `main` : ils sont déployés a
 
 ### 8.2 Le calendrier des salons
 
-- [ ] Dans **`/admin/salons`**, importez le calendrier réel (CSV : `nom;type;ville;debut;fin;montage;secteur;specialite;site`)
-      ou créez les salons un par un.
+- [ ] Dans **`/admin/salons`**, importez le calendrier réel (modèle Excel, ou CSV :
+      `nom;type;ville;debut;fin;montage;secteur;specialite;site;lieu;logo-url;verifie-le`) ou créez les salons un par un.
 - [ ] Vérifiez chaque salon sur le site de l'organisateur, puis cochez « Dates vérifiées ».
-- [ ] **Logos** : ne les affichez qu'avec l'accord écrit de l'organisateur (case dédiée).
+- [ ] **Logos** : affichés dès qu'ils respectent le format, avec ou sans accord écrit de l'organisateur (la case
+      « accord » est une information interne). Les listes portent une mention de non-affiliation ; retirez le logo si
+      un organisateur le demande. ⚖️ À faire valider par l'avocat.
   - Format attendu : au moins 240 × 60 px (le SVG est accepté sans minimum), du carré au bandeau cinq fois
     plus large que haut, sur fond transparent ou blanc.
-  - Un logo hors format, ou sans accord, est remplacé par le nom du salon sur sa couleur. La fiche du salon
-    montre un aperçu et explique pourquoi.
+  - Un logo hors format est remplacé par le nom du salon sur sa couleur. La fiche du salon montre un aperçu et
+    explique pourquoi.
+  - Colonne « Logo (URL) » de l'import ou champ « adresse du logo officiel » de la fiche : le site télécharge le
+    logo (https seulement, 2 Mo au plus, adresses internes refusées) ; une erreur est affichée sur la fiche.
 
 ---
 

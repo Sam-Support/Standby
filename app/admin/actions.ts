@@ -1,16 +1,27 @@
 "use server";
 
+import { fetchMissingLogos } from "@/lib/services/event-logos";
+import { audit } from "@/lib/notify";
 import { authorizeContact } from "@/lib/services/contact";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getDb, schema as s } from "@/db";
-import { eurosToCents, fail, file, parseHours, str, type FormState } from "@/lib/action";
+import { eurosToCents, fail, file, parseHours, str, type FormState, oops, strs } from "@/lib/action";
 import { requireAdmin } from "@/lib/auth/session";
 import { PRICING_DEFAULTS } from "@/lib/domain";
-import { confirmCompanySiret, reviewDocument } from "@/lib/services/accounts";
+import { confirmCompanySiret, reviewDocument, freelancerIdentity, freelancerProfile, freelancerSizes, removeFreelancerPhoto, setFreelancerPhoto } from "@/lib/services/accounts";
 import { eventsWorkbookToCsv } from "@/lib/services/events-template";
-import { importEventsCsv, markMessageHandled, removeEventLogo, saveEvent, setFeaturedFreelancer, setPricing } from "@/lib/services/admin";
+import {
+  importEventsCsv,
+  markMessageHandled,
+  refuseProposedEvent,
+  removeEventLogo,
+  saveEvent,
+  setFeaturedFreelancer,
+  setPricing,
+  validateProposedEvent,
+} from "@/lib/services/admin";
 import { chargeBooking, markPaymentReceived, markPayoutPaid, runPayouts } from "@/lib/services/billing";
 import { advanceBookings } from "@/lib/services/booking";
 import { cancelBooking } from "@/lib/services/cancellation";
@@ -49,9 +60,12 @@ export async function saveEventAction(id: string | null, _: FormState, fd: FormD
         published: fd.get("published") === "on",
         verified: fd.get("verified") === "on",
         logoAuthorized: fd.get("logoAuthorized") === "on",
+        logoSourceUrl: fd.has("logoSourceUrl") ? str(fd, "logoSourceUrl") || null : undefined,
       },
       logo,
     );
+    // adresse du logo officiel indiquée sans fichier : téléchargement tout de suite (erreur visible sur la fiche)
+    if (!logo && str(fd, "logoSourceUrl")) await fetchMissingLogos(await getDb(), { ids: [eventId], retryErrors: true, limit: 1, budgetMs: 15_000 });
   } catch (e) {
     return fail(e);
   }
@@ -77,9 +91,21 @@ export async function importCsvAction(_: FormState, fd: FormData): Promise<FormS
     if (!f) return { error: "Choisissez un fichier CSV ou Excel." };
     // le classeur Excel suit le même import que le CSV (mêmes colonnes, mêmes contrôles)
     const text = f.name.toLowerCase().endsWith(".xlsx") ? await eventsWorkbookToCsv(f.data) : f.data.toString("utf8");
-    const res = await importEventsCsv(await getDb(), admin.id, text);
+    const db = await getDb();
+    const res = await importEventsCsv(db, admin.id, text);
+    // logos officiels : une première série tout de suite, le reste par la tâche planifiée ou le bouton dédié
+    const logos = await fetchMissingLogos(db, { ids: res.createdIds, limit: 60, budgetMs: 40_000 });
     revalidatePath("/", "layout");
-    return res.errors.length ? { error: `${res.created} salon(s) importé(s). ${res.errors.slice(0, 5).join(" · ")}` } : { ok: `${res.created} salon(s) importé(s).` };
+    const summary = [
+      `${res.created} salon(s) importé(s)`,
+      logos.fetched ? `${logos.fetched} logo(s) récupéré(s)` : null,
+      logos.problems.length ? `${logos.problems.length} logo(s) à revoir` : null,
+      logos.remaining ? `${logos.remaining} logo(s) encore à récupérer` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const notes = [...res.errors, ...res.warnings, ...logos.problems.map((p) => `${p.name} : ${p.message}`)];
+    return res.errors.length ? { error: `${summary}. ${notes.slice(0, 6).join(" · ")}` } : { ok: `${summary}.${notes.length ? ` ${notes.slice(0, 6).join(" · ")}` : ""}` };
   } catch (e) {
     return fail(e);
   }
@@ -127,9 +153,10 @@ export async function confirmCompanyAction(companyId: string): Promise<FormState
 
 export async function freelancerStatusAction(freelancerId: string, status: "valide" | "refuse"): Promise<FormState> {
   try {
-    await requireAdmin();
+    const admin = await requireAdmin();
     const db = await getDb();
     await db.update(s.freelancers).set({ status }).where(eq(s.freelancers.id, freelancerId));
+    await audit(db, admin.id, "freelancer.status", "freelancer", freelancerId, { status });
   } catch (e) {
     return fail(e);
   }
@@ -356,6 +383,131 @@ export async function sendTestEmailAction(_: FormState, fd: FormData): Promise<F
     revalidatePath("/admin/emails");
     if (res.status === "echec") return { error: `Échec de l’envoi : ${res.error}` };
     return { ok: res.status === "envoye" ? `E-mail envoyé à ${to} (Resend ${res.id}).` : `Resend n’est pas configuré : e-mail simulé, visible ci-dessous.` };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Salon proposé par une entreprise : publié, l'entreprise peut envoyer sa réservation. */
+export async function validateEventAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    await validateProposedEvent(await getDb(), admin.id, id, { verified: fd.get("verified") === "on" });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Salon validé et publié : l’entreprise est prévenue." };
+}
+
+/** Salon proposé refusé (motif transmis à l'entreprise), éventuellement rattaché à un salon existant. */
+export async function refuseEventAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    await refuseProposedEvent(await getDb(), admin.id, id, str(fd, "reason"), str(fd, "replacement") || null);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Salon refusé : l’entreprise est prévenue." };
+}
+
+// ——— Fiche d'un commercial (/admin/inscrits/[id]) : mêmes contrôles que son propre profil, modifications journalisées ———
+
+async function freelancerById(id: string) {
+  const db = await getDb();
+  const [f] = await db.select().from(s.freelancers).where(eq(s.freelancers.id, id));
+  return { db, f };
+}
+
+export async function adminFreelancerIdentityAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    const { db, f } = await freelancerById(id);
+    if (!f) return oops("Profil introuvable.");
+    const linkedin = str(fd, "linkedin");
+    const instagram = str(fd, "instagram");
+    await freelancerIdentity(db, f.userId, {
+      firstName: str(fd, "firstName"),
+      lastName: str(fd, "lastName"),
+      phone: str(fd, "phone"),
+      city: str(fd, "city"),
+      bio: str(fd, "bio"),
+      // réseaux contrôlés s'il y en a au moins un (les anciens profils peuvent ne pas en avoir)
+      ...(linkedin || instagram ? { linkedin, instagram } : {}),
+      otherCities: strs(fd, "otherCity"),
+      referredBy: str(fd, "referredBy"),
+    });
+    await audit(db, admin.id, "freelancer.admin_update", "freelancer", f.id, { fields: ["identite", "villes", "presentation", "parrainage", "reseaux"] });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/inscrits", "layout");
+  revalidatePath("/");
+  return { ok: "Identité et villes enregistrées." };
+}
+
+export async function adminFreelancerSkillsAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    const { db, f } = await freelancerById(id);
+    if (!f) return oops("Profil introuvable.");
+    await freelancerProfile(db, f, {
+      roles: strs(fd, "roles"),
+      specialties: strs(fd, "specialties"),
+      otherSpecialties: strs(fd, "otherSpecialty"),
+      languages: strs(fd, "languages"),
+      otherLanguage: str(fd, "otherLanguage"),
+      hourlyRateCents: eurosToCents(str(fd, "rate")),
+    });
+    await freelancerSizes(db, f, { top: str(fd, "top"), pants: str(fd, "pants"), shoe: str(fd, "shoe") });
+    await audit(db, admin.id, "freelancer.admin_update", "freelancer", f.id, { fields: ["postes", "specialites", "langues", "tarif", "tailles"] });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/inscrits", "layout");
+  revalidatePath("/");
+  return { ok: "Postes, spécialités, langues, tarif et tailles enregistrés." };
+}
+
+export async function adminFreelancerPhotoAction(id: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    const { db, f } = await freelancerById(id);
+    if (!f) return oops("Profil introuvable.");
+    const photo = await readUpload(file(fd, "photo"), ["png", "jpg", "jpeg", "webp"]);
+    if (!photo) return oops("Choisissez une photo.");
+    await setFreelancerPhoto(db, f.id, photo, admin.id);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/inscrits", "layout");
+  revalidatePath("/");
+  return { ok: "Photo enregistrée." };
+}
+
+export async function adminRemoveFreelancerPhotoAction(id: string): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    const { db, f } = await freelancerById(id);
+    if (!f) return oops("Profil introuvable.");
+    await removeFreelancerPhoto(db, f.id, admin.id);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/inscrits", "layout");
+  revalidatePath("/");
+  return { ok: "Photo retirée." };
+}
+
+/** Logos officiels encore à télécharger (adresse connue) : un lot tout de suite, en reprenant les erreurs si demandé. */
+export async function fetchLogosAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    await requireAdmin();
+    const res = await fetchMissingLogos(await getDb(), { limit: 60, budgetMs: 45_000, retryErrors: fd.get("retry") === "on" });
+    revalidatePath("/", "layout");
+    const notes = res.problems.slice(0, 6).map((p) => `${p.name} : ${p.message}`).join(" · ");
+    return { ok: `${res.fetched} logo(s) récupéré(s)${res.remaining ? `, ${res.remaining} encore à récupérer` : ""}.${notes ? ` ${notes}` : ""}` };
   } catch (e) {
     return fail(e);
   }

@@ -7,6 +7,8 @@ export type MatchCandidate = {
   languages: string[];
   specialties: string[];
   city: string;
+  /** villes où le commercial peut aussi travailler */
+  otherCities?: string[];
   ratingX10: number;
   missionsCount: number;
   acceptRateBps: number;
@@ -29,7 +31,7 @@ export function matchScore(c: MatchCandidate, k: MatchCriteria): { score: number
     specialty: k.specialty && c.specialties.includes(k.specialty) ? MATCH_WEIGHTS.specialty : 0,
     rating: c.ratingX10 > 0 ? (MATCH_WEIGHTS.rating * Math.min(Math.max(c.ratingX10 - 30, 0), 20)) / 20 : MATCH_WEIGHTS.rating / 2,
     experience: (MATCH_WEIGHTS.experience * Math.min(c.missionsCount, 60)) / 60,
-    city: normalizeCity(c.city) === normalizeCity(k.city) ? MATCH_WEIGHTS.city : 0,
+    city: [c.city, ...(c.otherCities ?? [])].some((x) => normalizeCity(x) === normalizeCity(k.city)) ? MATCH_WEIGHTS.city : 0,
     favorite: c.isFavorite ? MATCH_WEIGHTS.favorite : 0,
     reliability: (MATCH_WEIGHTS.reliability * c.acceptRateBps) / 10000,
   };

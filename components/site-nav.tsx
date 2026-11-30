@@ -7,7 +7,7 @@ import { getCurrentCompany, getCurrentUser } from "@/lib/auth/session";
 import { common } from "@/lib/i18n/messages/common";
 import { getLang, getMessages } from "@/lib/i18n/server";
 import { LangSwitch } from "./lang-switch";
-import { NavTabs } from "./nav-tabs";
+import { MainMenu } from "./main-menu";
 
 /** « Maison Lumen » → « ML » (bouton du compte sur petit écran). */
 function initials(label: string) {
@@ -55,9 +55,14 @@ export async function SiteNav() {
         <LogoMark />
         stand-by
       </Link>
-      <NavTabs admin={user?.role === "admin"} />
+      <MainMenu role={user?.role ?? null} />
       <div className="navright">
         <LangSwitch />
+        {(!user || user.role === "exposant") && (
+          <Link className="clay s btn sm navcta" href="/reserver/nouveau" prefetch={false}>
+            {t.bookTeam}
+          </Link>
+        )}
         {user && (
           <Link className="clay s bell" href="/notifications" aria-label={t.notifications(unread)}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -73,7 +78,7 @@ export async function SiteNav() {
             <span className="short">{initials(label)}</span>
           </Link>
         ) : (
-          <Link className="clay s btn sm butter" href={href}>
+          <Link className="clay s btn sm butter nav-signup" href={href}>
             {label}
           </Link>
         )}

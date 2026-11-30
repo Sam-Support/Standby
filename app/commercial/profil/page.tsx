@@ -1,4 +1,8 @@
 import Link from "@/components/link";
+import { fileUrl } from "@/lib/storage";
+import { profileFields } from "@/lib/i18n/messages/profile-fields";
+import { SpecialtyPicker } from "@/components/specialty-picker";
+import { PhotoInput } from "@/components/photo-input";
 import { manualPayments } from "@/lib/payment-mode";
 import { eq } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
@@ -7,7 +11,7 @@ import { BillingFields } from "@/components/billing-fields";
 import { OrderedChips } from "@/components/ordered-chips";
 import { BackLink, Chip, PageHead, Status } from "@/components/ui";
 import { getCurrentUser, requireFreelancer } from "@/lib/auth/session";
-import { LANGUAGES, SIGNUP_ROLE_ORDER, SPECIALTIES, type DocumentKey } from "@/lib/domain";
+import { LANGUAGES, SIGNUP_ROLE_ORDER, type DocumentKey } from "@/lib/domain";
 import { daysUntil } from "@/lib/format";
 import { domainLabels } from "@/lib/i18n/messages/domain";
 import { freelancer as messages } from "@/lib/i18n/messages/freelancer";
@@ -15,7 +19,7 @@ import { getFmt, getMessages, sayParts } from "@/lib/i18n/server";
 import { formatSiret } from "@/lib/siret";
 import { stripeEnabled } from "@/lib/integrations/stripe";
 import { reviewsFor } from "@/lib/services/reviews";
-import { stripeSetupAction, updateBillingAction, updateIdentityAction, updateProfileAction, uploadDocAction } from "../actions";
+import { removePhotoAction, stripeSetupAction, updateBillingAction, updateIdentityAction, updatePhotoAction, updateProfileAction, uploadDocAction } from "../actions";
 
 export async function generateMetadata() {
   return { title: (await getMessages(messages)).profile.title };
@@ -32,6 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const reviews = await reviewsFor(db, { freelancerId: f.id });
   const all = await getMessages(messages);
   const t = all.profile;
+  const pf = await getMessages(profileFields);
   const fm = await getFmt();
   const dl = domainLabels(fm.lang);
   return (
@@ -41,6 +46,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         {t.lead}
       </PageHead>
       {stripe === "retour" && <p className="note info">{t.stripeBack}</p>}
+      <section className="clay panel" aria-labelledby="photo-title">
+        <h2 id="photo-title">{pf.photo.title}</h2>
+        <ActionForm action={updatePhotoAction} className="stack" style={{ gap: 12 }}>
+          <PhotoInput label={pf.photo.label} hint={pf.photo.hint} current={fileUrl(f.photoPath)} />
+          <div className="inline">
+            <Submit className="clay s btn sm">{pf.photo.save}</Submit>
+          </div>
+        </ActionForm>
+        {f.photoPath && (
+          <ActionForm action={removePhotoAction}>
+            <Submit className="clay s btn xs ghost" pending="…">
+              {pf.photo.remove}
+            </Submit>
+          </ActionForm>
+        )}
+      </section>
       <div className="grid2">
         <section className="clay panel">
           <h2>{t.identity}</h2>
@@ -50,6 +71,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <label className="field">{t.lastName}<input className="input" name="lastName" defaultValue={user.lastName} /></label>
               <label className="field">{t.phone}<input className="input" name="phone" defaultValue={user.phone ?? ""} /></label>
               <label className="field">{t.city}<input className="input" name="city" defaultValue={f.city} /></label>
+              <label className="field">{pf.cities.other1}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[0] ?? ""} /></label>
+              <label className="field">{pf.cities.other2}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[1] ?? ""} /></label>
             </div>
             <label className="field">{t.bio}<textarea className="input" name="bio" defaultValue={f.bio ?? ""}></textarea></label>
             <div className="fgrid">
@@ -145,11 +168,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <span className="stitle">{t.roles}</span>
             <OrderedChips name="roles" options={SIGNUP_ROLE_ORDER.map((r) => ({ value: r, label: dl.role(r).label }))} initial={f.roles} />
             <span className="stitle">{t.specialties}</span>
-            <div className="chips">
-              {SPECIALTIES.map((sp) => (
-                <Chip key={sp} name="specialties" value={sp} checked={f.specialties.includes(sp)}>{dl.specialty(sp)}</Chip>
-              ))}
-            </div>
+            <SpecialtyPicker selected={f.specialties} label={(sp) => dl.specialty(sp)} t={pf.specialties} />
             <span className="stitle">{t.languages}</span>
             <div className="chips">
               {LANGUAGES.map((l) => (

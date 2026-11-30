@@ -1,4 +1,6 @@
 import Link from "@/components/link";
+import { profileFields } from "@/lib/i18n/messages/profile-fields";
+import { fileUrl } from "@/lib/storage";
 import { shortName, lastInitial } from "@/lib/names";
 import { getFmt, getLang, getMessages } from "@/lib/i18n/server";
 import { booking } from "@/lib/i18n/messages/booking";
@@ -34,6 +36,8 @@ type CardData = {
   pantsSize: string | null;
   shoeSize: string | null;
   avatarColor: string;
+  photoPath: string | null;
+  otherCities: string[];
   score: number;
   selected: boolean;
   favorite: boolean;
@@ -64,6 +68,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const m = await getMessages(booking);
   const t = m.profiles;
+  const pf = await getMessages(profileFields);
   const f = await getFmt();
   const dl = domainLabels(f.lang);
   return (
@@ -102,7 +107,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   {sec.cards.map((c) => (
                     <article key={c.id} className={`clay tc${c.selected ? " on" : ""}`}>
                       <div className="top">
-                        <Avatar first={c.firstName} last={lastInitial(c.lastName)} color={sec.role === "accueil" ? "#FF8CB6" : c.avatarColor} size={54} />
+                        <Avatar first={c.firstName} last={lastInitial(c.lastName)} color={sec.role === "accueil" ? "#FF8CB6" : c.avatarColor} size={54} photoUrl={fileUrl(c.photoPath)} />
                         <span className="match">{t.match(c.score)}</span>
                         <ActionForm action={toggleFav.bind(null, id, c.id)} style={{ marginLeft: "auto" }}>
                           <button className={`fav${c.favorite ? " is" : ""}`} aria-pressed={c.favorite} aria-label={c.favorite ? t.unfav(c.firstName) : t.fav(c.firstName)}>
@@ -115,6 +120,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                       </h3>
                       <span className="muted small">
                         {dl.role(sec.role).short} · {c.city}
+                        {c.otherCities.length > 0 && ` · ${pf.cities.also(c.otherCities.join(", "))}`}
                       </span>
                       <div className="stats">
                         {c.ratingX10 > 0 && <span>★ {f.rating(c.ratingX10)}</span>}

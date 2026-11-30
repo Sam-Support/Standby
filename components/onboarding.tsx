@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { PasswordField } from "@/components/password-field";
 import { common } from "@/lib/i18n/messages/common";
 import { getMessages } from "@/lib/i18n/server";
 
@@ -61,14 +62,8 @@ export async function AccountFields() {
           {t.phone}
           <input className="input" name="phone" type="tel" autoComplete="tel" />
         </label>
-        <label className="field">
-          <span>{t.password} <span className="req">*</span></span>
-          <input className="input" name="password" type="password" minLength={10} autoComplete="new-password" required />
-        </label>
-        <label className="field">
-          <span>{t.confirm} <span className="req">*</span></span>
-          <input className="input" name="confirm" type="password" minLength={10} autoComplete="new-password" required />
-        </label>
+        <PasswordField label={<span>{t.password} <span className="req">*</span></span>} name="password" autoComplete="new-password" minLength={10} />
+        <PasswordField label={<span>{t.confirm} <span className="req">*</span></span>} name="confirm" autoComplete="new-password" minLength={10} />
       </div>
       <label className="check">
         <input type="checkbox" name="cgu" required />

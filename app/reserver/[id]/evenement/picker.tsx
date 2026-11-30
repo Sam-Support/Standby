@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "@/components/link";
+import { proposals } from "@/lib/i18n/messages/proposals";
 import { useMemo, useState } from "react";
 import { Submit } from "@/components/action-form";
 import { EventArt } from "@/components/event-art";
@@ -15,11 +17,15 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
 export function EventPicker({
   events,
   initial,
+  proposeHref,
 }: {
   events: EventCard[];
   initial: { eventId: string | null; days: string[]; startTime: string; endTime: string; stand: string };
+  /** « Ajouter un événement » : salon absent du calendrier */
+  proposeHref: string;
 }) {
   const m = useMessages(booking);
+  const p = useMessages(proposals);
   const t = m.picker;
   const f = useFmt();
   const dl = domainLabels(f.lang);
@@ -85,11 +91,15 @@ export function EventPicker({
                   {e.city} · {f.dateRange(e.startsOn, e.endsOn, true)} · {dl.specialty(e.sector)}
                 </div>
               </div>
+              {e.pending && <span className="st warn">{p.pending}</span>}
               <span className="pill">{e.kind === "salon" ? m.kind.salon : m.kind.foire}</span>
             </label>
           );
         })}
       </fieldset>
+      <p className="small">
+        {p.notListed} <Link href={proposeHref}>{p.add}</Link>
+      </p>
 
       {ev && (
         <div className="clay" style={{ borderRadius: 22, padding: "16px 18px", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>

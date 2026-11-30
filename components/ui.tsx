@@ -19,14 +19,30 @@ export function AssignmentStatus({ status }: { status: string }) {
   return <Status tone={s.tone}>{s.label}</Status>;
 }
 
-export function Avatar({ first, last, color, size = 34, light = false }: { first: string; last: string; color: string; size?: number; light?: boolean }) {
+/** Avatar : la photo si elle existe, sinon les initiales sur la couleur du profil (décoratif : le nom est écrit à côté). */
+export function Avatar({
+  first,
+  last,
+  color,
+  size = 34,
+  light = false,
+  photoUrl,
+}: {
+  first: string;
+  last: string;
+  color: string;
+  size?: number;
+  light?: boolean;
+  photoUrl?: string | null;
+}) {
   return (
     <span
       className="clay s avatar"
       aria-hidden="true"
       style={{ ["--c" as string]: color, width: size, height: size, fontSize: size < 40 ? 12 : size > 80 ? 30 : 18, color: light ? "#fff" : undefined }}
     >
-      {initials(first, last)}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {photoUrl ? <img src={photoUrl} alt="" loading="lazy" decoding="async" /> : initials(first, last)}
     </span>
   );
 }

@@ -1,12 +1,14 @@
 import Link from "@/components/link";
+import { catalog } from "@/lib/i18n/messages/catalog";
+import { EventCard } from "@/components/event-card";
+import { LogoNotice } from "@/components/logo-notice";
 import { publishedReviews } from "@/lib/services/reviews";
 import { features } from "@/lib/i18n/messages/features";
 import { getDb } from "@/db";
 import { CostSimulator } from "@/components/cost-simulator";
-import { EventArt } from "@/components/event-art";
 import { EventCarousel } from "@/components/event-carousel";
 import { Avatar } from "@/components/ui";
-import { daysUntil, eventDayCount } from "@/lib/format";
+import { daysUntil } from "@/lib/format";
 import { domainLabels } from "@/lib/i18n/messages/domain";
 import { home } from "@/lib/i18n/messages/home";
 import { getFmt, getMessages } from "@/lib/i18n/server";
@@ -28,6 +30,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const reviews = await publishedReviews(db);
   const t = await getMessages(home);
   const x = await getMessages(features);
+  const cat = await getMessages(catalog);
   const f = await getFmt();
   const dl = domainLabels(f.lang);
 
@@ -147,33 +150,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           <p className="muted">{t.nextLead}</p>
         </div>
         <div className="salons">
-          {salons.map((e) => {
-            const inDays = daysUntil(e.startsOn);
-            return (
-              <article key={e.id} className="clay salon">
-                <EventArt logoUrl={e.logoUrl} name={e.name} color={e.color} ratio="26/10" />
-                <div className="salon-body">
-                  <div className="row-between">
-                    <span className="pill">{t.salonPro}</span>
-                    <span className="muted small">{inDays > 0 ? t.inDays(inDays) : t.ongoing}</span>
-                  </div>
-                  <h3>{e.name}</h3>
-                  <p className="muted small">
-                    {e.city} · {f.dateRange(e.startsOn, e.endsOn)} · {t.days(eventDayCount(e.startsOn, e.endsOn))}
-                  </p>
-                  <div className="inline" style={{ gap: 6 }}>
-                    <span className="tag">{dl.specialty(e.specialty ?? e.sector)}</span>
-                    <span className="tag">{t.available(e.available)}</span>
-                  </div>
-                </div>
-                <Link className="clay s btn sm" href={`/reserver/nouveau?salon=${e.slug}`} prefetch={false}>
-                  {t.staff}
-                </Link>
-              </article>
-            );
-          })}
+          {salons.map((e) => (
+            <EventCard key={e.id} e={e} />
+          ))}
           {salons.length === 0 && <p className="muted">{t.soon}</p>}
         </div>
+        <div>
+          <Link className="clay s btn sm ghost" href="/evenements">
+            {cat.events.seeAll}
+          </Link>
+        </div>
+        <LogoNotice />
       </section>
 
       {/* un seul profil, choisi dans /admin/inscrits ; rien tant qu'aucun n'est choisi */}
@@ -188,7 +175,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </div>
           <article className="clay topcard">
             <div className="topcard-id">
-              <Avatar first={top.firstName} last={top.lastInitial} color={top.avatarColor} size={88} />
+              <Avatar first={top.firstName} last={top.lastInitial} color={top.avatarColor} size={88} photoUrl={top.photoUrl} />
               <div>
                 <h3 className="disp">
                   {top.firstName}

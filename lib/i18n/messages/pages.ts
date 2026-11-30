@@ -57,6 +57,15 @@ export const pages = defineMessages({
       sections: [
         ["Accueil", [["Page d’accueil", "/"]]],
         [
+          "Découvrir",
+          [
+            ["Salons et foires", "/evenements"],
+            ["Nos offres", "/offres"],
+            ["Entreprises", "/entreprises"],
+            ["Indépendants", "/independants"],
+          ],
+        ],
+        [
           "Réserver une équipe",
           [
             ["1 · Choisir l’événement", "/reserver"],
@@ -198,6 +207,15 @@ export const pages = defineMessages({
       sections: [
         ["Home", [["Home page", "/"]]],
         [
+          "Discover",
+          [
+            ["Trade shows and fairs", "/evenements"],
+            ["Our services", "/offres"],
+            ["Companies", "/entreprises"],
+            ["Freelancers", "/independants"],
+          ],
+        ],
+        [
           "Book a team",
           [
             ["1 · Choose the event", "/reserver"],
@@ -338,6 +356,15 @@ export const pages = defineMessages({
       lead: "Todas las páginas de stand-by, por sección.",
       sections: [
         ["Inicio", [["Página de inicio", "/"]]],
+        [
+          "Descubrir",
+          [
+            ["Ferias y salones", "/evenements"],
+            ["Servicios", "/offres"],
+            ["Empresas", "/entreprises"],
+            ["Autónomos", "/independants"],
+          ],
+        ],
         [
           "Reservar un equipo",
           [

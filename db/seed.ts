@@ -176,6 +176,8 @@ async function seedDemo(db: Db) {
       .values({
         userId,
         city: f.city,
+        // deux profils de démonstration travaillent aussi dans une autre ville
+        otherCities: i === 0 ? ["Lyon"] : i === 1 ? ["Lille", "Nantes"] : [],
         roles: f.roles,
         specialties: f.specialties,
         languages: f.languages,

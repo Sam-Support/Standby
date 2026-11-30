@@ -1,4 +1,5 @@
 import { and, asc, avg, count, desc, eq, gte, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
+import { bookableEvent, publicEvent } from "@/lib/event-filters";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { isRoleKey, type RoleKey } from "./domain";
@@ -13,6 +14,7 @@ export type EventCard = {
   name: string;
   kind: "salon" | "foire";
   city: string;
+  venue: string | null;
   startsOn: string;
   endsOn: string;
   setupOn: string | null;
@@ -22,17 +24,31 @@ export type EventCard = {
   color: string;
   logoUrl: string | null;
   available: number;
+  /** salon proposé par l'entreprise elle-même, en attente de validation par l'équipe */
+  pending: boolean;
 };
 
-/** Événements publiés à venir, avec le nombre de profils validés libres sur leurs dates. */
-export async function upcomingEvents(db: Db, opts: { limit?: number; kind?: "salon" | "foire"; from?: string } = {}): Promise<EventCard[]> {
+/**
+ * Événements à venir visibles de tous (publiés et validés), avec le nombre de profils validés libres sur leurs dates.
+ * `includePendingFor` : ajoute les salons proposés par cette entreprise et encore en attente (choix du salon).
+ */
+export async function upcomingEvents(
+  db: Db,
+  opts: { limit?: number; kind?: "salon" | "foire"; from?: string; includePendingFor?: string } = {},
+): Promise<EventCard[]> {
   const from = opts.from ?? todayIso();
   const rows = await db
     .select()
     .from(s.events)
-    .where(and(eq(s.events.published, true), gte(s.events.endsOn, from), opts.kind ? eq(s.events.kind, opts.kind) : sql`true`))
+    .where(
+      and(
+        opts.includePendingFor ? bookableEvent(opts.includePendingFor) : publicEvent(),
+        gte(s.events.endsOn, from),
+        opts.kind ? eq(s.events.kind, opts.kind) : sql`true`,
+      ),
+    )
     .orderBy(asc(s.events.startsOn))
-    .limit(opts.limit ?? 100);
+    .limit(opts.limit ?? 1000);
   const [{ n: total }] = await db.select({ n: count() }).from(s.freelancers).where(eq(s.freelancers.status, "valide"));
   const busy = await db
     .select({ freelancerId: s.assignments.freelancerId, days: s.bookings.days })
@@ -48,6 +64,7 @@ export async function upcomingEvents(db: Db, opts: { limit?: number; kind?: "sal
       name: e.name,
       kind: e.kind,
       city: e.city,
+      venue: e.venue,
       startsOn: e.startsOn,
       endsOn: e.endsOn,
       setupOn: e.setupOn,
@@ -55,9 +72,11 @@ export async function upcomingEvents(db: Db, opts: { limit?: number; kind?: "sal
       specialty: e.specialty,
       siteUrl: e.siteUrl,
       color: e.color,
-      // logo affiché seulement avec l’accord de l’organisateur et aux bonnes dimensions ; sinon le nom du salon sur sa couleur
-      logoUrl: e.logoAuthorized && logoFits({ width: e.logoWidth, height: e.logoHeight, vector: e.logoPath?.endsWith(".svg") }) ? fileUrl(e.logoPath) : null,
+      // logo officiel affiché s'il respecte LOGO_RULES (avec ou sans accord écrit, mention de non-affiliation sous les
+      // listes) ; sinon le nom du salon sur sa couleur
+      logoUrl: logoFits({ width: e.logoWidth, height: e.logoHeight, vector: e.logoPath?.endsWith(".svg") }) ? fileUrl(e.logoPath) : null,
       available: Math.max(0, total - engaged.size),
+      pending: e.reviewStatus === "en_attente",
     };
   });
 }
@@ -68,7 +87,7 @@ export async function platformStats(db: Db) {
     .from(s.freelancers)
     .where(eq(s.freelancers.status, "valide"));
   const [r] = await db.select({ rating: avg(s.reviews.rating), n: count() }).from(s.reviews);
-  const [v] = await db.select({ verified: max(s.events.verifiedOn) }).from(s.events).where(eq(s.events.published, true));
+  const [v] = await db.select({ verified: max(s.events.verifiedOn) }).from(s.events).where(publicEvent());
   return {
     freelancers: f.n,
     ratingX10: r.n > 0 ? Math.round(Number(r.rating) * 10) : Math.round(Number(f.rating ?? 0)),
@@ -88,6 +107,8 @@ export type FeaturedFreelancer = {
   ratingsCount: number;
   missionsCount: number;
   avatarColor: string;
+  /** photo de profil (publique), sinon null */
+  photoUrl: string | null;
 };
 
 /**
@@ -107,6 +128,7 @@ export async function featuredFreelancer(db: Db): Promise<FeaturedFreelancer | n
       ratingsCount: s.freelancers.ratingsCount,
       missionsCount: s.freelancers.missionsCount,
       avatarColor: s.freelancers.avatarColor,
+      photoPath: s.freelancers.photoPath,
     })
     .from(s.freelancers)
     .innerJoin(s.profiles, eq(s.profiles.id, s.freelancers.userId))
@@ -114,7 +136,7 @@ export async function featuredFreelancer(db: Db): Promise<FeaturedFreelancer | n
     .orderBy(desc(s.freelancers.featuredSince))
     .limit(1);
   if (!row) return null;
-  const { lastName, roles, ...rest } = row;
+  const { lastName, roles, photoPath, ...rest } = row;
   const main = roles[0];
-  return { ...rest, lastInitial: (Array.from(lastName.trim())[0] ?? "").toUpperCase(), role: main && isRoleKey(main) ? main : null };
+  return { ...rest, photoUrl: fileUrl(photoPath), lastInitial: (Array.from(lastName.trim())[0] ?? "").toUpperCase(), role: main && isRoleKey(main) ? main : null };
 }

@@ -80,6 +80,34 @@ Production). Aucun argent ne passe par Stripe ; Stripe reste branché pour plus 
 - [ ] ⚖️ Politique de confidentialité : liens LinkedIn et Instagram des commerciaux (vérification du profil,
       vus par l'équipe seulement) ; publication des avis avec le nom de la société sur accord.
 
+## 2 quater. Cahier des charges de l'associé (30 novembre 2026)
+
+- **Menu principal** : Événements (`/evenements`, calendrier public filtrable) · Nos offres (`/offres`, menu
+  déroulant : hôtesse, traducteur, commercial, démonstrateur, commercial détaché = prospection autonome) ·
+  Entreprises (`/entreprises`, ou l'espace entreprise une fois connecté) · Indépendants (`/independants`, ou
+  l'espace commercial). Bouton « Réserver une équipe » à droite ; sur petit écran, bouton « Menu ».
+- **« Ajouter un événement »** (fin d'inscription, espace entreprise, choix du salon) : le salon proposé reste
+  privé jusqu'à la validation de l'équipe dans `/admin/salons/propositions` (« Valider et publier », ou « Refuser »
+  avec un motif, éventuellement « doublon de » un salon existant). L'entreprise peut continuer sa réservation ;
+  l'envoi aux commerciaux attend la validation. 🧑 Vérifier chaque proposition sur le site de l'organisateur.
+- **Profil des indépendants** : photo de profil (vue par les entreprises dès la sélection, avec « Prénom N. »),
+  jusqu'à 2 autres villes (prises en compte dans le matching), spécialités « Autre » (3 au maximum), « Je viens de
+  la part de… » (vu par l'équipe seulement). Fiche admin modifiable : `/admin/inscrits/[id]` (« Fiche et
+  modification »), chaque changement journalisé.
+- **Mot de passe** : bouton « œil » pour afficher les caractères, sur tous les formulaires.
+- **Logos des salons** : affichés **même sans accord écrit** dès qu'ils respectent le format (LOGO_RULES
+  inchangées : 240 × 60 px minimum, du carré au bandeau 5 fois plus large que haut). Mention sous les listes : « Les
+  logos et marques appartiennent à leurs organisateurs ; Stand-By n'est pas affilié… Retrait sur simple demande ».
+  Sur demande d'un organisateur : « Retirer le logo » dans la fiche du salon.
+- **Import des salons** : colonnes « Lieu », « Logo (URL) » et « Vérifié le » ajoutées au modèle Excel ; les logos
+  sont téléchargés et contrôlés après l'import puis toutes les 15 minutes (bouton « Récupérer les logos
+  manquants ») ; réimporter un fichier ignore les salons déjà présents.
+- [ ] ⚖️ Logos affichés sans accord écrit de l'organisateur (droit des marques, droit d'auteur sur le logo) : faire
+      valider la mention de non-affiliation et la procédure de retrait par l'avocat.
+- [ ] ⚖️ Politique de confidentialité : photo de profil des indépendants visible par les entreprises avant
+      l'autorisation de contact (et sur l'accueil pour le profil à l'honneur), champ « Je viens de la part de… ».
+- [ ] 🧑 Relire le fichier des salons et foires 2027 avant son import en production.
+
 ## 3. Contenu, juridique, métier
 
 - [ ] ⚖️ Compléter les passages `[…]` des textes juridiques : éditeur, hébergeur, délais et pénalités, barème
@@ -105,8 +133,8 @@ Production). Aucun argent ne passe par Stripe ; Stripe reste branché pour plus 
       relèvent bien du suivi de compte, et fixer la durée de conservation des comptes jamais terminés (aujourd'hui
       ils sont gardés sans limite).
 - [ ] 🧑 Calendrier réel des salons : modèle Excel à télécharger dans `/admin/salons` (« Télécharger le modèle
-      Excel »), rempli puis réimporté (le CSV marche aussi). Dates à vérifier ensuite sur le site de l'organisateur,
-      logos uniquement avec l'accord écrit de l'organisateur.
+      Excel »), rempli puis réimporté (le CSV marche aussi). Dates à vérifier ensuite sur le site de l'organisateur ;
+      logos indiqués dans la colonne « Logo (URL) », téléchargés automatiquement (voir section 2 quater).
 
 ## 4. Recette, puis ouverture
 

@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { PasswordField } from "@/components/password-field";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/action";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -39,10 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
               {t.email}
               <input className="input" name="email" type="email" autoComplete="email" required />
             </label>
-            <label className="field">
-              {t.password}
-              <input className="input" name="password" type="password" autoComplete="current-password" required />
-            </label>
+            <PasswordField label={t.password} name="password" autoComplete="current-password" />
             <div className="row-between">
               <Link href="/mot-de-passe-oublie" className="small">
                 {t.forgot}

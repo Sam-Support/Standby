@@ -89,7 +89,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {team.map((a) => (
               <div key={a.id} className="brow">
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                  <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} />
+                  <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} photoUrl={fileUrl(a.photoPath)} />
                   <span>
                     <b>{nameFor(a.firstName, a.lastName, Boolean(booking.contactAuthorizedAt))}</b>
                     <br />

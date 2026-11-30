@@ -76,6 +76,7 @@ export default async function Page() {
         {kpi("Cartes à saisir", st.cardsToTranscribe, "/admin/cartes", st.cardsToTranscribe > 0)}
         {kpi("Paiements en échec", st.failedPayments, "/admin/finances", st.failedPayments > 0)}
         {kpi("Messages non traités", st.unreadMessages, "/admin/messages", st.unreadMessages > 0)}
+        {kpi("Salons proposés à valider", st.pendingProposals, "/admin/salons/propositions", st.pendingProposals > 0)}
       </div>
       <div className="inline" style={{ gap: 18 }}>
         {kpi("Heures contestées à arbitrer", st.disputedHours, "/admin/reservations?statut=heures_a_valider", st.disputedHours > 0)}

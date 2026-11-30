@@ -48,12 +48,17 @@ test("commercial : dossier envoyé, profil en cours de vérification, accusé de
   const email = `commercial-${Date.now()}@e2e.test`;
   await createAccount(page, "/inscription/commercial", email);
   await page.getByLabel("Ville *").fill("Lyon");
+  await page.getByLabel("Autre ville 1").fill("Grenoble");
   await page.getByLabel("Profil LinkedIn").fill("linkedin.com/in/e2e-commercial");
+  await page.getByLabel("Je viens de la part de… (facultatif)").fill("Karim Benali");
   await next(page);
   await page.waitForURL(/etape=2/);
 
   await page.locator("label.chip", { hasText: "Commercial·e de stand" }).click();
   await page.locator("label.chip", { hasText: "Retail" }).click();
+  // spécialité absente de la liste : bouton « Autre »
+  await page.locator(".other-specs summary").click();
+  await page.getByLabel("Autre spécialité 1").fill("Cosmétique");
   await page.locator("input[name=rate]").fill("30");
   await next(page);
   await page.waitForURL(/etape=3/);
@@ -78,9 +83,25 @@ test("commercial : dossier envoyé, profil en cours de vérification, accusé de
   await expect(review).toBeVisible();
   await expectAccessible(page);
 
+  // la spécialité « Autre » est conservée et revient dans le profil
+  await page.goto("/commercial/profil");
+  await expect(page.getByLabel("Autre spécialité 1")).toHaveValue("Cosmétique");
+  await expect(page.getByLabel("Autre ville 1")).toHaveValue("Grenoble");
+
   await login(page, ACCOUNTS.admin);
   await page.goto("/admin/emails");
   await expect(mail(page, "Dossier reçu : votre profil est en cours de vérification", email)).toBeVisible();
+  // l'équipe voit « Je viens de la part de… », puis corrige les villes depuis la fiche
+  await page.goto("/admin/inscrits");
+  const card = page.locator("section.panel", { hasText: email });
+  await expect(card.getByText("Karim Benali")).toBeVisible();
+  await card.getByRole("link", { name: "Fiche et modification" }).click();
+  await expect(page.getByRole("heading", { name: "Identité et villes" })).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel("Autre ville 2").fill("Annecy");
+  await page.locator("form", { has: page.getByLabel("Autre ville 2") }).getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Identité et villes enregistrées.")).toBeVisible();
+  await expect(page.getByText("Lyon, Grenoble, Annecy")).toBeVisible();
 });
 
 test("entreprise : bienvenue, vérification du SIRET affichée jusqu'à la confirmation de l'équipe", async ({ page }) => {
