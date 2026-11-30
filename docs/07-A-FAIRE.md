@@ -106,7 +106,13 @@ Production). Aucun argent ne passe par Stripe ; Stripe reste branché pour plus 
       valider la mention de non-affiliation et la procédure de retrait par l'avocat.
 - [ ] ⚖️ Politique de confidentialité : photo de profil des indépendants visible par les entreprises avant
       l'autorisation de contact (et sur l'accueil pour le profil à l'honneur), champ « Je viens de la part de… ».
-- [ ] 🧑 Relire le fichier des salons et foires 2027 avant son import en production.
+- [ ] 🧑 Relire le fichier des salons et foires 2027 avant son import en production : `scripts/data/salons-2027.xlsx`
+      (144 événements dans 29 villes, dates lues sur les sites officiels ou les agendas des parcs d'exposition ; colonnes
+      « Source » et « Remarque » pour la relecture, ignorées par l'import). Régénérer après une correction du fichier
+      `scripts/data/salons-2027.json` : `npx tsx scripts/build-salons-2027.ts --check` (essai d'import en local compris).
+      Puis `/admin/salons` → « Importer un fichier ». Logos : 19 trouvés et contrôlés ; les autres s'affichent sous la
+      forme du nom sur fond de couleur, à compléter dans la fiche du salon (`npx tsx scripts/find-logos.ts` cherche ceux
+      des salons qui ont un site).
 
 ## 3. Contenu, juridique, métier
 
