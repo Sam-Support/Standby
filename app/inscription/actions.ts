@@ -7,21 +7,7 @@ import { getCurrentCompany, getCurrentFreelancer, getCurrentUser, startSession }
 import { clientIp } from "@/lib/client-ip";
 import { hit, LIMITS } from "@/lib/rate-limit";
 import type { DocumentKey } from "@/lib/domain";
-import {
-  AccountError,
-  cleanBillingAddress,
-  companyIdentity,
-  companyLeadFormat,
-  companyReferents,
-  companyWeb,
-  freelancerIdentity,
-  freelancerProfile,
-  freelancerSizes,
-  freelancerStatusStep,
-  registerAccount,
-  socialLinks,
-  uploadFreelancerDocument,
-} from "@/lib/services/accounts";
+import { AccountError, cleanBillingAddress, companyIdentity, companyLeadFormat, companyReferents, companyWeb, freelancerIdentity, freelancerProfile, freelancerSizes, freelancerStatusStep, registerAccount, socialLinks, uploadFreelancerDocument, checkPhoto, setFreelancerPhoto } from "@/lib/services/accounts";
 import { parseLeadWorkbook } from "@/lib/services/leads";
 import { isValidSiret } from "@/lib/siret";
 import { readUpload } from "@/lib/storage";
@@ -109,8 +95,10 @@ export async function freelancerStep(step: number, _: FormState, fd: FormData): 
     if (step === 1) {
       if (!str(fd, "city")) return oops("Indiquez votre ville.");
       socialLinks({ linkedin: str(fd, "linkedin"), instagram: str(fd, "instagram") }); // contrôlés avant de créer le compte
+      const photo = await readUpload(file(fd, "photo"), ["png", "jpg", "jpeg", "webp"]);
+      if (photo) checkPhoto(photo);
       const userId = await ensureAccount(fd, "commercial");
-      await freelancerIdentity(db, userId, {
+      const freelancerId = await freelancerIdentity(db, userId, {
         firstName: str(fd, "firstName"),
         lastName: str(fd, "lastName"),
         phone: str(fd, "phone"),
@@ -118,7 +106,10 @@ export async function freelancerStep(step: number, _: FormState, fd: FormData): 
         bio: str(fd, "bio"),
         linkedin: str(fd, "linkedin"),
         instagram: str(fd, "instagram"),
+        otherCities: strs(fd, "otherCity"),
+        referredBy: str(fd, "referredBy"),
       });
+      if (photo) await setFreelancerPhoto(db, freelancerId, photo);
       next = "/inscription/commercial?etape=2";
     } else {
       const f = await getCurrentFreelancer();
@@ -127,7 +118,8 @@ export async function freelancerStep(step: number, _: FormState, fd: FormData): 
       if (step === 2) {
         await freelancerProfile(db, f, {
           roles: strs(fd, "roles"),
-          specialties: [...strs(fd, "specialties"), ...(str(fd, "otherSpecialty") ? [str(fd, "otherSpecialty")] : [])],
+          specialties: strs(fd, "specialties"),
+          otherSpecialties: strs(fd, "otherSpecialty"),
           languages: strs(fd, "languages"),
           otherLanguage: str(fd, "otherLanguage"),
           hourlyRateCents: eurosToCents(str(fd, "rate")),

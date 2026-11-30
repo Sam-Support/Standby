@@ -27,13 +27,16 @@ const COLUMNS = [
   { header: "Secteur", required: true, width: 30, format: "Texte", example: "Industrie et fabrication", help: "Secteur affiché au public, avec vos mots." },
   { header: "Spécialité", required: false, width: 28, format: "Liste", example: "Industrie", help: "Facultatif mais utile : sert à proposer aux exposants les commerciaux de la même spécialité. Liste déroulante (onglet « Listes »)." },
   { header: "Site", required: false, width: 34, format: "Adresse web", example: "https://www.exemple.fr", help: "Facultatif : site officiel de l’organisateur (http ou https)." },
+  { header: "Lieu", required: false, width: 30, format: "Texte", example: "Paris Expo Porte de Versailles", help: "Facultatif : parc des expositions, palais des congrès, hall." },
+  { header: "Logo (URL)", required: false, width: 40, format: "Adresse web https", example: "https://www.exemple.fr/logo.png", help: "Facultatif : adresse du logo officiel sur le site de l’organisateur (PNG, JPG, WebP ou SVG). Le site le télécharge et le contrôle (au moins 240 × 60 px, du carré au bandeau 5 fois plus large que haut)." },
+  { header: "Vérifié le", required: false, width: 14, format: "Date AAAA-MM-JJ", example: "2026-12-01", help: "Facultatif : date à laquelle les dates ont été vérifiées sur le site officiel. Vide = « à vérifier »." },
 ] as const;
 
-const DATE_COLUMNS = ["Début", "Fin", "Montage"];
+const DATE_COLUMNS = ["Début", "Fin", "Montage", "Vérifié le"];
 const EXAMPLES = [
-  ["Salon Exemple de l’industrie", "salon", "Paris", "2027-03-23", "2027-03-25", "2027-03-22", "Industrie et fabrication", "Industrie", "https://www.exemple.fr"],
-  ["Foire Exemple de printemps", "foire", "Lyon", "2027-04-02", "2027-04-11", "", "Maison et grand public", "Maison & grand public", ""],
-  ["Salon Exemple d’une journée", "salon", "Cannes", "2027-06-09", "2027-06-09", "", "Immobilier commercial", "Immobilier & bâtiment", ""],
+  ["Salon Exemple de l’industrie", "salon", "Paris", "2027-03-23", "2027-03-25", "2027-03-22", "Industrie et fabrication", "Industrie", "https://www.exemple.fr", "Parc des expositions Exemple", "https://www.exemple.fr/logo.png", "2026-12-01"],
+  ["Foire Exemple de printemps", "foire", "Lyon", "2027-04-02", "2027-04-11", "", "Maison et grand public", "Maison & grand public", "", "", "", ""],
+  ["Salon Exemple d’une journée", "salon", "Cannes", "2027-06-09", "2027-06-09", "", "Immobilier commercial", "Immobilier & bâtiment", "", "", "", ""],
 ];
 
 const colLetter = (i: number) => String.fromCharCode(65 + i);
@@ -109,9 +112,9 @@ export async function buildEventsTemplate(): Promise<Buffer> {
   const rules = [
     `Remplissez l’onglet « ${EVENTS_SHEET} » : une ligne par salon ou foire, sous la ligne d’en-têtes, sans la modifier.`,
     "Enregistrez en .xlsx (ou en CSV), puis importez le fichier dans l’administration : Salons et foires → Import. Trois lignes d’exemple sont dans l’onglet « Exemples ».",
-    "L’import crée les événements : il ne met pas à jour un salon déjà présent. Réimporter le même fichier crée des doublons ; pour corriger un salon existant, modifiez-le depuis la liste.",
-    "Les événements importés sont publiés tout de suite sur le site, avec des dates « à vérifier » : contrôlez-les sur le site de l’organisateur, puis marquez-les comme vérifiées.",
-    "Aucun logo n’est importé. Ajoutez-le ensuite depuis la fiche du salon, uniquement avec l’accord écrit de l’organisateur.",
+    "L’import crée les événements : il ne met pas à jour un salon déjà présent (même nom, même année), il l’ignore. Réimporter le même fichier ne crée donc pas de doublon ; pour corriger un salon existant, modifiez-le depuis la liste.",
+    "Les événements importés sont publiés tout de suite sur le site. Sans date dans « Vérifié le », leurs dates sont « à vérifier » : contrôlez-les sur le site de l’organisateur, puis marquez-les comme vérifiées.",
+    "Logos : indiquez l’adresse du logo officiel dans « Logo (URL) ». Le site le télécharge après l’import (puis toutes les 15 minutes pour les suivants) et ne l’affiche que s’il respecte le format. Les listes de salons portent la mention « Les logos et marques appartiennent à leurs organisateurs ».",
     "Une ligne en erreur n’empêche pas les autres : l’import indique le numéro des lignes refusées et la raison.",
   ];
   rules.forEach((text, i) => {
@@ -169,8 +172,9 @@ function cellText(v: ExcelJS.CellValue): string {
   if (typeof v === "object") {
     if ("result" in v) return cellText(v.result as ExcelJS.CellValue);
     if ("richText" in v) return v.richText.map((t) => t.text).join("");
+    // lien hypertexte : son adresse (colonnes Site et Logo), plutôt que le texte affiché
+    if ("hyperlink" in v && typeof v.hyperlink === "string" && /^https?:\/\//i.test(v.hyperlink)) return v.hyperlink;
     if ("text" in v) return cellText((v as { text: ExcelJS.CellValue }).text);
-    if ("hyperlink" in v) return String(v.hyperlink);
     return "";
   }
   return String(v).trim();
@@ -190,7 +194,7 @@ const plain = (h: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const DATE_HEADERS = ["debut", "date-debut", "start", "fin", "date-fin", "end", "montage", "setup"];
+const DATE_HEADERS = ["debut", "date-debut", "start", "fin", "date-fin", "end", "montage", "setup", "verifie-le", "verified-on"];
 
 export class EventsWorkbookError extends AdminError {}
 

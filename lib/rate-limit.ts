@@ -19,6 +19,8 @@ export const LIMITS = {
   verifyEmail: { max: 3, windowSeconds: 60 * 60 },
   // changement de mot de passe ou d'e-mail (le mot de passe actuel est vérifié à chaque essai)
   accountChange: { max: 5, windowSeconds: 15 * 60 },
+  // « Ajouter un événement » : propositions de salons par entreprise et par compte
+  eventProposal: { max: 5, windowSeconds: 24 * 60 * 60 },
 } satisfies Record<string, Limit>;
 
 export class RateLimitError extends Error {

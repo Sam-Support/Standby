@@ -28,7 +28,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
     headers: {
       "Content-Type": mimeFor(name),
       "Content-Disposition": `${/\.(png|jpe?g|webp|svg|pdf)$/i.test(name) ? "inline" : "attachment"}; filename="${name}"`,
-      "Cache-Control": key[0] === "public" ? "public, max-age=3600" : "private, no-store",
+      // logos des salons : noms uniques (horodatés), mis en cache longtemps ; autres fichiers publics : 1 h
+      "Cache-Control":
+        key[0] === "public" && key[1] === "events"
+          ? "public, max-age=86400, s-maxage=31536000, immutable"
+          : key[0] === "public"
+            ? "public, max-age=3600"
+            : "private, no-store",
       "X-Content-Type-Options": "nosniff",
       ...(name.endsWith(".svg") ? { "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" } : {}),
     },

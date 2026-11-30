@@ -23,6 +23,7 @@ export async function companyDashboard(db: Db, companyId: string) {
           firstName: s.profiles.firstName,
           lastName: s.profiles.lastName,
           avatarColor: s.freelancers.avatarColor,
+          photoPath: s.freelancers.photoPath,
         })
         .from(s.assignments)
         .innerJoin(s.freelancers, eq(s.freelancers.id, s.assignments.freelancerId))

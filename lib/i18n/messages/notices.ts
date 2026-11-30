@@ -145,6 +145,16 @@ const fr = (f: F, dl: DL) => ({
       p.authorized ? "" : " Les coordonnées de l’équipe vous sont transmises par l’équipe Stand-By une fois le contrat validé."
     }`,
   }),
+  eventValidated: (p: { name: string }): Text => ({
+    title: `Salon validé : ${p.name}`,
+    body: `L’équipe Stand-By a validé « ${p.name} » : il est au calendrier et vous pouvez envoyer votre réservation.`,
+  }),
+  eventRefused: (p: { name: string; reason: string; replacement: string | null }): Text => ({
+    title: `Salon non retenu : ${p.name}`,
+    body: p.replacement
+      ? `« ${p.name} » est déjà au calendrier sous le nom « ${p.replacement} » : votre réservation en cours y a été rattachée. ${p.reason}`
+      : `L’équipe Stand-By n’a pas retenu « ${p.name} ». Motif : ${p.reason}. Choisissez un autre événement pour votre réservation.`,
+  }),
   contactAuthorizedCompany: (p: { ref: string; team: string }): Text => ({
     title: `Coordonnées de votre équipe (${p.ref})`,
     body: `L’équipe Stand-By a validé votre réservation. Vous pouvez joindre votre équipe : ${p.team || "aucun commercial confirmé pour l’instant"}.`,
@@ -340,6 +350,16 @@ const en = (f: F, dl: DL): Notices => ({
       p.authorized ? "" : " The Stand-By team shares your team’s contact details once the contract is approved."
     }`,
   }),
+  eventValidated: (p) => ({
+    title: `Event approved: ${p.name}`,
+    body: `The Stand-By team approved “${p.name}”: it is in the calendar and you can send your booking.`,
+  }),
+  eventRefused: (p) => ({
+    title: `Event not accepted: ${p.name}`,
+    body: p.replacement
+      ? `“${p.name}” is already in the calendar as “${p.replacement}”: your booking in progress has been moved to it. ${p.reason}`
+      : `The Stand-By team did not accept “${p.name}”. Reason: ${p.reason}. Choose another event for your booking.`,
+  }),
   contactAuthorizedCompany: (p) => ({
     title: `Your team’s contact details (${p.ref})`,
     body: `The Stand-By team has approved your booking. You can reach your team: ${p.team || "no freelancer confirmed yet"}.`,
@@ -526,6 +546,16 @@ const es = (f: F, dl: DL): Notices => ({
     body: `Organice el briefing por videollamada con ${p.referent} y el equipo: ${p.contacts || "todavía no hay comerciales confirmados"}.${
       p.authorized ? "" : " El equipo de Stand-By le comunica los datos de contacto de su equipo una vez validado el contrato."
     }`,
+  }),
+  eventValidated: (p) => ({
+    title: `Evento validado: ${p.name}`,
+    body: `El equipo de Stand-By ha validado «${p.name}»: está en el calendario y puede enviar su reserva.`,
+  }),
+  eventRefused: (p) => ({
+    title: `Evento no aceptado: ${p.name}`,
+    body: p.replacement
+      ? `«${p.name}» ya está en el calendario como «${p.replacement}»: su reserva en curso se ha vinculado a él. ${p.reason}`
+      : `El equipo de Stand-By no ha aceptado «${p.name}». Motivo: ${p.reason}. Elija otro evento para su reserva.`,
   }),
   contactAuthorizedCompany: (p) => ({
     title: `Datos de contacto de su equipo (${p.ref})`,

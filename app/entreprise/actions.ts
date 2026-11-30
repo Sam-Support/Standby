@@ -8,6 +8,8 @@ import { companyIdentity, companyLeadFormat, companyReferents, companyWeb } from
 import { validateAssignmentHours } from "@/lib/services/hours";
 import { parseLeadWorkbook } from "@/lib/services/leads";
 import { submitReview } from "@/lib/services/reviews";
+import { proposeEvent } from "@/lib/services/event-proposals";
+import { localRedirect } from "@/lib/i18n/server";
 import { readUpload } from "@/lib/storage";
 
 export async function validateHours(assignmentId: string, _: FormState, fd: FormData): Promise<FormState> {
@@ -107,4 +109,35 @@ export async function updateLeadFormat(_: FormState, fd: FormData): Promise<Form
   }
   revalidatePath("/entreprise", "layout");
   return done("Format des leads mis à jour.");
+}
+
+/** « Ajouter un événement » : retour au choix du salon de la réservation en cours, sinon nouvelle réservation sur ce salon. */
+export async function proposeEventAction(_: FormState, fd: FormData): Promise<FormState> {
+  let next: string;
+  try {
+    const company = await requireCompany();
+    const user = await getCurrentUser();
+    const reservation = str(fd, "reservation");
+    const res = await proposeEvent(
+      await getDb(),
+      { companyId: company.id, userId: user!.id, bookingId: reservation || null },
+      {
+        name: str(fd, "name"),
+        kind: str(fd, "kind") === "foire" ? "foire" : "salon",
+        city: str(fd, "city"),
+        venue: str(fd, "venue"),
+        startsOn: str(fd, "startsOn"),
+        endsOn: str(fd, "endsOn"),
+        setupOn: str(fd, "setupOn") || null,
+        siteUrl: str(fd, "siteUrl"),
+        sector: str(fd, "sector"),
+        note: str(fd, "note"),
+      },
+    );
+    next = res.bookingId ? `/reserver/${res.bookingId}/evenement?ajoute=1` : `/reserver/nouveau?salon=${res.slug}`;
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/entreprise", "layout");
+  return localRedirect(next);
 }

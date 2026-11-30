@@ -1,4 +1,5 @@
 import { validateHours } from "@/app/entreprise/actions";
+import { fileUrl } from "@/lib/storage";
 import { features } from "@/lib/i18n/messages/features";
 import { nameFor, lastInitial } from "@/lib/names";
 import { ActionForm, Submit } from "./action-form";
@@ -21,6 +22,7 @@ export async function HoursRow({
     firstName: string;
     lastName: string;
     avatarColor: string;
+    photoPath?: string | null;
     role: string;
     declared: number;
     retained: number;
@@ -35,7 +37,7 @@ export async function HoursRow({
   return (
     <div className="brow">
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} />
+        <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} photoUrl={fileUrl(a.photoPath)} />
         <span>
           <b>{nameFor(a.firstName, a.lastName, authorized)}</b>
           <br />

@@ -35,6 +35,14 @@ describe("matchScore", () => {
     expect(good.score).toBeGreaterThan(weak.score);
     expect(good.score).toBeLessThanOrEqual(100);
   });
+
+  it("compte la ville principale ou l'une des autres villes du commercial", () => {
+    const c = { ratingX10: 48, missionsCount: 40, acceptRateBps: 10000, isFavorite: false, languages: ["Français"], specialties: [] };
+    const k = { languages: ["Français"], specialty: null, city: "Lyon" };
+    expect(matchScore({ ...c, city: "Paris", otherCities: ["Lyon"] }, k).details.city).toBe(10);
+    expect(matchScore({ ...c, city: "Paris", otherCities: ["Lille"] }, k).details.city).toBe(0);
+    expect(matchScore({ ...c, city: "Paris" }, k).details.city).toBe(0);
+  });
 });
 
 describe("isValidSiret", () => {

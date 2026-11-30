@@ -87,7 +87,7 @@ Décision (révisée) : **espace `/admin` intégré à l'application**, réserv�
 | Finances | Paiements, virements du lundi, factures, réconciliation Stripe |
 | Cartes de visite | File de transcription sous 24 h |
 
-Logos de salons : marques tierces, obtenir l'accord des organisateurs et valider avec l'avocat.
+Logos de salons : marques tierces, affichées avec une mention de non-affiliation et retirées sur simple demande de l'organisateur (décision du 30 novembre 2026, à valider avec l'avocat).
 
 ## 7. Risques majeurs
 1. **Requalification en salariat / prêt de main-d'œuvre** : tenue imposée, briefing, horaires, référent sur place, tarif encadré. Avis d'un avocat droit social avant le lancement ; CGU/CGV et clause de subordination à relire.

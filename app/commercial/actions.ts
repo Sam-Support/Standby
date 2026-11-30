@@ -11,7 +11,9 @@ import {
   freelancerIdentity,
   freelancerProfile,
   freelancerSizes,
+  removeFreelancerPhoto,
   requireVerifiedEmail,
+  setFreelancerPhoto,
   stripeOnboarding,
   uploadFreelancerDocument,
 } from "@/lib/services/accounts";
@@ -138,6 +140,7 @@ export async function updateIdentityAction(_: FormState, fd: FormData): Promise<
       bio: str(fd, "bio"),
       linkedin: str(fd, "linkedin"),
       instagram: str(fd, "instagram"),
+      otherCities: strs(fd, "otherCity"),
     });
   } catch (e) {
     return fail(e);
@@ -146,12 +149,37 @@ export async function updateIdentityAction(_: FormState, fd: FormData): Promise<
   return done("Profil mis à jour.");
 }
 
+export async function updatePhotoAction(_: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const { f, db } = await me();
+    const photo = await readUpload(file(fd, "photo"), ["png", "jpg", "jpeg", "webp"]);
+    if (!photo) return oops("Choisissez une photo.");
+    await setFreelancerPhoto(db, f.id, photo);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/commercial", "layout");
+  return done("Photo enregistrée.");
+}
+
+export async function removePhotoAction(): Promise<FormState> {
+  try {
+    const { f, db } = await me();
+    await removeFreelancerPhoto(db, f.id);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/commercial", "layout");
+  return done("Photo retirée.");
+}
+
 export async function updateProfileAction(_: FormState, fd: FormData): Promise<FormState> {
   try {
     const { f, db } = await me();
     await freelancerProfile(db, f, {
       roles: strs(fd, "roles"),
-      specialties: [...strs(fd, "specialties"), ...(str(fd, "otherSpecialty") ? [str(fd, "otherSpecialty")] : [])],
+      specialties: strs(fd, "specialties"),
+      otherSpecialties: strs(fd, "otherSpecialty"),
       languages: strs(fd, "languages"),
       otherLanguage: str(fd, "otherLanguage"),
       hourlyRateCents: eurosToCents(str(fd, "rate")),

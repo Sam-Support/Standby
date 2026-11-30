@@ -1,4 +1,6 @@
 import Link from "@/components/link";
+import { companyProposals } from "@/lib/services/event-proposals";
+import { proposals } from "@/lib/i18n/messages/proposals";
 import { leadsCountByAssignment } from "@/lib/services/leads";
 import { shortName, lastInitial } from "@/lib/names";
 import { eq } from "drizzle-orm";
@@ -38,6 +40,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
 
   const m = await getMessages(messages);
   const t = m.dash;
+  const p = await getMessages(proposals);
+  const proposed = await companyProposals(db, company.id);
   const kind = (await getMessages(bookingMessages)).kind;
   const lf = (await getMessages(bookingMessages)).leadFormats;
   const f = await getFmt();
@@ -55,7 +59,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
 
   return (
     <>
-      {bienvenue && <p className="note ok">{t.welcome}</p>}
+      {bienvenue && (
+        <p className="note ok">
+          {t.welcome} {p.welcomeAdd} <Link href="/entreprise/evenements/proposer">{p.add}</Link>
+        </p>
+      )}
       {email === "confirme" && <p className="note ok">{t.emailConfirmed}</p>}
       {!company.siretVerified && <p className="note info">{t.verifying}</p>}
       {crm === "ok" && <p className="note ok">{t.crmOk}</p>}
@@ -69,6 +77,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
         <div className="inline">
           <Link className="clay btn" href="/reserver/nouveau" prefetch={false}>
             {t.newBooking}
+          </Link>
+          <Link className="clay s btn sm ghost" href="/entreprise/evenements/proposer">
+            {p.add}
           </Link>
           <Link className="clay s btn sm ghost" href="/compte">
             {t.myAccount}
@@ -127,6 +138,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
               </div>
             ))}
           </section>
+
+          {proposed.length > 0 && (
+            <section className="clay panel" aria-labelledby="proposed-title">
+              <h2 id="proposed-title">{p.panel.title}</h2>
+              <p className="muted small">{p.panel.lead}</p>
+              {proposed.map((e) => (
+                <div key={e.id} className="brow">
+                  <span>
+                    <b>{e.name}</b> · {e.city} · {f.dateRange(e.startsOn, e.endsOn)}
+                    {e.reviewStatus === "refuse" && e.reviewNote && <span className="muted small"> · {p.panel.reason(e.reviewNote)}</span>}
+                  </span>
+                  <Status tone={e.reviewStatus === "valide" ? "ok" : e.reviewStatus === "en_attente" ? "warn" : ""}>{p.panel.status[e.reviewStatus]}</Status>
+                </div>
+              ))}
+            </section>
+          )}
 
           <section className="clay panel">
             <div className="row-between">
@@ -230,7 +257,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
             <div className="inline" style={{ gap: 12 }}>
               {favorites.map(({ f: fr, p }) => (
                 <span key={fr.id} className="clay s" style={{ borderRadius: 14, padding: "8px 14px 8px 8px", display: "flex", gap: 10, alignItems: "center" }}>
-                  <Avatar first={p.firstName} last={lastInitial(p.lastName)} color={fr.avatarColor} />
+                  <Avatar first={p.firstName} last={lastInitial(p.lastName)} color={fr.avatarColor} photoUrl={fileUrl(fr.photoPath)} />
                   <span style={{ fontSize: 14 }}>
                     <b>{shortName(p.firstName, p.lastName)}</b>
                     <br />

@@ -33,3 +33,18 @@ export async function expectAccessible(page: Page) {
   const report = blocking.map((v) => `${v.id} (${v.impact}) : ${v.help}\n  ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join("\n  ")}`);
   expect(report, `Violations d'accessibilité sur ${page.url()}`).toEqual([]);
 }
+
+/** Rien ne dépasse de la barre d'en-tête (le menu déroulant « Nos offres » mis à part). */
+export async function headerFits(page: Page) {
+  const over = await page.evaluate(() => {
+    const nav = document.querySelector("nav.nav")!;
+    const box = nav.getBoundingClientRect();
+    return [...nav.querySelectorAll("*")]
+      .filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && b.right > box.right + 1 && !e.closest("#menu-offres");
+      })
+      .map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]}`);
+  });
+  expect(over, `en-tête trop large sur ${page.url()}`).toEqual([]);
+}

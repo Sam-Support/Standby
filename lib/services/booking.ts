@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { bookableEvent } from "@/lib/event-filters";
 import { COMMISSION_LIMITS, isCommissionType, type CommissionType } from "@/lib/commission";
 import { bookingLines, mailTeam } from "@/lib/team-mail";
 import { lastInitial } from "@/lib/names";
@@ -34,7 +35,7 @@ export async function createDraft(db: Db, companyId: string, eventSlug?: string 
   let eventId: string | null = null;
   let days: string[] = [];
   if (eventSlug) {
-    const [e] = await db.select().from(s.events).where(and(eq(s.events.slug, eventSlug), eq(s.events.published, true)));
+    const [e] = await db.select().from(s.events).where(and(eq(s.events.slug, eventSlug), bookableEvent(companyId)));
     if (e) {
       eventId = e.id;
       days = listDays(e.startsOn, e.endsOn);
@@ -74,7 +75,7 @@ async function reuseOrCreateDraft(db: Db, companyId: string, eventSlug?: string 
     const [{ n }] = await db.select({ n: count() }).from(s.bookingPositions).where(eq(s.bookingPositions.bookingId, d.id));
     if (n > 0) continue;
     if (!eventSlug) return d;
-    const [e] = await db.select().from(s.events).where(and(eq(s.events.slug, eventSlug), eq(s.events.published, true)));
+    const [e] = await db.select().from(s.events).where(and(eq(s.events.slug, eventSlug), bookableEvent(companyId)));
     if (!e || e.id === d.eventId) return d;
     const [updated] = await db.update(s.bookings).set({ eventId: e.id, days: listDays(e.startsOn, e.endsOn) }).where(eq(s.bookings.id, d.id)).returning();
     return updated;
@@ -112,6 +113,8 @@ export async function loadAssignments(db: Db, bookingId: string) {
       pantsSize: s.freelancers.pantsSize,
       shoeSize: s.freelancers.shoeSize,
       avatarColor: s.freelancers.avatarColor,
+      photoPath: s.freelancers.photoPath,
+      otherCities: s.freelancers.otherCities,
       stripeAccountId: s.freelancers.stripeAccountId,
     })
     .from(s.assignments)
@@ -176,7 +179,7 @@ export async function saveEventStep(
   input: { eventId: string; days: string[]; startTime: string; endTime: string; stand: string },
 ) {
   assertDraft(b);
-  const [e] = await db.select().from(s.events).where(and(eq(s.events.id, input.eventId), eq(s.events.published, true)));
+  const [e] = await db.select().from(s.events).where(and(eq(s.events.id, input.eventId), bookableEvent(b.companyId)));
   if (!e) throw new BookingError("Choisissez un événement.");
   const allowed = new Set(eventDays(e));
   const days = [...new Set(input.days)].filter((d) => allowed.has(d)).sort();
@@ -336,6 +339,8 @@ export async function findCandidates(db: Db, b: Booking, role: RoleKey, excludeF
       pantsSize: s.freelancers.pantsSize,
       shoeSize: s.freelancers.shoeSize,
       avatarColor: s.freelancers.avatarColor,
+      photoPath: s.freelancers.photoPath,
+      otherCities: s.freelancers.otherCities,
     })
     .from(s.freelancers)
     .innerJoin(s.profiles, eq(s.profiles.id, s.freelancers.userId))
@@ -425,6 +430,19 @@ export async function confirmationIssues(db: Db, b: Booking): Promise<string[]> 
   const [company] = await db.select({ address: s.companies.billingAddress }).from(s.companies).where(eq(s.companies.id, b.companyId));
   if (!company?.address) issues.push("Indiquez l’adresse de facturation de votre société dans votre profil entreprise.");
   if (!b.eventId || b.days.length === 0) issues.push("Choisissez l’événement et les jours.");
+  if (b.eventId) {
+    // salon proposé par l'entreprise : l'équipe le valide avant l'envoi aux commerciaux
+    const [e] = await db.select().from(s.events).where(eq(s.events.id, b.eventId));
+    if (e?.reviewStatus === "en_attente") {
+      issues.push("Le salon que vous avez proposé est en cours de validation par l’équipe Stand-By : vous pourrez envoyer la réservation dès sa validation.");
+    } else if (e?.reviewStatus === "refuse") {
+      issues.push("Le salon proposé n’a pas été retenu par l’équipe Stand-By : choisissez un autre événement.");
+    } else if (!e || !e.published) {
+      issues.push("Cet événement n’est plus proposé : choisissez-en un autre.");
+    } else if (b.days.length && b.days.some((d) => !eventDays(e).includes(d))) {
+      issues.push("Les dates du salon ont changé : revoyez les jours choisis.");
+    }
+  }
   const positions = await db.select().from(s.bookingPositions).where(eq(s.bookingPositions.bookingId, b.id));
   if (positions.length === 0) issues.push("Composez l’équipe.");
   if (!b.referentId && !b.referentOtherName) issues.push("Indiquez le référent sur place dans le brief.");

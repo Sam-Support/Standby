@@ -222,6 +222,12 @@ export const freelancers = pgTable("freelancers", {
   // réseaux du commercial (au moins un à l'inscription) : visibles seulement par l'équipe Stand-By
   linkedinUrl: text("linkedin_url"),
   instagramUrl: text("instagram_url"),
+  // photo de profil (public/avatars/…), vue par les entreprises dès la sélection ; à défaut, initiales sur la couleur
+  photoPath: text("photo_path"),
+  // villes où le commercial peut aussi travailler, en plus de `city` (ville principale) : 2 au maximum
+  otherCities: textArray("other_cities"),
+  // « Je viens de la part de… » : vu seulement par l'équipe Stand-By
+  referredBy: text("referred_by"),
   onboardingStep: integer("onboarding_step").notNull().default(1),
   createdAt: createdAt(),
 });
@@ -257,29 +263,44 @@ export const documentReminders = pgTable(
   (t) => [primaryKey({ columns: [t.documentId, t.kind] })],
 );
 
-export const events = pgTable("events", {
-  id: id(),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
-  kind: eventKind("kind").notNull(),
-  city: text("city").notNull(),
-  venue: text("venue"),
-  startsOn: date("starts_on").notNull(),
-  endsOn: date("ends_on").notNull(),
-  setupOn: date("setup_on"),
-  sector: text("sector").notNull(), // libellé affiché, ex. « Hôtellerie et restauration »
-  specialty: text("specialty"), // spécialité de matching, ex. « Agro & restauration »
-  siteUrl: text("site_url"),
-  verifiedOn: date("verified_on"),
-  logoPath: text("logo_path"),
-  // dimensions lues à l'envoi (lib/logo.ts) : hors règle, le nom du salon s'affiche à la place du logo
-  logoWidth: integer("logo_width"),
-  logoHeight: integer("logo_height"),
-  logoAuthorized: boolean("logo_authorized").notNull().default(false),
-  color: text("color").notNull().default("#FFCD4A"),
-  published: boolean("published").notNull().default(true),
-  createdAt: createdAt(),
-});
+export const events = pgTable(
+  "events",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    kind: eventKind("kind").notNull(),
+    city: text("city").notNull(),
+    venue: text("venue"),
+    startsOn: date("starts_on").notNull(),
+    endsOn: date("ends_on").notNull(),
+    setupOn: date("setup_on"),
+    sector: text("sector").notNull(), // libellé affiché, ex. « Hôtellerie et restauration »
+    specialty: text("specialty"), // spécialité de matching, ex. « Agro & restauration »
+    siteUrl: text("site_url"),
+    verifiedOn: date("verified_on"),
+    logoPath: text("logo_path"),
+    // dimensions lues à l'envoi (lib/logo.ts) : hors règle, le nom du salon s'affiche à la place du logo
+    logoWidth: integer("logo_width"),
+    logoHeight: integer("logo_height"),
+    logoAuthorized: boolean("logo_authorized").notNull().default(false),
+    color: text("color").notNull().default("#FFCD4A"),
+    published: boolean("published").notNull().default(true),
+    // salon proposé par une entreprise : en attente tant que l'équipe ne l'a pas validé (les autres : « valide »)
+    reviewStatus: reviewStatus("review_status").notNull().default("valide"),
+    submittedByCompanyId: uuid("submitted_by_company_id").references(() => companies.id, { onDelete: "set null" }),
+    submittedBy: uuid("submitted_by"),
+    proposalNote: text("proposal_note"),
+    reviewNote: text("review_note"), // motif du refus, montré à l'entreprise
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by"),
+    // logo officiel à télécharger (import Excel) ; dernière erreur de téléchargement, vide = à récupérer
+    logoSourceUrl: text("logo_source_url"),
+    logoFetchError: text("logo_fetch_error"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("events_submitted_by_company_idx").on(t.submittedByCompanyId)],
+);
 
 export const bookings = pgTable(
   "bookings",

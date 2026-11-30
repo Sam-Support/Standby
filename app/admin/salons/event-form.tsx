@@ -1,4 +1,5 @@
 import { ActionForm, Submit } from "@/components/action-form";
+import Link from "@/components/link";
 import type { schema } from "@/db";
 import { EventArt } from "@/components/event-art";
 import { SPECIALTIES } from "@/lib/domain";
@@ -13,8 +14,7 @@ export function logoStatus(e: Pick<EventRow, "logoPath" | "logoWidth" | "logoHei
   if (!e.logoPath) return { shown: false, text: "Pas de logo : le nom du salon s’affiche sur sa couleur." };
   const size = e.logoWidth && e.logoHeight ? { width: e.logoWidth, height: e.logoHeight, vector: e.logoPath.endsWith(".svg") } : null;
   if (!logoFits(size)) return { shown: false, text: `Logo hors dimensions (${size ? logoProblem(size) : "dimensions inconnues, déposez-le à nouveau"}) : le nom du salon s’affiche à la place.` };
-  if (!e.logoAuthorized) return { shown: false, text: "Logo aux bonnes dimensions, non affiché tant que l’accord de l’organisateur n’est pas coché." };
-  return { shown: true, text: "Logo affiché sur le site." };
+  return { shown: true, text: `Logo affiché sur le site${e.logoAuthorized ? " (accord de l’organisateur obtenu)" : ", avec la mention de non-affiliation"}.` };
 }
 
 export function EventForm({ event }: { event?: EventRow }) {
@@ -50,17 +50,31 @@ export function EventForm({ event }: { event?: EventRow }) {
             <label className="field">Site officiel<input className="input" type="url" name="siteUrl" defaultValue={event?.siteUrl ?? ""} /></label>
             <label className="field">Couleur de pastille<input className="input" type="color" name="color" defaultValue={event?.color ?? "#FFCD4A"} style={{ padding: 6 }} /></label>
           </div>
-          <label className="check"><input type="checkbox" name="published" defaultChecked={event?.published ?? true} />Publié (visible sur l’accueil et dans la réservation)</label>
+          {event && event.reviewStatus !== "valide" ? (
+            <p className="note info">
+              {event.reviewStatus === "en_attente" ? "Salon proposé par une entreprise, en attente de validation : il sera publié quand vous le validerez depuis " : "Salon proposé refusé. Voir "}
+              <Link href="/admin/salons/propositions">Salons proposés</Link>.
+            </p>
+          ) : (
+            <label className="check"><input type="checkbox" name="published" defaultChecked={event?.published ?? true} />Publié (visible sur l’accueil et dans la réservation)</label>
+          )}
           <label className="check"><input type="checkbox" name="verified" defaultChecked={Boolean(event?.verifiedOn)} />Dates vérifiées sur le site de l’organisateur</label>
           <Submit className="clay btn sm">{event ? "Enregistrer" : "Créer le salon"}</Submit>
           <h3 className="stitle" style={{ marginTop: 10 }}>Logo</h3>
           <p className="muted small">
-            Les logos sont des marques de leurs organisateurs : affichez-les uniquement avec leur accord. Format attendu : au moins
+            Le logo officiel s’affiche dès qu’il respecte le format : au moins
             {` ${LOGO_RULES.minWidth} × ${LOGO_RULES.minHeight} px`} (SVG accepté sans minimum), du carré au bandeau 5 fois plus large que haut, de
-            préférence sur fond transparent ou blanc. Sinon, ou sans accord, le nom du salon s’affiche sur la couleur choisie.
+            préférence sur fond transparent ou blanc ; sinon le nom du salon s’affiche sur la couleur choisie. Les listes de salons portent la
+            mention « Les logos et marques appartiennent à leurs organisateurs ; Stand-By n’est pas affilié… ». Si un organisateur le demande,
+            retirez le logo (bouton ci-contre).
           </p>
           <label className="field">Fichier (PNG, JPG, WebP ou SVG)<input className="input" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg" /></label>
-          <label className="check"><input type="checkbox" name="logoAuthorized" defaultChecked={event?.logoAuthorized ?? false} />Accord de l’organisateur obtenu : afficher le logo</label>
+          <label className="field">
+            Ou adresse du logo officiel (https), téléchargé à l’enregistrement
+            <input className="input" name="logoSourceUrl" inputMode="url" defaultValue={event?.logoSourceUrl ?? ""} placeholder="https://www.organisateur.fr/logo.png" />
+          </label>
+          {event?.logoFetchError && <p className="note err">Dernier téléchargement du logo impossible : {event.logoFetchError}</p>}
+          <label className="check"><input type="checkbox" name="logoAuthorized" defaultChecked={event?.logoAuthorized ?? false} />Accord écrit de l’organisateur obtenu (information interne, sans effet sur l’affichage)</label>
         </ActionForm>
       </section>
       {event && (

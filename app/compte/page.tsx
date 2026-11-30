@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { PasswordField } from "@/components/password-field";
 import { getDb } from "@/db";
 import { ActionForm, Submit } from "@/components/action-form";
 import { PageHead } from "@/components/ui";
@@ -35,18 +36,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
         <section className="clay panel" aria-labelledby="pw-title">
           <h2 id="pw-title">{t.password.title}</h2>
           <ActionForm action={changePasswordAction} className="stack" style={{ gap: 14 }}>
-            <label className="field">
-              {t.password.current}
-              <input className="input" name="current" type="password" autoComplete="current-password" required />
-            </label>
-            <label className="field">
-              {t.password.next}
-              <input className="input" name="password" type="password" autoComplete="new-password" minLength={10} required />
-            </label>
-            <label className="field">
-              {t.password.confirm}
-              <input className="input" name="confirm" type="password" autoComplete="new-password" minLength={10} required />
-            </label>
+            <PasswordField label={t.password.current} name="current" autoComplete="current-password" />
+            <PasswordField label={t.password.next} name="password" autoComplete="new-password" minLength={10} />
+            <PasswordField label={t.password.confirm} name="confirm" autoComplete="new-password" minLength={10} />
             <p className="muted small">{t.password.others}</p>
             <div>
               <Submit className="clay s btn sm" pending={t.password.pending}>
@@ -67,10 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
               {t.email.next}
               <input className="input" name="email" type="email" autoComplete="email" required />
             </label>
-            <label className="field">
-              {t.email.password}
-              <input className="input" name="password" type="password" autoComplete="current-password" required />
-            </label>
+            <PasswordField label={t.email.password} name="password" autoComplete="current-password" />
             <div>
               <Submit className="clay s btn sm" pending={t.email.pending}>
                 {t.email.submit}

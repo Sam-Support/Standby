@@ -19,9 +19,11 @@ export async function SiteFooter() {
           <h2>{t.platform}</h2>
           <ul>
             <li><Link href="/">{t.home}</Link></li>
-            <li><Link href="/reserver">{t.book}</Link></li>
-            <li><Link href="/entreprise">{t.companySpace}</Link></li>
-            <li><Link href="/commercial">{t.freelancerSpace}</Link></li>
+            <li><Link href="/evenements">{t.events}</Link></li>
+            <li><Link href="/offres">{t.offers}</Link></li>
+            <li><Link href="/reserver/nouveau" prefetch={false}>{t.book}</Link></li>
+            <li><Link href="/entreprises">{t.companies}</Link></li>
+            <li><Link href="/independants">{t.freelancers}</Link></li>
             <li><Link href="/comptes">{t.createAccount}</Link></li>
           </ul>
         </div>

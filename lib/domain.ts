@@ -210,3 +210,7 @@ export const VAT_REGIMES = {
 export type VatRegime = keyof typeof VAT_REGIMES;
 
 export const AVATAR_COLORS = ["#82C9FF", "#B39BFF", "#FF8CB6", "#FFCD4A", "#68D1A4", "#4D58EE"];
+
+/** Spécialités « Autre » (hors liste) et villes en plus de la ville principale, au maximum. */
+export const MAX_OTHER_SPECIALTIES = 3;
+export const MAX_OTHER_CITIES = 2;

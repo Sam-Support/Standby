@@ -158,6 +158,7 @@ export async function deleteAccount(db: Db, userId: string) {
   if (freelancer) {
     const docs = await db.select().from(s.freelancerDocuments).where(eq(s.freelancerDocuments.freelancerId, freelancer.id));
     for (const d of docs) await deleteFile(d.path);
+    await deleteFile(freelancer.photoPath);
     await db.delete(s.freelancerDocuments).where(eq(s.freelancerDocuments.freelancerId, freelancer.id));
     await db.delete(s.favorites).where(eq(s.favorites.freelancerId, freelancer.id));
     await db.delete(s.reviews).where(eq(s.reviews.freelancerId, freelancer.id));
@@ -165,7 +166,13 @@ export async function deleteAccount(db: Db, userId: string) {
       .update(s.freelancers)
       .set({
         city: "",
+        otherCities: [],
         bio: null,
+        photoPath: null,
+        referredBy: null,
+        linkedinUrl: null,
+        instagramUrl: null,
+        featuredSince: null,
         roles: [],
         specialties: [],
         languages: [],

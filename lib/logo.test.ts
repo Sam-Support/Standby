@@ -79,7 +79,7 @@ describe("règle d'affichage", () => {
 });
 
 describe("logos des salons enregistrés", () => {
-  it("n'affiche que les logos autorisés et aux bonnes dimensions", async () => {
+  it("affiche les logos aux bonnes dimensions, avec ou sans accord écrit", async () => {
     const db = await createPgliteDb(null, true);
     const [admin] = await db.select().from(s.profiles).where(eq(s.profiles.role, "admin"));
     const base = { kind: "salon" as const, city: "Lyon", startsOn: "2099-03-02", endsOn: "2099-03-04", sector: "Industrie", published: true, verified: false };
@@ -90,7 +90,8 @@ describe("logos des salons enregistrés", () => {
     const logo = (id: string) => events.find((e) => e.id === id)?.logoUrl;
     expect(logo(ok)).toMatch(/^\/api\/fichiers\/public\/events\//);
     expect(logo(small)).toBeNull();
-    expect(logo(refused)).toBeNull();
+    // sans accord écrit : affiché quand même (mention de non-affiliation sous les listes)
+    expect(logo(refused)).toMatch(/^\/api\/fichiers\/public\/events\//);
     const [row] = await db.select().from(s.events).where(eq(s.events.id, small));
     expect([row.logoWidth, row.logoHeight]).toEqual([120, 120]);
     expect(events.find((e) => e.id === ok)?.siteUrl).toBe("https://salon.example/");

@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { fileUrl } from "@/lib/storage";
 import { manualPayments } from "@/lib/payment-mode";
 import { ActionForm, Submit } from "@/components/action-form";
 import { AssignmentStatus, Avatar, Status } from "@/components/ui";
@@ -83,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
       <div style={{ display: "flex", flexWrap: "wrap", gap: 22, alignItems: "flex-start" }}>
         <aside style={{ flex: "1 1 320px", maxWidth: 380, display: "flex", flexDirection: "column", gap: 22 }}>
           <div className="clay me-card" style={{ borderRadius: 22, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10 }}>
-            <Avatar first={user.firstName} last={user.lastName} color={f.avatarColor} size={96} />
+            <Avatar first={user.firstName} last={user.lastName} color={f.avatarColor} size={96} photoUrl={fileUrl(f.photoPath)} />
             <h1 style={{ font: "800 19px var(--sans)" }}>
               {user.firstName} {user.lastName}
             </h1>

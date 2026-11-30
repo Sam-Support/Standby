@@ -1,4 +1,8 @@
 import Link from "@/components/link";
+import { fileUrl } from "@/lib/storage";
+import { profileFields } from "@/lib/i18n/messages/profile-fields";
+import { SpecialtyPicker } from "@/components/specialty-picker";
+import { PhotoInput } from "@/components/photo-input";
 import { getFmt, getLang, getMessages } from "@/lib/i18n/server";
 import { localizePath } from "@/lib/i18n/config";
 import { eq } from "drizzle-orm";
@@ -10,7 +14,7 @@ import { AccountFields, Progress, Why } from "@/components/onboarding";
 import { OrderedChips } from "@/components/ordered-chips";
 import { Chip, PageHead, Status } from "@/components/ui";
 import { getCurrentFreelancer, getCurrentUser } from "@/lib/auth/session";
-import { LANGUAGES, SIGNUP_ROLE_ORDER, SPECIALTIES, type DocumentKey } from "@/lib/domain";
+import { LANGUAGES, SIGNUP_ROLE_ORDER, type DocumentKey } from "@/lib/domain";
 import { domainLabels } from "@/lib/i18n/messages/domain";
 import { signup } from "@/lib/i18n/messages/signup";
 import { getPricing } from "@/lib/settings";
@@ -34,8 +38,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const pricing = await getPricing(db);
   const docs = f ? await db.select().from(s.freelancerDocuments).where(eq(s.freelancerDocuments.freelancerId, f.id)) : [];
   const otherLangs = f?.languages.filter((l) => !LANGUAGES.includes(l)) ?? [];
-  const otherSpecs = f?.specialties.filter((x) => !SPECIALTIES.includes(x)) ?? [];
   const m = await getMessages(signup);
+  const pf = await getMessages(profileFields);
   const t = m.freelancer;
   const fm = await getFmt();
   const dl = domainLabels(fm.lang);
@@ -76,7 +80,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                     <span>{t.city} <span className="req">*</span></span>
                     <input className="input" name="city" required defaultValue={f?.city} autoComplete="address-level2" placeholder={t.cityPlaceholder} />
                   </label>
+                  <label className="field">
+                    {pf.cities.other1}
+                    <input className="input" name="otherCity" maxLength={60} defaultValue={f?.otherCities[0] ?? ""} />
+                  </label>
+                  <label className="field">
+                    {pf.cities.other2}
+                    <input className="input" name="otherCity" maxLength={60} defaultValue={f?.otherCities[1] ?? ""} />
+                  </label>
                 </div>
+                <p className="muted small">{pf.cities.other}</p>
+                <PhotoInput label={pf.photo.label} hint={pf.photo.hint} current={fileUrl(f?.photoPath)} />
                 <label className="field">
                   {t.bio}
                   <textarea className="input" name="bio" defaultValue={f?.bio ?? ""} placeholder={t.bioPlaceholder}></textarea>
@@ -93,6 +107,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                     <input className="input" name="instagram" type="text" defaultValue={f?.instagramUrl ?? ""} placeholder="instagram.com/… ou @identifiant" />
                   </label>
                 </div>
+                <label className="field">
+                  {pf.referral.label}
+                  <input className="input" name="referredBy" maxLength={120} defaultValue={f?.referredBy ?? ""} placeholder={pf.referral.placeholder} />
+                </label>
               </>
             )}
             {step === 2 && (
@@ -102,12 +120,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 <OrderedChips name="roles" options={SIGNUP_ROLE_ORDER.map((r) => ({ value: r, label: dl.role(r).label }))} initial={f?.roles ?? []} />
                 <h2 className="ptitle">{t.specialties} <span className="req">*</span></h2>
                 <p className="muted small">{t.specialtiesHint}</p>
-                <div className="chips">
-                  {SPECIALTIES.map((sp) => (
-                    <Chip key={sp} name="specialties" value={sp} checked={f?.specialties.includes(sp)}>{dl.specialty(sp)}</Chip>
-                  ))}
-                  <input className="input" name="otherSpecialty" aria-label={t.otherSpecialty} placeholder={m.other} defaultValue={otherSpecs[0] ?? ""} style={{ width: 180, minHeight: 40, padding: "8px 12px" }} />
-                </div>
+                <SpecialtyPicker selected={f?.specialties ?? []} label={(sp) => dl.specialty(sp)} t={pf.specialties} />
                 <h2 className="ptitle">{t.languages} <span className="req">*</span></h2>
                 <div className="chips">
                   {LANGUAGES.map((l) => (

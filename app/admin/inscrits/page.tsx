@@ -1,3 +1,4 @@
+import Link from "@/components/link";
 import { and, asc, desc, eq, inArray, isNotNull, lte } from "drizzle-orm";
 import { getDb, schema as s } from "@/db";
 import { ActionForm, Submit } from "@/components/action-form";
@@ -47,8 +48,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         les commerciaux », « Mettre à l’honneur » affiche un profil validé sur la page d’accueil (un seul à la fois, prénom et initiale du nom).
       </PageHead>
       <div className="inline">
-        <a className={`clay s btn xs ${tous ? "ghost" : ""}`} href="/admin/inscrits">À vérifier</a>
-        <a className={`clay s btn xs ${tous ? "" : "ghost"}`} href="/admin/inscrits?tous=1">Tous les commerciaux</a>
+        <Link className={`clay s btn xs ${tous ? "ghost" : ""}`} href="/admin/inscrits">À vérifier</Link>
+        <Link className={`clay s btn xs ${tous ? "" : "ghost"}`} href="/admin/inscrits?tous=1">Tous les commerciaux</Link>
       </div>
 
       {(expiring.length > 0 || blocked.length > 0) && (
@@ -83,11 +84,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           <section key={f.id} className="clay panel">
             <div className="row-between">
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-                <Avatar first={p.firstName} last={p.lastName} color={f.avatarColor} size={44} />
+                <Avatar first={p.firstName} last={p.lastName} color={f.avatarColor} size={44} photoUrl={fileUrl(f.photoPath)} />
                 <div>
-                  <b>{p.firstName} {p.lastName}</b> <span className="muted small">· {p.email} · {p.phone}</span>
+                  <Link href={`/admin/inscrits/${f.id}`}>
+                    <b>{p.firstName} {p.lastName}</b>
+                  </Link>{" "}
+                  <span className="muted small">· {p.email} · {p.phone}</span>
                   <div className="muted small">
-                    {f.roles.map((r) => ROLES[r as RoleKey]?.short).join(", ")} · {f.city} · {hourly(f.hourlyRateCents)} · inscrit le {longDate(f.createdAt)}
+                    {f.roles.map((r) => ROLES[r as RoleKey]?.short).join(", ")} · {[f.city, ...f.otherCities].filter(Boolean).join(", ")} · {hourly(f.hourlyRateCents)} · inscrit le{" "}
+                    {longDate(f.createdAt)}
                   </div>
                 </div>
               </div>
@@ -134,6 +139,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                 {f.instagramUrl ? <a href={f.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> : <span className="muted small">Instagram non fourni</span>}
               </span>
               <span className="muted small">visibles seulement par l’équipe</span>
+            </div>
+            <div className="brow">
+              <span>
+                <b>Je viens de la part de</b> {f.referredBy ?? <span className="muted small">non renseigné</span>}
+              </span>
+              <Link className="small" href={`/admin/inscrits/${f.id}`}>
+                Fiche et modification
+              </Link>
             </div>
             {f.blockedReason && <p className="note err">Retiré du matching : {f.blockedReason}</p>}
             {(Object.keys(DOCUMENT_TYPES) as DocumentKey[]).map((t) => {

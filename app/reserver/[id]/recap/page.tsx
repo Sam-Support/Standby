@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { fileUrl } from "@/lib/storage";
 import { commissionText } from "@/lib/commission";
 import { features } from "@/lib/i18n/messages/features";
 import { shortName, lastInitial } from "@/lib/names";
@@ -71,7 +72,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10, fontSize: 14 }}>
                 {d.assignments.map((a) => (
                   <li key={a.id} style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                    <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} />
+                    <Avatar first={a.firstName} last={lastInitial(a.lastName)} color={a.avatarColor} photoUrl={fileUrl(a.photoPath)} />
                     <span>
                       <b>{shortName(a.firstName, a.lastName)}</b>
                       <br />

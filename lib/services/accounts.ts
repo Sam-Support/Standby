@@ -1,4 +1,7 @@
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { stripImageMetadata } from "@/lib/image-meta";
+import { imageSize } from "@/lib/logo";
+import { randomUUID } from "node:crypto";
 import { mailTeam } from "@/lib/team-mail";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
@@ -10,6 +13,8 @@ import {
   DOCUMENT_TYPES,
   isRoleKey,
   LANGUAGES,
+  MAX_OTHER_CITIES,
+  MAX_OTHER_SPECIALTIES,
   SPECIALTIES,
   type DocumentKey,
   type RoleKey,
@@ -409,14 +414,100 @@ export function socialLinks(input: { linkedin: string; instagram: string }) {
   return { linkedinUrl, instagramUrl };
 }
 
+const plain = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Villes où le commercial peut aussi travailler : nettoyées, sans doublon ni la ville principale, 2 au maximum. */
+export function cleanCities(values: string[], main: string): string[] {
+  const seen = new Set([plain(main)]);
+  const out: string[] = [];
+  for (const v of values) {
+    const city = v.trim().replace(/\s+/g, " ").slice(0, 60);
+    if (!city || seen.has(plain(city))) continue;
+    seen.add(plain(city));
+    out.push(city);
+  }
+  if (out.length > MAX_OTHER_CITIES) throw new AccountError("Deux autres villes au maximum.");
+  return out;
+}
+
+/** Spécialités « Autre » (absentes de la liste) : 2 à 40 caractères, sans doublon, 3 au maximum. */
+export function cleanSpecialties(values: string[]): string[] {
+  const known = new Set(SPECIALTIES.map(plain));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const v of values) {
+    const sp = v.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (sp.length < 2 || known.has(plain(sp)) || seen.has(plain(sp))) continue;
+    seen.add(plain(sp));
+    out.push(sp);
+  }
+  if (out.length > MAX_OTHER_SPECIALTIES) throw new AccountError("Trois spécialités « Autre » au maximum.");
+  return out;
+}
+
+export const PHOTO_RULES = { maxBytes: 5 * 1024 * 1024, minSide: 200, maxSide: 6000, minRatio: 0.6, maxRatio: 1.5 };
+
+/** Photo de profil : JPG, PNG ou WebP (contenu vérifié), 5 Mo, au moins 200 × 200 px, à peu près carrée. */
+export function checkPhoto(upload: { data: Buffer; name: string }) {
+  const ext = upload.name.split(".").pop()?.toLowerCase() ?? "";
+  if (!["png", "jpg", "jpeg", "webp"].includes(ext)) throw new AccountError("Photo illisible : déposez une image JPG, PNG ou WebP.");
+  if (upload.data.length > PHOTO_RULES.maxBytes) throw new AccountError("Photo trop lourde : 5 Mo au maximum.");
+  const size = imageSize(upload.data, ext);
+  if (!size || size.vector) throw new AccountError("Photo illisible : déposez une image JPG, PNG ou WebP.");
+  if (size.width < PHOTO_RULES.minSide || size.height < PHOTO_RULES.minSide) throw new AccountError("Photo trop petite : 200 × 200 pixels au minimum.");
+  if (size.width > PHOTO_RULES.maxSide || size.height > PHOTO_RULES.maxSide) throw new AccountError("Photo trop grande : 6 000 pixels de côté au maximum.");
+  const ratio = size.width / size.height;
+  if (ratio < PHOTO_RULES.minRatio || ratio > PHOTO_RULES.maxRatio) throw new AccountError("Photo mal cadrée : choisissez une photo à peu près carrée.");
+  return { ext: ext === "jpeg" ? "jpg" : ext };
+}
+
+/**
+ * Enregistre la photo de profil (publique : vue par les entreprises avec le prénom et l'initiale du nom). Nom de
+ * fichier imprévisible, métadonnées retirées (position GPS…), ancienne photo supprimée.
+ */
+export async function setFreelancerPhoto(db: Db, freelancerId: string, upload: { data: Buffer; name: string }, actorId?: string) {
+  const { ext } = checkPhoto(upload);
+  const [f] = await db.select({ id: s.freelancers.id, photoPath: s.freelancers.photoPath }).from(s.freelancers).where(eq(s.freelancers.id, freelancerId));
+  if (!f) throw new AccountError("Profil introuvable.");
+  const key = `public/avatars/${f.id}-${randomUUID()}.${ext}`;
+  await putFile(key, stripImageMetadata(upload.data, ext), `photo.${ext}`);
+  await db.update(s.freelancers).set({ photoPath: key }).where(eq(s.freelancers.id, f.id));
+  if (f.photoPath) await deleteFile(f.photoPath).catch(() => undefined);
+  if (actorId) await audit(db, actorId, "freelancer.photo_update", "freelancer", f.id);
+}
+
+export async function removeFreelancerPhoto(db: Db, freelancerId: string, actorId?: string) {
+  const [f] = await db.select({ id: s.freelancers.id, photoPath: s.freelancers.photoPath }).from(s.freelancers).where(eq(s.freelancers.id, freelancerId));
+  if (!f?.photoPath) return;
+  await db.update(s.freelancers).set({ photoPath: null }).where(eq(s.freelancers.id, f.id));
+  await deleteFile(f.photoPath).catch(() => undefined);
+  if (actorId) await audit(db, actorId, "freelancer.photo_remove", "freelancer", f.id);
+}
+
 export async function freelancerIdentity(
   db: Db,
   userId: string,
-  input: { firstName: string; lastName: string; phone: string; city: string; bio: string; linkedin?: string; instagram?: string },
+  input: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    city: string;
+    bio: string;
+    linkedin?: string;
+    instagram?: string;
+    /** autres villes (2 au maximum) ; absent = inchangé */
+    otherCities?: string[];
+    /** « Je viens de la part de… » ; absent = inchangé */
+    referredBy?: string;
+  },
 ) {
   if (!input.city.trim()) throw new AccountError("Indiquez votre ville.");
   // formulaires d'inscription et de profil : réseaux obligatoires (au moins un) ; absents des autres appels
   const social = input.linkedin !== undefined || input.instagram !== undefined ? socialLinks({ linkedin: input.linkedin ?? "", instagram: input.instagram ?? "" }) : {};
+  const extra = {
+    ...(input.otherCities !== undefined ? { otherCities: cleanCities(input.otherCities, input.city) } : {}),
+    ...(input.referredBy !== undefined ? { referredBy: input.referredBy.trim().replace(/\s+/g, " ").slice(0, 120) || null } : {}),
+  };
   await db
     .update(s.profiles)
     .set({ firstName: input.firstName.trim(), lastName: input.lastName.trim(), phone: input.phone.trim() || null })
@@ -425,13 +516,13 @@ export async function freelancerIdentity(
   if (existing) {
     await db
       .update(s.freelancers)
-      .set({ city: input.city.trim(), bio: input.bio.trim() || null, ...social, onboardingStep: Math.max(existing.onboardingStep, 2) })
+      .set({ city: input.city.trim(), bio: input.bio.trim() || null, ...social, ...extra, onboardingStep: Math.max(existing.onboardingStep, 2) })
       .where(eq(s.freelancers.id, existing.id));
     return existing.id;
   }
   const [f] = await db
     .insert(s.freelancers)
-    .values({ userId, city: input.city.trim(), bio: input.bio.trim() || null, ...social, onboardingStep: 2, avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)] })
+    .values({ userId, city: input.city.trim(), bio: input.bio.trim() || null, ...social, ...extra, onboardingStep: 2, avatarColor: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)] })
     .returning();
   return f.id;
 }
@@ -439,11 +530,14 @@ export async function freelancerIdentity(
 export async function freelancerProfile(
   db: Db,
   f: typeof s.freelancers.$inferSelect,
-  input: { roles: string[]; specialties: string[]; languages: string[]; otherLanguage?: string; hourlyRateCents: number },
+  input: { roles: string[]; specialties: string[]; otherSpecialties?: string[]; languages: string[]; otherLanguage?: string; hourlyRateCents: number },
 ) {
   const roles = input.roles.filter(isRoleKey) as RoleKey[];
   if (roles.length === 0) throw new AccountError("Choisissez au moins un poste.");
-  const specialties = input.specialties.filter((x) => SPECIALTIES.includes(x) || x.trim().length > 1).slice(0, 8);
+  // spécialités de la liste, puis jusqu'à 3 spécialités « Autre » (champs libres)
+  const known = [...new Set(input.specialties.filter((x) => SPECIALTIES.includes(x)))];
+  const customs = cleanSpecialties([...input.specialties.filter((x) => !SPECIALTIES.includes(x)), ...(input.otherSpecialties ?? [])]);
+  const specialties = [...known, ...customs];
   if (specialties.length === 0) throw new AccountError("Choisissez au moins une spécialité.");
   const languages = [...input.languages.filter((l) => LANGUAGES.includes(l)), ...(input.otherLanguage?.trim() ? [input.otherLanguage.trim()] : [])];
   if (languages.length === 0) throw new AccountError("Choisissez au moins une langue.");
@@ -563,10 +657,11 @@ export async function freelancerStatusStep(
       const [cur] = await db.select().from(s.freelancers).where(eq(s.freelancers.id, f.id));
       await mailTeam(db, `Nouveau commercial à vérifier : ${p?.firstName ?? ""} ${p?.lastName ?? ""}`, [
         p ? `${p.firstName} ${p.lastName} · ${p.email}${p.phone ? ` · ${p.phone}` : ""}` : null,
-        `Ville : ${cur.city} · postes : ${cur.roles.join(", ")} · tarif : ${hourly(cur.hourlyRateCents)}`,
+        `Villes : ${[cur.city, ...cur.otherCities].join(", ")} · postes : ${cur.roles.join(", ")} · tarif : ${hourly(cur.hourlyRateCents)}`,
         `Spécialités : ${cur.specialties.join(", ")} · langues : ${cur.languages.join(", ")}`,
         `LinkedIn : ${cur.linkedinUrl ?? "—"}`,
         `Instagram : ${cur.instagramUrl ?? "—"}`,
+        `Recommandé·e par : ${cur.referredBy ?? "—"}`,
         `SIRET : ${cur.siret ?? "—"} (${cur.siretStatus}) · statut : ${cur.legalStatus ?? "—"}`,
         "Documents à vérifier dans l’administration.",
       ], "/admin/inscrits");

@@ -1,4 +1,5 @@
 import { ActionForm, Submit } from "@/components/action-form";
+import { PasswordField } from "@/components/password-field";
 import { PageHead } from "@/components/ui";
 import { account } from "@/lib/i18n/messages/account";
 import { getMessages } from "@/lib/i18n/server";
@@ -17,14 +18,8 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <PageHead label={all.login.label} title={t.h1} />
       <section className="clay main" style={{ maxWidth: 640 }}>
         <ActionForm action={resetAction.bind(null, token)} className="stack" style={{ gap: 16 }}>
-          <label className="field">
-            {t.password}
-            <input className="input" name="password" type="password" minLength={10} autoComplete="new-password" required />
-          </label>
-          <label className="field">
-            {t.confirm}
-            <input className="input" name="confirm" type="password" minLength={10} autoComplete="new-password" required />
-          </label>
+          <PasswordField label={t.password} name="password" autoComplete="new-password" minLength={10} />
+          <PasswordField label={t.confirm} name="confirm" autoComplete="new-password" minLength={10} />
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <Submit>{t.submit}</Submit>
           </div>
