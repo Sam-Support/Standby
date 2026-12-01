@@ -44,13 +44,20 @@ export async function readUpload(file: File | null, allowed: string[]): Promise<
   return { data: Buffer.from(await file.arrayBuffer()), name: file.name.replace(/[^\w.\- ()À-ÿ]/g, "_").slice(0, 120) };
 }
 
-function split(key: string) {
+/**
+ * Clé « bucket/chemin » → bucket et chemin de l'objet.
+ * Les logos enregistrés avant le 1er décembre 2026 ont des clés « public/public/events/… » (contournement du défaut
+ * corrigé dans getFile) : c'est le même objet que « public/events/… ».
+ */
+export function storageLocation(key: string) {
   const [bucket, ...rest] = key.split("/");
-  if ((bucket !== "private" && bucket !== "public") || rest.some((p) => p === ".." || p === "")) {
+  if ((bucket !== "private" && bucket !== "public") || !rest.length || rest.some((p) => p === ".." || p === "")) {
     throw new Error(`Clé de stockage invalide : ${key}`);
   }
-  return { bucket, objectPath: rest.join("/") };
+  const objectPath = rest.join("/");
+  return { bucket, objectPath: bucket === "public" ? objectPath.replace(/^public\//, "") : objectPath };
 }
+const split = storageLocation;
 
 export async function putFile(key: string, data: Buffer, filename: string): Promise<string> {
   const { bucket, objectPath } = split(key);
@@ -71,6 +78,14 @@ export async function putFile(key: string, data: Buffer, filename: string): Prom
 export async function getFile(key: string): Promise<Buffer | null> {
   const { bucket, objectPath } = split(key);
   if (supabaseEnabled()) {
+    if (bucket === "public") {
+      // download() appelle /object/<bucket>/<chemin>, soit /object/public/events/… pour ce bucket : Supabase y voit sa
+      // route publique (/object/public/<bucket>/…) et cherche un bucket « events ». Le bucket est public : on lit
+      // l'objet par son adresse publique, /object/public/public/events/….
+      const { publicUrl } = supabaseAdmin().storage.from(bucket).getPublicUrl(objectPath).data;
+      const res = await fetch(publicUrl, { cache: "no-store" }).catch(() => null);
+      return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+    }
     const { data, error } = await supabaseAdmin().storage.from(bucket).download(objectPath);
     return error || !data ? null : Buffer.from(await data.arrayBuffer());
   }
