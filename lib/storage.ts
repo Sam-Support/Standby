@@ -46,6 +46,8 @@ export async function readUpload(file: File | null, allowed: string[]): Promise<
 
 function split(key: string) {
   const [bucket, ...rest] = key.split("/");
+  // anciennes clés « public/public/… » (contournement saisi en base pour les logos) : même fichier que « public/… »
+  if (bucket === "public" && rest[0] === "public") rest.shift();
   if ((bucket !== "private" && bucket !== "public") || rest.some((p) => p === ".." || p === "")) {
     throw new Error(`Clé de stockage invalide : ${key}`);
   }
@@ -71,7 +73,14 @@ export async function putFile(key: string, data: Buffer, filename: string): Prom
 export async function getFile(key: string): Promise<Buffer | null> {
   const { bucket, objectPath } = split(key);
   if (supabaseEnabled()) {
-    const { data, error } = await supabaseAdmin().storage.from(bucket).download(objectPath);
+    const storage = supabaseAdmin().storage.from(bucket);
+    // download() demande « /object/<bucket>/… » ; pour le bucket « public », l'API Storage y lit la route des
+    // adresses publiques et prend le dossier suivant pour le bucket : on passe par l'adresse publique complète
+    if (bucket === "public") {
+      const res = await fetch(storage.getPublicUrl(objectPath).data.publicUrl, { cache: "no-store" });
+      return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+    }
+    const { data, error } = await storage.download(objectPath);
     return error || !data ? null : Buffer.from(await data.arrayBuffer());
   }
   try {
