@@ -48,7 +48,9 @@ function split(key: string) {
   const [bucket, ...rest] = key.split("/");
   // anciennes clés « public/public/… » (contournement saisi en base pour les logos) : même fichier que « public/… »
   if (bucket === "public" && rest[0] === "public") rest.shift();
-  if ((bucket !== "private" && bucket !== "public") || rest.some((p) => p === ".." || p === "")) {
+  // chaque segment est recopié dans l'adresse de l'API Storage : rien qui puisse en changer le chemin ou la requête
+  const unsafe = (p: string) => ["", ".", ".."].includes(p.trim()) || /[%?#\\\x00-\x1f\x7f]/.test(p);
+  if ((bucket !== "private" && bucket !== "public") || rest.some(unsafe)) {
     throw new Error(`Clé de stockage invalide : ${key}`);
   }
   return { bucket, objectPath: rest.join("/") };
