@@ -51,6 +51,23 @@ describe("stockage Supabase", () => {
     expect(await getFile("public/avatars/absent.jpg")).toBeNull();
   });
 
+  test.each(["%2e%2e", "%2E.", "..", ".", ".. ", ".\t.", "a?b", "a#b", "a\\b", ""])(
+    "un segment douteux est refusé avant tout appel : %j",
+    async (segment) => {
+      const key = `private/freelancers/abc/${segment}/piece.pdf`;
+      await expect(getFile(key)).rejects.toThrow("Clé de stockage invalide");
+      await expect(putFile(key, Buffer.from("x"), "piece.pdf")).rejects.toThrow("Clé de stockage invalide");
+      await expect(deleteFile(key)).rejects.toThrow("Clé de stockage invalide");
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test("les noms avec espaces, accents et parenthèses restent acceptés", async () => {
+    const key = "private/companies/abc/Plaquette été (v2).pdf";
+    await putFile(key, Buffer.from("pdf"), "p.pdf");
+    expect((await getFile(key))?.toString()).toBe("pdf");
+  });
+
   test("les anciennes clés « public/public/… » désignent le même fichier, en lecture comme au retrait", async () => {
     await putFile("public/events/logo.png", Buffer.from("logo"), "logo.png");
     expect((await getFile("public/public/events/logo.png"))?.toString()).toBe("logo");
