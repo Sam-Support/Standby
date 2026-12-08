@@ -24,7 +24,7 @@ test.describe("téléphone", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator(".hero-side")).toBeHidden();
-    await expect(page.getByRole("heading", { name: "Trois étapes, zéro tableur" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Trois étapes, zéro stress" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Prochains salons à staffer" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Staffer ce salon" }).first()).toBeVisible();
     await noHorizontalScroll(page);

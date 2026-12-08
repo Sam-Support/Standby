@@ -16,8 +16,10 @@ import {
   importEventsCsv,
   markMessageHandled,
   refuseProposedEvent,
+  removeCompanyLogo,
   removeEventLogo,
   saveEvent,
+  setCompanyLogo,
   setFeaturedFreelancer,
   setPricing,
   validateProposedEvent,
@@ -151,6 +153,34 @@ export async function confirmCompanyAction(companyId: string): Promise<FormState
   return { ok: "Identité de l’entreprise confirmée." };
 }
 
+/** Logo de référence d'une entreprise et accord écrit pour l'afficher sur les profils publics (lib/services/admin.ts). */
+export async function companyLogoAction(companyId: string, _: FormState, fd: FormData): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    const logo = await readUpload(file(fd, "logo"), ["png", "jpg", "jpeg", "webp", "svg"]);
+    await setCompanyLogo(await getDb(), admin.id, companyId, { logo, reference: fd.get("reference") === "on" });
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+  revalidatePath("/profils");
+  return { ok: "Logo de l’entreprise enregistré." };
+}
+
+export async function removeCompanyLogoAction(companyId: string): Promise<FormState> {
+  try {
+    const admin = await requireAdmin();
+    await removeCompanyLogo(await getDb(), admin.id, companyId);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+  revalidatePath("/profils");
+  return { ok: "Logo de l’entreprise retiré." };
+}
+
 export async function freelancerStatusAction(freelancerId: string, status: "valide" | "refuse"): Promise<FormState> {
   try {
     const admin = await requireAdmin();
@@ -174,7 +204,12 @@ export async function featureFreelancerAction(freelancerId: string, featured: bo
   }
   revalidatePath("/admin", "layout");
   revalidatePath("/");
-  return { ok: featured ? "Profil mis à l’honneur sur la page d’accueil. Le commercial est prévenu." : "Profil retiré de la page d’accueil." };
+  revalidatePath("/profils");
+  return {
+    ok: featured
+      ? "Profil mis à l’honneur. Le commercial est prévenu ; il apparaît sur l’accueil et /profils dès qu’il donne son accord dans « Mon profil »."
+      : "Profil retiré de l’accueil et de /profils.",
+  };
 }
 
 export async function adminValidateHours(assignmentId: string, companyId: string, _: FormState, fd: FormData): Promise<FormState> {

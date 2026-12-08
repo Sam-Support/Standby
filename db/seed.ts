@@ -200,8 +200,10 @@ async function seedDemo(db: Db) {
         ratingsCount: Math.max(3, Math.round(f.missions / 3)),
         missionsCount: f.missions,
         avatarColor: AVATAR_COLORS[i % AVATAR_COLORS.length],
-        // « Notre top commercial » de la page d'accueil : le premier profil de la démonstration
-        featuredSince: i === 0 ? new Date() : null,
+        // « Notre top commercial » (accueil, /profils) : les deux premiers profils, Karim en tête ; les trois premiers
+        // ont donné leur accord pour les pages publiques
+        featuredSince: i < 2 ? new Date(Date.now() - i * 60_000) : null,
+        publicProfileConsentAt: i < 3 ? new Date() : null,
         onboardingStep: 5,
       })
       .returning();

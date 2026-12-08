@@ -27,6 +27,8 @@ const EXACT: Record<string, Tr> = {
   "Choisissez une photo.": { en: "Choose a photo.", es: "Elija una foto." },
   "Photo enregistrée.": { en: "Photo saved.", es: "Foto guardada." },
   "Photo retirée.": { en: "Photo removed.", es: "Foto eliminada." },
+  "Accord enregistré : votre profil peut apparaître sur les pages publiques.": { en: "Consent saved: your profile can appear on the public pages.", es: "Consentimiento guardado: su perfil puede aparecer en las páginas públicas." },
+  "Accord retiré : votre profil n’apparaît plus sur les pages publiques.": { en: "Consent withdrawn: your profile no longer appears on the public pages.", es: "Consentimiento retirado: su perfil ya no aparece en las páginas públicas." },
   "Adresse du site officiel invalide.": { en: "Invalid official website address.", es: "Dirección del sitio oficial no válida." },
   "Indiquez le nom, la ville et les dates du salon.": { en: "Enter the event’s name, city and dates.", es: "Indique el nombre, la ciudad y las fechas del evento." },
   "Dates du salon invalides : la fermeture doit suivre l’ouverture.": { en: "Invalid event dates: the last day must come after the first.", es: "Fechas del evento no válidas: el último día debe ser posterior al primero." },

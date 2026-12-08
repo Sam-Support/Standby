@@ -7,12 +7,12 @@ import { features } from "@/lib/i18n/messages/features";
 import { getDb } from "@/db";
 import { CostSimulator } from "@/components/cost-simulator";
 import { EventCarousel } from "@/components/event-carousel";
-import { Avatar } from "@/components/ui";
+import { ProfileCard } from "@/components/profile-card";
+import { Scroller } from "@/components/scroller";
 import { daysUntil } from "@/lib/format";
-import { domainLabels } from "@/lib/i18n/messages/domain";
 import { home } from "@/lib/i18n/messages/home";
 import { getFmt, getMessages } from "@/lib/i18n/server";
-import { featuredFreelancer, platformStats, upcomingEvents } from "@/lib/queries";
+import { featuredFreelancers, platformStats, upcomingEvents } from "@/lib/queries";
 import { getPricing } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
@@ -23,16 +23,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
   const { compte } = await searchParams;
   const db = await getDb();
   const events = await upcomingEvents(db, { limit: 6 });
-  const salons = (await upcomingEvents(db, { kind: "salon", limit: 3 })).filter((e) => daysUntil(e.startsOn) >= 0);
+  // bande qui défile (flèches ‹ ›) : une douzaine de salons à venir
+  const salons = (await upcomingEvents(db, { kind: "salon", limit: 12 })).filter((e) => daysUntil(e.startsOn) >= 0);
   const stats = await platformStats(db);
   const pricing = await getPricing(db);
-  const top = await featuredFreelancer(db);
+  // profils mis à l'honneur par l'équipe, avec l'accord de chaque indépendant
+  const top = await featuredFreelancers(db, { limit: 12 });
   const reviews = await publishedReviews(db);
   const t = await getMessages(home);
   const x = await getMessages(features);
   const cat = await getMessages(catalog);
   const f = await getFmt();
-  const dl = domainLabels(f.lang);
 
   return (
     <>
@@ -50,7 +51,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </span>{" "}
             {t.h1.after}
           </h1>
-          <p className="hero-lead">{t.lead}</p>
+          <p className="hero-lead">
+            <b className="hero-lead-title">{t.leadTitle}</b> {t.lead}
+          </p>
           <div className="hero-cta">
             <Link className="clay btn" href="/reserver/nouveau" prefetch={false}>
               {t.ctaBook}
@@ -149,12 +152,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
           </div>
           <p className="muted">{t.nextLead}</p>
         </div>
-        <div className="salons">
-          {salons.map((e) => (
-            <EventCard key={e.id} e={e} />
-          ))}
-          {salons.length === 0 && <p className="muted">{t.soon}</p>}
-        </div>
+        {salons.length > 0 ? (
+          <Scroller label={t.nextTitle}>
+            {salons.map((e) => (
+              <EventCard key={e.id} e={e} />
+            ))}
+          </Scroller>
+        ) : (
+          <p className="muted">{t.soon}</p>
+        )}
         <div>
           <Link className="clay s btn sm ghost" href="/evenements">
             {cat.events.seeAll}
@@ -163,8 +169,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <LogoNotice />
       </section>
 
-      {/* un seul profil, choisi dans /admin/inscrits ; rien tant qu'aucun n'est choisi */}
-      {top && (
+      {/* profils choisis dans /admin/inscrits, avec l'accord de l'indépendant ; rien tant qu'aucun n'est publié */}
+      {top.length > 0 && (
         <section className="section" aria-labelledby="top-title">
           <div className="section-head">
             <div>
@@ -173,61 +179,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </div>
             <p className="muted">{t.top.lead}</p>
           </div>
-          <article className="clay topcard">
-            <div className="topcard-id">
-              <Avatar first={top.firstName} last={top.lastInitial} color={top.avatarColor} size={88} photoUrl={top.photoUrl} />
-              <div>
-                <h3 className="disp">
-                  {top.firstName}
-                  {top.lastInitial ? ` ${top.lastInitial}.` : ""}
-                </h3>
-                <p className="muted">{[top.role ? dl.role(top.role).label : null, top.city].filter(Boolean).join(" · ")}</p>
-                <span className="pill">{t.top.verified}</span>
-              </div>
-            </div>
-            <ul className="topcard-facts">
-              {top.ratingX10 > 0 && top.ratingsCount > 0 && (
-                <li>
-                  <b className="disp">
-                    <span aria-hidden="true">★ </span>
-                    {f.rating(top.ratingX10)}
-                  </b>
-                  <span className="muted small">{t.top.ratingOn(top.ratingsCount)}</span>
-                </li>
-              )}
-              {top.missionsCount > 0 && (
-                <li>
-                  <b className="disp">{top.missionsCount.toLocaleString(f.locale)}</b>
-                  <span className="muted small">{t.top.missions(top.missionsCount)}</span>
-                </li>
-              )}
-            </ul>
-            <div className="topcard-tags">
-              {top.specialties.length > 0 && (
-                <div>
-                  <span className="lab">{t.top.specialties}</span>
-                  <div className="inline" style={{ gap: 6 }}>
-                    {top.specialties.slice(0, 3).map((sp) => (
-                      <span key={sp} className="tag">{dl.specialty(sp)}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {top.languages.length > 0 && (
-                <div>
-                  <span className="lab">{t.top.languages}</span>
-                  <div className="inline" style={{ gap: 6 }}>
-                    {top.languages.map((l) => (
-                      <span key={l} className="tag">{dl.language(l)}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <Link className="clay btn" href="/reserver/nouveau" prefetch={false}>
-                {t.top.cta}
-              </Link>
-            </div>
-          </article>
+          <Scroller label={t.top.title} single>
+            {top.map((p) => (
+              <ProfileCard key={p.id} p={p} />
+            ))}
+          </Scroller>
+          <div>
+            <Link className="clay s btn sm ghost" href="/profils">
+              {t.top.seeMore}
+            </Link>
+          </div>
         </section>
       )}
 

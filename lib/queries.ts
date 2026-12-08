@@ -95,11 +95,19 @@ export async function platformStats(db: Db) {
   };
 }
 
+/** Logo d'une entreprise cliente, affiché comme référence sur un profil public (accord écrit, mission terminée). */
+export type ClientLogo = { name: string; logoUrl: string };
+
 export type FeaturedFreelancer = {
+  id: string;
   firstName: string;
   /** Initiale du nom : le nom complet ne quitte jamais le serveur */
   lastInitial: string;
   city: string;
+  /** autres villes où le commercial peut travailler (2 au maximum) */
+  otherCities: string[];
+  /** entreprises de ses missions terminées qui ont accepté d'apparaître comme référence */
+  clients: ClientLogo[];
   role: RoleKey | null;
   specialties: string[];
   languages: string[];
@@ -111,16 +119,61 @@ export type FeaturedFreelancer = {
   photoUrl: string | null;
 };
 
+/** Réservations dont la mission est terminée : heures validées, ou payée. */
+const DONE_BOOKING = ["validee", "payee"] as const;
+
 /**
- * « Notre top commercial » de la page d'accueil : le profil choisi dans l'admin, s'il est toujours validé et
- * actif. Page publique : seuls le prénom et l'initiale du nom sont renvoyés.
+ * Logos de référence par commercial : entreprises chez qui il a terminé une mission (affectation acceptée,
+ * réservation validée ou payée) et dont l'équipe a enregistré le logo avec l'accord écrit de l'entreprise.
+ * Les logos hors format (LOGO_RULES) ne sont pas montrés.
  */
-export async function featuredFreelancer(db: Db): Promise<FeaturedFreelancer | null> {
-  const [row] = await db
+export async function clientLogos(db: Db, freelancerIds: string[], perFreelancer = 6): Promise<Map<string, ClientLogo[]>> {
+  const out = new Map<string, ClientLogo[]>();
+  if (freelancerIds.length === 0) return out;
+  const rows = await db
+    .selectDistinct({
+      freelancerId: s.assignments.freelancerId,
+      companyId: s.companies.id,
+      name: s.companies.name,
+      logoPath: s.companies.logoPath,
+      logoWidth: s.companies.logoWidth,
+      logoHeight: s.companies.logoHeight,
+    })
+    .from(s.assignments)
+    .innerJoin(s.bookings, eq(s.bookings.id, s.assignments.bookingId))
+    .innerJoin(s.companies, eq(s.companies.id, s.bookings.companyId))
+    .where(
+      and(
+        inArray(s.assignments.freelancerId, freelancerIds),
+        eq(s.assignments.status, "acceptee"),
+        inArray(s.bookings.status, [...DONE_BOOKING]),
+        isNotNull(s.companies.logoPath),
+        isNotNull(s.companies.logoReferenceAt),
+      ),
+    )
+    .orderBy(asc(s.companies.name));
+  for (const r of rows) {
+    if (!logoFits({ width: r.logoWidth, height: r.logoHeight, vector: r.logoPath?.endsWith(".svg") })) continue;
+    const list = out.get(r.freelancerId) ?? [];
+    if (list.length < perFreelancer) list.push({ name: r.name, logoUrl: fileUrl(r.logoPath)! });
+    out.set(r.freelancerId, list);
+  }
+  return out;
+}
+
+/**
+ * Profils mis à l'honneur (accueil « Notre top commercial », page publique /profils) : choisis dans l'admin,
+ * toujours validés et actifs, et dont le commercial a donné son accord dans « Mon profil ». Pages publiques :
+ * seuls le prénom et l'initiale du nom sont renvoyés, jamais le téléphone ni l'adresse e-mail.
+ */
+export async function featuredFreelancers(db: Db, opts: { limit?: number } = {}): Promise<FeaturedFreelancer[]> {
+  const rows = await db
     .select({
+      id: s.freelancers.id,
       firstName: s.profiles.firstName,
       lastName: s.profiles.lastName,
       city: s.freelancers.city,
+      otherCities: s.freelancers.otherCities,
       roles: s.freelancers.roles,
       specialties: s.freelancers.specialties,
       languages: s.freelancers.languages,
@@ -132,11 +185,25 @@ export async function featuredFreelancer(db: Db): Promise<FeaturedFreelancer | n
     })
     .from(s.freelancers)
     .innerJoin(s.profiles, eq(s.profiles.id, s.freelancers.userId))
-    .where(and(isNotNull(s.freelancers.featuredSince), eq(s.freelancers.status, "valide"), isNull(s.freelancers.blockedReason)))
+    .where(
+      and(
+        isNotNull(s.freelancers.featuredSince),
+        isNotNull(s.freelancers.publicProfileConsentAt),
+        eq(s.freelancers.status, "valide"),
+        isNull(s.freelancers.blockedReason),
+      ),
+    )
     .orderBy(desc(s.freelancers.featuredSince))
-    .limit(1);
-  if (!row) return null;
-  const { lastName, roles, photoPath, ...rest } = row;
-  const main = roles[0];
-  return { ...rest, photoUrl: fileUrl(photoPath), lastInitial: (Array.from(lastName.trim())[0] ?? "").toUpperCase(), role: main && isRoleKey(main) ? main : null };
+    .limit(opts.limit ?? 60);
+  const logos = await clientLogos(db, rows.map((r) => r.id));
+  return rows.map(({ lastName, roles, photoPath, ...rest }) => {
+    const main = roles[0];
+    return {
+      ...rest,
+      clients: logos.get(rest.id) ?? [],
+      photoUrl: fileUrl(photoPath),
+      lastInitial: (Array.from(lastName.trim())[0] ?? "").toUpperCase(),
+      role: main && isRoleKey(main) ? main : null,
+    };
+  });
 }

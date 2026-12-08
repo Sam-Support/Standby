@@ -104,6 +104,17 @@ export const catalog = defineMessages({
       login: "Se connecter",
       mySpace: "Accéder à mon espace",
     },
+    profiles: {
+      meta: "Profils vérifiés",
+      metaDescription: "Des commerciaux, hôtes·ses, démonstrateurs et interprètes indépendants vérifiés par l’équipe Stand-By, mis à l’honneur pour vos salons et foires.",
+      label: "Indépendants",
+      title: "Profils vérifiés",
+      lead: "Des indépendants remarqués par les exposants et mis à l’honneur par l’équipe Stand-By. Identité, SIRET et attestation URSSAF sont vérifiés avant la première mission.",
+      empty: "Les profils mis à l’honneur arrivent bientôt.",
+      privacy: "Chaque profil n’apparaît ici qu’avec l’accord de l’indépendant : prénom et initiale du nom seulement, jamais de coordonnées.",
+      cta: "Réserver une équipe",
+      ctaLead: "Choisissez votre salon : le matching propose les profils disponibles, dont ceux-ci.",
+    },
   },
   en: {
     events: {
@@ -207,6 +218,17 @@ export const catalog = defineMessages({
       login: "Log in",
       mySpace: "Go to my area",
     },
+    profiles: {
+      meta: "Vetted profiles",
+      metaDescription: "Freelance sales reps, hosts, demonstrators and interpreters vetted by the Stand-By team, featured for your trade shows and fairs.",
+      label: "Freelancers",
+      title: "Vetted profiles",
+      lead: "Freelancers noticed by exhibitors and featured by the Stand-By team. ID, SIRET and URSSAF certificate are checked before the first assignment.",
+      empty: "Featured profiles are coming soon.",
+      privacy: "Each profile appears here only with the freelancer’s consent: first name and last-name initial only, never any contact details.",
+      cta: "Book a team",
+      ctaLead: "Choose your show: matching suggests the available profiles, these included.",
+    },
   },
   es: {
     events: {
@@ -309,6 +331,17 @@ export const catalog = defineMessages({
       signup: "Crear mi perfil",
       login: "Iniciar sesión",
       mySpace: "Ir a mi espacio",
+    },
+    profiles: {
+      meta: "Perfiles verificados",
+      metaDescription: "Comerciales, azafatas, demostradores e intérpretes autónomos verificados por el equipo de Stand-By, destacados para sus ferias y salones.",
+      label: "Autónomos",
+      title: "Perfiles verificados",
+      lead: "Autónomos que los expositores han destacado, elegidos por el equipo de Stand-By. Identidad, SIRET y certificado URSSAF se comprueban antes de la primera misión.",
+      empty: "Los perfiles destacados llegarán pronto.",
+      privacy: "Cada perfil solo aparece aquí con el consentimiento del autónomo: nombre e inicial del apellido, nunca datos de contacto.",
+      cta: "Reservar un equipo",
+      ctaLead: "Elija su feria: el matching propone los perfiles disponibles, incluidos estos.",
     },
   },
 });

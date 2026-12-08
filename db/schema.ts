@@ -140,6 +140,12 @@ export const companies = pgTable(
     linkedin: text("linkedin"),
     brochurePath: text("brochure_path"),
     brochureName: text("brochure_name"),
+    // logo de référence, ajouté par l'équipe avec l'accord écrit de l'entreprise (date) : affiché sur le profil public
+    // des commerciaux qui ont terminé une mission chez elle (public/companies/…, dimensions lues à l'envoi)
+    logoPath: text("logo_path"),
+    logoWidth: integer("logo_width"),
+    logoHeight: integer("logo_height"),
+    logoReferenceAt: timestamp("logo_reference_at", { withTimezone: true }),
     leadMode: leadMode("lead_mode").notNull().default("standard"),
     crmProvider: text("crm_provider"),
     crmAdminEmail: text("crm_admin_email"),
@@ -217,8 +223,10 @@ export const freelancers = pgTable("freelancers", {
   missionsCount: integer("missions_count").notNull().default(0),
   acceptRateBps: integer("accept_rate_bps").notNull().default(10000),
   avatarColor: text("avatar_color").notNull().default("#82C9FF"),
-  // « Notre top commercial » sur la page d'accueil : un seul profil à la fois, choisi dans l'admin
+  // profil mis à l'honneur par l'équipe (accueil « Notre top commercial », page publique /profils), choisi dans l'admin
   featuredSince: timestamp("featured_since", { withTimezone: true }),
+  // accord du commercial pour apparaître sur les pages publiques (case dans « Mon profil ») : sans lui, rien n'est publié
+  publicProfileConsentAt: timestamp("public_profile_consent_at", { withTimezone: true }),
   // réseaux du commercial (au moins un à l'inscription) : visibles seulement par l'équipe Stand-By
   linkedinUrl: text("linkedin_url"),
   instagramUrl: text("instagram_url"),

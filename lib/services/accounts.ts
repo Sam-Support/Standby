@@ -484,6 +484,22 @@ export async function removeFreelancerPhoto(db: Db, freelancerId: string, actorI
   if (actorId) await audit(db, actorId, "freelancer.photo_remove", "freelancer", f.id);
 }
 
+/**
+ * Accord du commercial pour apparaître sur les pages publiques (accueil, /profils) quand l'équipe le met à
+ * l'honneur : prénom, initiale du nom, photo, villes, poste, spécialités, langues, note, salons et logos des
+ * entreprises de ses missions. Retirable à tout moment ; la date de l'accord est gardée tant qu'il est donné.
+ */
+export async function setPublicProfileConsent(db: Db, freelancerId: string, consent: boolean) {
+  const [f] = await db
+    .select({ id: s.freelancers.id, at: s.freelancers.publicProfileConsentAt })
+    .from(s.freelancers)
+    .where(eq(s.freelancers.id, freelancerId));
+  if (!f) throw new AccountError("Profil introuvable.");
+  if (consent === Boolean(f.at)) return;
+  await db.update(s.freelancers).set({ publicProfileConsentAt: consent ? new Date() : null }).where(eq(s.freelancers.id, f.id));
+  await audit(db, null, consent ? "freelancer.public_consent" : "freelancer.public_consent_withdrawn", "freelancer", f.id);
+}
+
 export async function freelancerIdentity(
   db: Db,
   userId: string,

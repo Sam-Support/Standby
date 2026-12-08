@@ -28,9 +28,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ key: strin
     headers: {
       "Content-Type": mimeFor(name),
       "Content-Disposition": `${/\.(png|jpe?g|webp|svg|pdf)$/i.test(name) ? "inline" : "attachment"}; filename="${name}"`,
-      // logos des salons : noms uniques (horodatés), mis en cache longtemps ; autres fichiers publics : 1 h
+      // logos des salons et des entreprises : noms uniques (horodatés), mis en cache longtemps ; autres fichiers publics : 1 h
       "Cache-Control":
-        key[0] === "public" && key[1] === "events"
+        key[0] === "public" && (key[1] === "events" || key[1] === "companies")
           ? "public, max-age=86400, s-maxage=31536000, immutable"
           : key[0] === "public"
             ? "public, max-age=3600"

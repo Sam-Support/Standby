@@ -65,6 +65,8 @@ img { max-width: 100%; }
 .btn.sm { padding: 11px 16px; font-size: 14px; }
 .btn.xs { padding: 8px 12px; font-size: 13px; }
 .btn.butter { --c: var(--butter); color: var(--ink); text-shadow: none; }
+/* orange : bouton « Créer un compte indépendant » (contraste 7:1 avec l'encre) */
+.btn.orange { --c: #ff9f55; color: var(--ink); text-shadow: none; }
 .btn.ghost { --c: #fcfbf9; color: var(--ink); text-shadow: none; }
 .btn.ok { --c: var(--ok); }
 .btn.mint { --c: var(--mint); color: var(--ink); text-shadow: none; }
@@ -362,6 +364,26 @@ details.more[open] > summary::after { transform: rotate(225deg); }
 .carousel-dots button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .carousel-dots .sq { width: 22px; height: 22px; border-radius: 7px; display: inline-block; }
 .carousel-dots .on .sq { outline: 3px solid var(--primary); outline-offset: 2px; }
+/* accroche : la promesse en gras, puis les avantages */
+.hero-lead-title { display: block; color: var(--ink); font-weight: 800; margin-bottom: 4px; }
+/* bandes qui défilent (salons à staffer, profils à l'honneur) : flèches ‹ › de part et d'autre */
+.scroller { position: relative; }
+.scroller-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding: 6px 4px 16px; overscroll-behavior-x: contain; }
+.scroller-track > * { scroll-snap-align: start; min-width: 0; }
+.scroller.single .scroller-track { grid-auto-columns: 100%; }
+.scroller-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; font: 800 26px/1 var(--sans); color: var(--ink); cursor: pointer; --c: #fff; }
+.scroller-btn.prev { left: -18px; }
+.scroller-btn.next { right: -18px; }
+.scroller-btn:disabled { opacity: 0.35; cursor: default; }
+.scroller-btn[hidden] { display: none; }
+.scroller-btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.art-nav { position: relative; }
+.art-nav .scroller-btn.prev { left: -12px; }
+.art-nav .scroller-btn.next { right: -12px; }
+/* logos des entreprises clientes sur un profil public */
+.client-logos { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.client-logos li { --c: #fff; border-radius: 10px; height: 44px; padding: 6px 10px; display: grid; place-items: center; }
+.client-logos img { max-height: 32px; max-width: 96px; object-fit: contain; display: block; }
 /* accueil : prospection autonome et avis publiés */
 .prospect { --c: #FFEBDA; border-radius: 24px; padding: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px 40px; align-items: center; }
 .prospect > div { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
@@ -370,6 +392,15 @@ details.more[open] > summary::after { transform: rotate(225deg); }
 .quote blockquote { margin: 0; flex: 1; font-size: 16px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .quote .stars { color: #9A6200; letter-spacing: 2px; font-size: 18px; }
 @media (max-width: 760px) { .prospect { padding: 24px 20px; } }
+@media (max-width: 1100px) { .scroller-track { grid-auto-columns: calc((100% - 20px) / 2); } }
+@media (max-width: 760px) {
+  .scroller-track { grid-auto-columns: 86%; gap: 14px; }
+  .scroller.single .scroller-track { grid-auto-columns: 100%; }
+  .scroller-btn.prev, .art-nav .scroller-btn.prev { left: 4px; }
+  .scroller-btn.next, .art-nav .scroller-btn.next { right: 4px; }
+  /* sur téléphone, les flèches passent sur les cartes : celle qui ne sert pas disparaît */
+  .scroller-btn:disabled { visibility: hidden; }
+}
 .logo-notice { font-size: 12px; line-height: 1.5; }
 /* page « Nos offres » et pagination du calendrier */
 .offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }

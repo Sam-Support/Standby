@@ -68,7 +68,19 @@ export function EventCarousel({ events }: { events: EventCard[] }) {
             </p>
           </div>
         </div>
-        <EventArt logoUrl={e.logoUrl} name={e.name} color={e.color} height={122} />
+        <div className="art-nav">
+          <EventArt logoUrl={e.logoUrl} name={e.name} color={e.color} height={122} />
+          {events.length > 1 && (
+            <>
+              <button type="button" className="clay s scroller-btn prev" onClick={() => setI((i - 1 + events.length) % events.length)} aria-label={t.prev}>
+                <span aria-hidden="true">‹</span>
+              </button>
+              <button type="button" className="clay s scroller-btn next" onClick={() => setI((i + 1) % events.length)} aria-label={t.next}>
+                <span aria-hidden="true">›</span>
+              </button>
+            </>
+          )}
+        </div>
         <div className="row-between">
           <div className="inline" style={{ gap: 6 }}>
             {e.specialty && <span className="tag">{labels.specialty(e.specialty)}</span>}
