@@ -1,4 +1,6 @@
 import Link from "@/components/link";
+import { ClientLogos } from "@/components/profile-card";
+import { clientLogos } from "@/lib/queries";
 import { fileUrl } from "@/lib/storage";
 import { profileFields } from "@/lib/i18n/messages/profile-fields";
 import { SpecialtyPicker } from "@/components/specialty-picker";
@@ -19,7 +21,16 @@ import { getFmt, getMessages, sayParts } from "@/lib/i18n/server";
 import { formatSiret } from "@/lib/siret";
 import { stripeEnabled } from "@/lib/integrations/stripe";
 import { reviewsFor } from "@/lib/services/reviews";
-import { removePhotoAction, stripeSetupAction, updateBillingAction, updateIdentityAction, updatePhotoAction, updateProfileAction, uploadDocAction } from "../actions";
+import {
+  publicProfileAction,
+  removePhotoAction,
+  stripeSetupAction,
+  updateBillingAction,
+  updateIdentityAction,
+  updatePhotoAction,
+  updateProfileAction,
+  uploadDocAction,
+} from "../actions";
 
 export async function generateMetadata() {
   return { title: (await getMessages(messages)).profile.title };
@@ -34,6 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const db = await getDb();
   const docs = await db.select().from(s.freelancerDocuments).where(eq(s.freelancerDocuments.freelancerId, f.id));
   const reviews = await reviewsFor(db, { freelancerId: f.id });
+  const clients = (await clientLogos(db, [f.id])).get(f.id) ?? [];
   const all = await getMessages(messages);
   const t = all.profile;
   const pf = await getMessages(profileFields);
@@ -62,6 +74,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </ActionForm>
         )}
       </section>
+      <section className="clay panel" id="profil-public" aria-labelledby="public-title">
+        <h2 id="public-title">{pf.publicProfile.title}</h2>
+        {f.featuredSince && (
+          <p className={`note ${f.publicProfileConsentAt ? "ok" : "info"}`}>{f.publicProfileConsentAt ? pf.publicProfile.featured : pf.publicProfile.featuredPending}</p>
+        )}
+        <ActionForm action={publicProfileAction} className="stack" style={{ gap: 10 }}>
+          <label className="check">
+            <input type="checkbox" name="consent" defaultChecked={Boolean(f.publicProfileConsentAt)} />
+            <span>{pf.publicProfile.consent}</span>
+          </label>
+          <p className="muted small">{pf.publicProfile.hint}</p>
+          <div>
+            <Submit className="clay s btn sm">{pf.publicProfile.save}</Submit>
+          </div>
+        </ActionForm>
+        <span className="stitle">{pf.publicProfile.clients}</span>
+        {clients.length > 0 ? <ClientLogos clients={clients} label={pf.publicProfile.clients} /> : <p className="muted small">{pf.publicProfile.noClients}</p>}
+      </section>
       <div className="grid2">
         <section className="clay panel">
           <h2>{t.identity}</h2>
@@ -70,7 +100,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <label className="field">{t.firstName}<input className="input" name="firstName" defaultValue={user.firstName} /></label>
               <label className="field">{t.lastName}<input className="input" name="lastName" defaultValue={user.lastName} /></label>
               <label className="field">{t.phone}<input className="input" name="phone" defaultValue={user.phone ?? ""} /></label>
-              <label className="field">{t.city}<input className="input" name="city" defaultValue={f.city} /></label>
+              <label className="field">{pf.cities.main}<input className="input" name="city" defaultValue={f.city} /></label>
               <label className="field">{pf.cities.other1}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[0] ?? ""} /></label>
               <label className="field">{pf.cities.other2}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[1] ?? ""} /></label>
             </div>
@@ -80,6 +110,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <label className="field">{t.instagram}<input className="input" name="instagram" defaultValue={f.instagramUrl ?? ""} placeholder="instagram.com/…" /></label>
             </div>
             <p className="muted small">{t.socialHint}</p>
+            <label className="field">
+              {pf.referral.label}
+              <input className="input" name="referredBy" maxLength={120} defaultValue={f.referredBy ?? ""} placeholder={pf.referral.placeholder} />
+            </label>
             <Submit className="clay s btn sm">{all.save}</Submit>
           </ActionForm>
         </section>

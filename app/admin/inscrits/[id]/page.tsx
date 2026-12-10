@@ -86,12 +86,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <label className="field">Prénom<input className="input" name="firstName" required defaultValue={p.firstName} /></label>
               <label className="field">Nom<input className="input" name="lastName" required defaultValue={p.lastName} /></label>
               <label className="field">Téléphone<input className="input" name="phone" type="tel" defaultValue={p.phone ?? ""} /></label>
-              <label className="field">Ville principale<input className="input" name="city" required defaultValue={f.city} /></label>
+              <label className="field">{pf.cities.main}<input className="input" name="city" required defaultValue={f.city} /></label>
               <label className="field">{pf.cities.other1}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[0] ?? ""} /></label>
               <label className="field">{pf.cities.other2}<input className="input" name="otherCity" maxLength={60} defaultValue={f.otherCities[1] ?? ""} /></label>
             </div>
             <label className="field">Présentation<textarea className="input" name="bio" defaultValue={f.bio ?? ""}></textarea></label>
-            <label className="field">Je viens de la part de…<input className="input" name="referredBy" maxLength={120} defaultValue={f.referredBy ?? ""} /></label>
+            <label className="field">Vous venez de la part de qui ?<input className="input" name="referredBy" maxLength={120} defaultValue={f.referredBy ?? ""} /></label>
             <div className="fgrid">
               <label className="field">LinkedIn<input className="input" name="linkedin" inputMode="url" defaultValue={f.linkedinUrl ?? ""} /></label>
               <label className="field">Instagram<input className="input" name="instagram" defaultValue={f.instagramUrl ?? ""} /></label>

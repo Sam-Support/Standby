@@ -57,35 +57,87 @@ test.describe("page d'accueil", () => {
     await expect(blocks.getByText("Aucune commission : vous touchez 100 % de votre tarif.")).toBeVisible();
   });
 
-  test("top commercial : un seul profil, choisi dans l'admin, sans nom complet", async ({ page }) => {
+  test("haut de page : accroche, bouton indépendant·e, flèches du carrousel des événements", async ({ page }) => {
     await dismissCookies(page);
+    await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/");
-    const card = page.locator(".topcard");
-    await expect(page.getByRole("heading", { name: "Notre top commercial" })).toBeVisible();
-    await expect(card.getByRole("heading", { name: "Karim B." })).toBeVisible();
-    await expect(card.getByText("salons avec Stand-By")).toBeVisible();
-    expect(await page.content()).not.toContain("Benali");
+    await expect(page.getByText("Salons pros et foires", { exact: true })).toBeVisible();
+    await expect(page.locator(".hero-lead b")).toHaveText("Votre équipe au complet sur votre stand.");
+    await expect(page.locator(".hero-lead")).toContainText("une seule facture, une équipe performante et une remontée des leads directement dans votre CRM");
+    await expect(page.locator(".hero-cta").getByRole("link", { name: "Je suis indépendant·e" })).toHaveAttribute("href", "/inscription/commercial");
 
-    // l'admin choisit un autre profil : il remplace le précédent
+    const carousel = page.getByRole("region", { name: "Prochains événements" }).or(page.locator('[aria-roledescription="carrousel"]'));
+    const counter = carousel.getByText(/^1 \/ \d+$/);
+    await expect(counter).toBeVisible();
+    await carousel.getByRole("button", { name: "Événement suivant" }).click();
+    await expect(carousel.getByText(/^2 \/ \d+$/)).toBeVisible();
+    await carousel.getByRole("button", { name: "Événement précédent" }).click();
+    await carousel.getByRole("button", { name: "Événement précédent" }).click();
+    await expect(carousel.getByText(/^(\d+) \/ \1$/)).toBeVisible(); // retour au dernier
+
+    await expect(page.getByText("Comment ça marche pour les entreprises")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Trois étapes, zéro stress" })).toBeVisible();
+    await expect(page.getByText("Choisissez l’événement, composez l’équipe, recevez un devis et des profils vérifiés.")).toBeVisible();
+  });
+
+  test("salons à staffer : bande qui défile avec les flèches", async ({ page }) => {
+    await dismissCookies(page);
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/");
+    const band = page.getByRole("region", { name: "Prochains salons à staffer" });
+    const track = band.locator(".scroller-track");
+    await expect(band.locator("article.salon").first()).toBeVisible();
+    expect(await band.locator("article.salon").count()).toBeGreaterThan(3);
+    const left = band.getByRole("button", { name: "Défiler vers la gauche" });
+    const right = band.getByRole("button", { name: "Défiler vers la droite" });
+    await expect(left).toBeDisabled();
+    await right.click();
+    await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100);
+    await expect(left).toBeEnabled();
+    await expectAccessible(page);
+  });
+
+  test("top commercial : plusieurs profils, avec l'accord de chacun, sans nom complet", async ({ page }) => {
+    await dismissCookies(page);
+    await page.setViewportSize({ width: 1280, height: 860 });
+    await page.goto("/");
+    const top = page.getByRole("region", { name: "Notre top commercial" });
+    await expect(page.getByRole("heading", { name: "Notre top commercial" })).toBeVisible();
+    await expect(top.getByRole("heading", { name: "Karim B." })).toBeVisible();
+    await expect(top.getByText("Commercial·e de stand · Paris").first()).toBeVisible();
+    await expect(top.getByRole("button", { name: "Défiler vers la droite" })).toBeEnabled();
+    await top.getByRole("button", { name: "Défiler vers la droite" }).click();
+    await expect(top.getByRole("heading", { name: "Sarah B." })).toBeInViewport();
+    expect(await page.content()).not.toMatch(/Benali|Benhamou/);
+
+    // « Voir d'autres profils vérifiés » : la page publique des profils
+    await page.getByRole("link", { name: "Voir d’autres profils vérifiés" }).click();
+    await expect(page).toHaveURL(/\/profils$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Profils vérifiés" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Karim B." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sarah B." })).toBeVisible();
+    await expectAccessible(page);
+
+    // Chloé mise à l'honneur sans son accord : rien de public tant qu'elle n'a pas coché la case
     await login(page, ACCOUNTS.admin);
     await page.goto("/admin/inscrits?tous=1");
+    await adminCard(page, "Chloé Vidal").getByRole("button", { name: "Mettre à l’honneur" }).click();
+    await expect(adminCard(page, "Chloé Vidal").getByText("à l’honneur, en attente de son accord")).toBeVisible();
     await expect(adminCard(page, "Karim Benali").getByText(featuredBadge)).toBeVisible();
-    await adminCard(page, "Sarah Benhamou").getByRole("button", { name: "Mettre à l’honneur" }).click();
-    await expect(adminCard(page, "Sarah Benhamou").getByText(featuredBadge)).toBeVisible();
-    await expect(page.getByText(featuredBadge)).toHaveCount(1);
-    await page.goto("/");
-    await expect(card.getByRole("heading", { name: "Sarah B." })).toBeVisible();
+    await page.goto("/profils");
+    await expect(page.getByRole("heading", { name: "Chloé V." })).toHaveCount(0);
 
-    // sans profil choisi, la section disparaît
+    // retirer Karim : il disparaît de l'accueil, Sarah reste
     await page.goto("/admin/inscrits?tous=1");
-    await adminCard(page, "Sarah Benhamou").getByRole("button", { name: "Retirer de l’accueil" }).click();
-    await expect(page.getByText(featuredBadge)).toHaveCount(0);
+    await adminCard(page, "Karim Benali").getByRole("button", { name: "Retirer de l’accueil" }).click();
+    await expect(adminCard(page, "Karim Benali").getByText(featuredBadge)).toHaveCount(0);
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Trois étapes, zéro tableur" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Notre top commercial" })).toHaveCount(0);
+    await expect(top.getByRole("heading", { name: "Karim B." })).toHaveCount(0);
+    await expect(top.getByRole("heading", { name: "Sarah B." })).toBeVisible();
 
     // état de départ pour les autres tests
     await page.goto("/admin/inscrits?tous=1");
+    await adminCard(page, "Chloé Vidal").getByRole("button", { name: "Retirer de l’accueil" }).click();
     await adminCard(page, "Karim Benali").getByRole("button", { name: "Mettre à l’honneur" }).click();
     await expect(adminCard(page, "Karim Benali").getByText(featuredBadge)).toBeVisible();
   });

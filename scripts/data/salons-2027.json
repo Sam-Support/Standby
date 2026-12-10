@@ -123,7 +123,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "SIMI"
   },
   {
     "name": "Blossom Première Vision",
@@ -392,7 +393,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Interfilière Paris"
   },
   {
     "name": "Salon Studyrama des Grandes Écoles de Nice",
@@ -420,7 +422,8 @@
     "site": "https://wsn-events.com",
     "logoUrl": "https://wsn-events.com/storage/app/media/default/svg/logo-WSN.svg",
     "source": "https://wsn-events.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Who's Next et Bijorhca (deux fiches)"
   },
   {
     "name": "Hyvolution Paris",
@@ -476,7 +479,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Learning Technologies France"
   },
   {
     "name": "Rendez-vous du camping-car et de la caravane d'occasion d'Angers",
@@ -505,7 +509,8 @@
     "logoUrl": null,
     "source": "https://www.sirha-lyon.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo trouvé refusé : version blanche, invisible sur fond clair"
+    "logoNote": "logo trouvé refusé : version blanche, invisible sur fond clair",
+    "online": "Sirha Lyon"
   },
   {
     "name": "Cheval Expo",
@@ -577,7 +582,8 @@
     "site": "https://www.salons-du-tourisme.com",
     "logoUrl": null,
     "source": "https://www.lillegrandpalais.com/agenda/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Salon du Tourisme Tourissima Lille"
   },
   {
     "name": "Salon des Vins de Loire",
@@ -648,7 +654,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Rétromobile"
   },
   {
     "name": "Congrès International Esthétique & Spa",
@@ -789,7 +796,8 @@
     "site": "https://www.wineparis.com",
     "logoUrl": null,
     "source": "https://www.wineparis.com",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Wine Paris"
   },
   {
     "name": "Salon des Vins des Vignerons Indépendants de Strasbourg",
@@ -834,7 +842,8 @@
     "logoUrl": null,
     "source": "https://www.salon-agriculture.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo officiel hors format : trop petit (181 × 101 px)"
+    "logoNote": "logo officiel hors format : trop petit (181 × 101 px)",
+    "online": "Salon International de l'Agriculture"
   },
   {
     "name": "JEC World",
@@ -848,7 +857,8 @@
     "site": "https://www.jec-world.events",
     "logoUrl": "https://cdn.asp.events/CLIENT_JEC_Grou_6AF8533B_A785_E68C_038072A9950C5023/sites/jec-world-english/media/jw27_logo-def_black.svg",
     "source": "https://www.jec-world.events/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "JEC World"
   },
   {
     "name": "Salon des Vins des Vignerons Indépendants de Lyon",
@@ -905,7 +915,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.rennesparcexpo.fr/agenda/paged-2/2/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "CFIA Rennes"
   },
   {
     "name": "Gedicoop",
@@ -933,7 +944,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Destinations Nature"
   },
   {
     "name": "Rencontres Flotauto",
@@ -962,7 +974,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Salon Mondial du Tourisme Paris"
   },
   {
     "name": "Solutions CSE Metz",
@@ -1020,7 +1033,8 @@
     "logoUrl": null,
     "source": "https://www.franchiseparis.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo trouvé refusé : logo d'un partenaire (Les Echos Entreprises)"
+    "logoNote": "logo trouvé refusé : logo d'un partenaire (Les Echos Entreprises)",
+    "online": "Franchise Expo Paris"
   },
   {
     "name": "PharmagoraPlus",
@@ -1034,7 +1048,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "PharmagoraPlus"
   },
   {
     "name": "Global Industrie Lyon",
@@ -1049,7 +1064,8 @@
     "logoUrl": null,
     "source": "https://www.global-industrie.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo officiel hors format : trop petit (171 × 56 px)"
+    "logoNote": "logo officiel hors format : trop petit (171 × 56 px)",
+    "online": "Global Industrie"
   },
   {
     "name": "Europropre",
@@ -1077,7 +1093,8 @@
     "site": "https://www.mipim.com",
     "logoUrl": null,
     "source": "https://www.mipim.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "MIPIM"
   },
   {
     "name": "Workspace Paris",
@@ -1219,7 +1236,8 @@
     "site": "https://www.sitl.eu",
     "logoUrl": "https://www.sitl.eu/content/dam/sitebuilder/ref/sitl/refonte-2026/logos-2026/1-SITL-Logo-Couleurs.png/_jcr_content/renditions/original.image_file.592.333.file/920741173/1-SITL-Logo-Couleurs.png",
     "source": "https://www.sitl.eu/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "SITL"
   },
   {
     "name": "CBrand",
@@ -1261,7 +1279,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Snack Show"
   },
   {
     "name": "Foire de Lyon",
@@ -1275,7 +1294,8 @@
     "site": "https://www.foiredelyon.com",
     "logoUrl": null,
     "source": "https://www.foiredelyon.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Foire de Lyon"
   },
   {
     "name": "Digital Twin - BIM World",
@@ -1289,7 +1309,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "BIM World Paris"
   },
   {
     "name": "Paris Space Week",
@@ -1303,7 +1324,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/espace-champerret/agenda",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Paris Space Week"
   },
   {
     "name": "Salon des Vins des Vignerons Indépendants des Ponts-de-Cé",
@@ -1446,7 +1468,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-nord-villepinte/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Intermat Paris"
   },
   {
     "name": "Salon des Vins des Vignerons Indépendants Baltard",
@@ -1476,7 +1499,8 @@
     "site": null,
     "logoUrl": null,
     "source": "https://www.viparis.com/nos-lieux/paris-expo-porte-de-versailles/agenda",
-    "checkedOn": "2026-12-01"
+    "checkedOn": "2026-12-01",
+    "online": "Foire de Paris"
   },
   {
     "name": "Foire Comtoise",
@@ -1547,7 +1571,8 @@
     "logoUrl": null,
     "source": "https://www.preventica.com/salon/paris-2027",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo officiel hors format : plus de 5 fois plus large que haut"
+    "logoNote": "logo officiel hors format : plus de 5 fois plus large que haut",
+    "online": "Préventica Paris"
   },
   {
     "name": "SEPEM Industries Martigues",
@@ -1576,7 +1601,8 @@
     "site": "https://www.siae.fr",
     "logoUrl": "https://www.siae.fr/wp-content/uploads/2026/02/siae-logo-site.svg",
     "source": "https://www.siae.fr",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Salon du Bourget"
   },
   {
     "name": "Japan Expo",
@@ -1605,7 +1631,8 @@
     "logoUrl": null,
     "source": "https://www.foire-colmar.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo trouvé refusé : version blanche, invisible sur fond clair"
+    "logoNote": "logo trouvé refusé : version blanche, invisible sur fond clair",
+    "online": "Foire aux Vins d'Alsace"
   },
   {
     "name": "Foire de Châlons",
@@ -1619,7 +1646,8 @@
     "site": "https://www.foiredechalons.com",
     "logoUrl": "https://www.foiredechalons.com/sites/default/files/2026-09/logo-81.jpg",
     "source": "https://www.foiredechalons.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Foire de Châlons"
   },
   {
     "name": "Foire Européenne de Strasbourg",
@@ -1689,7 +1717,8 @@
     "site": "https://www.space.fr",
     "logoUrl": "https://mobicheckin-assets.s3.eu-west-1.amazonaws.com/uploads/events/696a6b620e6838683ae46d75/assets-folder696a7296fa58aecc8d4c4fb8/Logo2027_3dc644e2-c868-4853-844a-708afa162428.png",
     "source": "https://www.space.fr/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "SPACE"
   },
   {
     "name": "SEPEM Industries Colmar",
@@ -1718,7 +1747,8 @@
     "site": "https://www.foiredemarseille.com",
     "logoUrl": null,
     "source": "https://www.foiredemarseille.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Foire de Marseille"
   },
   {
     "name": "Natexpo",
@@ -1747,7 +1777,8 @@
     "logoUrl": null,
     "source": "https://www.preventica.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo officiel hors format : plus de 5 fois plus large que haut"
+    "logoNote": "logo officiel hors format : plus de 5 fois plus large que haut",
+    "online": "Préventica Montpellier"
   },
   {
     "name": "Salon Esprit Maison & Jardin Rennes",
@@ -1832,7 +1863,8 @@
     "site": "https://www.equipauto.com",
     "logoUrl": "https://mobicheckin-assets.s3.eu-west-1.amazonaws.com/uploads/events/61af238220a71f0087a6d924/website/LogoEQUIPAUTO_023ea265-fa67-4061-8be9-93801f3d2af6.png",
     "source": "https://www.equipauto.com/",
-    "checkedOn": "2026-11-30"
+    "checkedOn": "2026-11-30",
+    "online": "Equip Auto Paris"
   },
   {
     "name": "Pollutec",
@@ -1950,7 +1982,8 @@
     "logoUrl": null,
     "source": "https://www.salon-du-chocolat.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo trouvé refusé : image illisible (page d'erreur du site)"
+    "logoNote": "logo trouvé refusé : image illisible (page d'erreur du site)",
+    "online": "Salon du Chocolat"
   },
   {
     "name": "MAPIC",
@@ -1965,7 +1998,8 @@
     "logoUrl": null,
     "source": "https://www.mapic.com/",
     "checkedOn": "2026-11-30",
-    "logoNote": "logo officiel hors format : trop petit (239 × 90 px)"
+    "logoNote": "logo officiel hors format : trop petit (239 × 90 px)",
+    "online": "MAPIC"
   },
   {
     "name": "Salon des Mariés de Besançon",

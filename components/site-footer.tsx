@@ -24,6 +24,7 @@ export async function SiteFooter() {
             <li><Link href="/reserver/nouveau" prefetch={false}>{t.book}</Link></li>
             <li><Link href="/entreprises">{t.companies}</Link></li>
             <li><Link href="/independants">{t.freelancers}</Link></li>
+            <li><Link href="/profils">{t.profiles}</Link></li>
             <li><Link href="/comptes">{t.createAccount}</Link></li>
           </ul>
         </div>

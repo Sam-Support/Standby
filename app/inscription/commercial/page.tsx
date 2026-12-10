@@ -77,7 +77,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 <h2 className="ptitle">{t.where}</h2>
                 <div className="fgrid">
                   <label className="field">
-                    <span>{t.city} <span className="req">*</span></span>
+                    <span>{pf.cities.main} <span className="req">*</span></span>
                     <input className="input" name="city" required defaultValue={f?.city} autoComplete="address-level2" placeholder={t.cityPlaceholder} />
                   </label>
                   <label className="field">

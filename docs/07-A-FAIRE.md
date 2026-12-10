@@ -107,12 +107,38 @@ Production). Aucun argent ne passe par Stripe ; Stripe reste branché pour plus 
 - [ ] ⚖️ Politique de confidentialité : photo de profil des indépendants visible par les entreprises avant
       l'autorisation de contact (et sur l'accueil pour le profil à l'honneur), champ « Je viens de la part de… ».
 - [ ] 🧑 Relire le fichier des salons et foires 2027 avant son import en production : `scripts/data/salons-2027.xlsx`
-      (144 événements dans 29 villes, dates lues sur les sites officiels ou les agendas des parcs d'exposition ; colonnes
-      « Source » et « Remarque » pour la relecture, ignorées par l'import). Régénérer après une correction du fichier
+      (110 événements nouveaux dans 27 villes, dates lues sur les sites officiels ou les agendas des parcs d'exposition ;
+      colonnes « Source » et « Remarque » pour la relecture, ignorées par l'import ; feuille « Déjà en ligne » : 34 salons
+      déjà au calendrier sous un autre nom, non importés). Régénérer après une correction du fichier
       `scripts/data/salons-2027.json` : `npx tsx scripts/build-salons-2027.ts --check` (essai d'import en local compris).
-      Puis `/admin/salons` → « Importer un fichier ». Logos : 19 trouvés et contrôlés ; les autres s'affichent sous la
+      Puis `/admin/salons` → « Importer un fichier ». Logos : 12 trouvés et contrôlés ; les autres s'affichent sous la
       forme du nom sur fond de couleur, à compléter dans la fiche du salon (`npx tsx scripts/find-logos.ts` cherche ceux
       des salons qui ont un site).
+
+## 2 quinquies. Retours de l'associé sur schémas (8 décembre 2026)
+
+- **Accueil** : bandeau « Salons pros et foires » ; accroche « Votre équipe au complet sur votre stand. » puis les
+  avantages (une seule facture, une équipe performante, leads directement dans le CRM) ; bouton « Je suis
+  indépendant·e » ; flèches ‹ › sur le carrousel des prochains événements ; « Comment ça marche pour les entreprises »,
+  « Trois étapes, zéro stress » ; « Prochains salons à staffer » en bande qui défile (12 salons, flèches ‹ ›).
+- **Notre top commercial** : plusieurs profils à l'honneur (flèches ‹ ›), villes à côté du poste (« Chef·fe de stand ·
+  Paris - Rennes - Lyon »), logos des entreprises de ses missions terminées après « Profil vérifié », bouton « Voir
+  d'autres profils vérifiés » vers la nouvelle page publique **`/profils`**.
+- **Accord de l'indépendant** : un profil à l'honneur n'apparaît sur l'accueil et `/profils` que si l'indépendant a
+  coché « Profil public » dans « Mon profil » (retirable à tout moment, journalisé). L'admin voit « à l'honneur, en
+  attente de son accord ». 🧑 Le profil actuellement à l'honneur en production doit cocher la case pour réapparaître.
+- **Logos des entreprises** : ajoutés par l'équipe dans `/admin/inscrits` (« Dernières entreprises inscrites ») avec la
+  case « Accord écrit de l'entreprise pour afficher ce logo comme référence » (date conservée). Affichés seulement pour
+  les missions terminées (heures validées ou payées), au format LOGO_RULES. Retirés à la suppression du compte.
+- **Page « Inscription et connexion »** : carte « Indépendant·e » (commercial·e, démonstrateur·rice, hôte·sse,
+  traducteur·rice ; facturation chaque fin de semaine), bouton orange « Créer un compte indépendant ».
+- **Mon profil** : « Ville dans laquelle vous pouvez effectuer une mission », « 2e / 3e ville… » (aussi à
+  l'inscription et dans la fiche admin) ; « Vous venez de la part de qui ? » modifiable ; logos des entreprises de
+  ses missions.
+- [ ] ⚖️ Page publique `/profils` et accueil : photo, prénom, initiale, villes et références clients publiés avec
+      l'accord de l'indépendant (case « Profil public ») ; logos clients avec l'accord écrit de l'entreprise. Faire
+      valider les textes d'accord et la politique de confidentialité par l'avocat.
+- [ ] 🧑 Recueillir par écrit l'accord des entreprises avant de cocher la case du logo de référence.
 
 ## 3. Contenu, juridique, métier
 

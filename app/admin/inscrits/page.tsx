@@ -8,7 +8,8 @@ import { addDays, hourly, longDate, todayIso } from "@/lib/format";
 import { SIRET_LABELS, siretNameMatches } from "@/lib/services/compliance";
 import { formatSiret } from "@/lib/siret";
 import { fileUrl } from "@/lib/storage";
-import { confirmCompanyAction, featureFreelancerAction, freelancerStatusAction, reviewDocAction } from "../actions";
+import { companyLogoAction, confirmCompanyAction, featureFreelancerAction, freelancerStatusAction, removeCompanyLogoAction, reviewDocAction } from "../actions";
+import { logoFits, logoProblem } from "@/lib/logo";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const metadata = { title: "Inscrits à vérifier" };
@@ -45,7 +46,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <PageHead label="Administration" title="Inscrits">
         Le SIRET est contrôlé dans SIRENE à l’inscription puis tous les 30 jours ; la pièce d’identité et le RIB sont validés automatiquement quand
         Stripe les a vérifiés. Il reste à contrôler l’attestation URSSAF (code de sécurité sur urssaf.fr) et sa date de délivrance. Dans « Tous
-        les commerciaux », « Mettre à l’honneur » affiche un profil validé sur la page d’accueil (un seul à la fois, prénom et initiale du nom).
+        les commerciaux », « Mettre à l’honneur » affiche un profil validé sur l’accueil et /profils (plusieurs à la fois, prénom et initiale du
+        nom), dès que l’indépendant a coché « Profil public » dans son profil. Logos des entreprises : en bas de page, avec leur accord écrit.
       </PageHead>
       <div className="inline">
         <Link className={`clay s btn xs ${tous ? "ghost" : ""}`} href="/admin/inscrits">À vérifier</Link>
@@ -98,7 +100,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
               </div>
               <span className="inline">
                 <Status tone={f.status === "valide" ? "ok" : f.status === "refuse" ? "warn" : "info"}>{f.status.replace("_", " ")}</Status>
-                {f.featuredSince && <Status tone="info">à l’honneur sur l’accueil</Status>}
+                {f.featuredSince && (
+                  <Status tone={f.publicProfileConsentAt ? "info" : "warn"}>
+                    {f.publicProfileConsentAt ? "à l’honneur sur l’accueil" : "à l’honneur, en attente de son accord"}
+                  </Status>
+                )}
                 {f.status === "valide" && !f.blockedReason && (
                   <ActionForm action={featureFreelancerAction.bind(null, f.id, !f.featuredSince)}>
                     <Submit className="clay s btn xs ghost" pending="…">
@@ -142,7 +148,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             </div>
             <div className="brow">
               <span>
-                <b>Je viens de la part de</b> {f.referredBy ?? <span className="muted small">non renseigné</span>}
+                <b>Vous venez de la part de qui ?</b> {f.referredBy ?? <span className="muted small">non renseigné</span>}
               </span>
               <Link className="small" href={`/admin/inscrits/${f.id}`}>
                 Fiche et modification
@@ -211,9 +217,43 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
                 {c.onboardingStep <= 4 ? " · inscription inachevée" : ""}
               </span>
             </span>
-            {!c.siretVerified && (
-              <ActionForm action={confirmCompanyAction.bind(null, c.id)}>
-                <Submit className="clay s btn xs ghost" pending="…">Confirmer l’identité</Submit>
+            <span className="inline">
+              {!c.siretVerified && (
+                <ActionForm action={confirmCompanyAction.bind(null, c.id)}>
+                  <Submit className="clay s btn xs ghost" pending="…">Confirmer l’identité</Submit>
+                </ActionForm>
+              )}
+            </span>
+            {/* logo de référence : montré sur le profil public des commerciaux de ses missions terminées, avec accord écrit */}
+            <ActionForm action={companyLogoAction.bind(null, c.id)} className="stack" style={{ gap: 8, flexBasis: "100%" }}>
+              <span className="inline" style={{ gap: 10 }}>
+                {c.logoPath ? (
+                  <span className="client-logos" style={{ margin: 0 }}>
+                    <span className="clay s" style={{ ["--c" as string]: "#fff", borderRadius: 10, height: 44, padding: "6px 10px", display: "grid", placeItems: "center" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={fileUrl(c.logoPath)!} alt={`Logo de ${c.name}`} style={{ maxHeight: 32, maxWidth: 96, objectFit: "contain" }} />
+                    </span>
+                  </span>
+                ) : (
+                  <span className="muted small">Pas de logo</span>
+                )}
+                {c.logoPath && !logoFits({ width: c.logoWidth, height: c.logoHeight, vector: c.logoPath.endsWith(".svg") }) && (
+                  <Status tone="warn">{logoProblem(c.logoWidth && c.logoHeight ? { width: c.logoWidth, height: c.logoHeight, vector: c.logoPath.endsWith(".svg") } : null) ?? "hors format"}</Status>
+                )}
+                {c.logoReferenceAt ? <Status tone="ok">référence autorisée le {longDate(c.logoReferenceAt)}</Status> : c.logoPath ? <Status tone="info">non affiché : pas d’accord</Status> : null}
+              </span>
+              <span className="inline" style={{ gap: 8 }}>
+                <input className="input" type="file" name="logo" accept=".png,.jpg,.jpeg,.webp,.svg" aria-label={`Logo de ${c.name}`} style={{ maxWidth: 240, minHeight: 40 }} />
+                <label className="check" style={{ fontWeight: 500 }}>
+                  <input type="checkbox" name="reference" defaultChecked={Boolean(c.logoReferenceAt)} />
+                  <span>Accord écrit de l’entreprise pour afficher ce logo comme référence</span>
+                </label>
+                <Submit className="clay s btn xs" pending="…">Enregistrer le logo</Submit>
+              </span>
+            </ActionForm>
+            {c.logoPath && (
+              <ActionForm action={removeCompanyLogoAction.bind(null, c.id)}>
+                <Submit className="clay s btn xs ghost" pending="…">Retirer le logo</Submit>
               </ActionForm>
             )}
           </div>

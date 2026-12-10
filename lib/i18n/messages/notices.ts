@@ -95,7 +95,7 @@ const fr = (f: F, dl: DL) => ({
   }),
   featuredOnHome: (): Text => ({
     title: "Vous êtes notre top commercial",
-    body: "Bravo : l’équipe Stand-By vous met à l’honneur sur la page d’accueil. Y figurent votre prénom, l’initiale de votre nom, votre ville, votre poste, vos spécialités, vos langues, votre note et votre nombre de salons. Si vous préférez ne pas y apparaître, écrivez-nous depuis la page Contact : nous vous retirons aussitôt.",
+    body: "Bravo : l’équipe Stand-By vous met à l’honneur sur l’accueil et la page des profils vérifiés. Votre profil n’y apparaît qu’avec votre accord : cochez la case « Profil public » dans votre profil (prénom, initiale du nom, photo, villes, poste, spécialités, langues, note, salons et logos des entreprises de vos missions). Vous pouvez la décocher à tout moment.",
   }),
   urssafExpired: (p: { validUntil: string }): Text => ({
     title: "Attestation URSSAF expirée : profil suspendu",
@@ -300,7 +300,7 @@ const en = (f: F, dl: DL): Notices => ({
   }),
   featuredOnHome: () => ({
     title: "You are our top sales rep",
-    body: "Congratulations: the Stand-By team is featuring you on the home page. It shows your first name, the initial of your last name, your city, role, specialties, languages, rating and number of shows. If you would rather not appear there, write to us from the Contact page and we will remove you straight away.",
+    body: "Congratulations: the Stand-By team is featuring you on the home page and the vetted profiles page. Your profile only appears with your consent: tick the “Public profile” box in your profile (first name, last-name initial, photo, cities, role, specialties, languages, rating, shows and the logos of the companies you worked for). You can untick it at any time.",
   }),
   urssafExpired: (p) => ({
     title: "URSSAF certificate expired: profile suspended",
@@ -497,7 +497,7 @@ const es = (f: F, dl: DL): Notices => ({
   }),
   featuredOnHome: () => ({
     title: "Usted es nuestro comercial destacado",
-    body: "Enhorabuena: el equipo de Stand-By le destaca en la página de inicio. Aparecen su nombre, la inicial de su apellido, su ciudad, su puesto, sus especialidades, sus idiomas, su valoración y su número de ferias. Si prefiere no aparecer, escríbanos desde la página Contacto y le retiraremos de inmediato.",
+    body: "Enhorabuena: el equipo de Stand-By le destaca en la página de inicio y en la de perfiles verificados. Su perfil solo aparece con su consentimiento: marque la casilla «Perfil público» en su perfil (nombre, inicial del apellido, foto, ciudades, puesto, especialidades, idiomas, valoración, ferias y logotipos de las empresas de sus misiones). Puede desmarcarla en cualquier momento.",
   }),
   urssafExpired: (p) => ({
     title: "Certificado URSSAF caducado: perfil suspendido",

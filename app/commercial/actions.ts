@@ -14,6 +14,7 @@ import {
   removeFreelancerPhoto,
   requireVerifiedEmail,
   setFreelancerPhoto,
+  setPublicProfileConsent,
   stripeOnboarding,
   uploadFreelancerDocument,
 } from "@/lib/services/accounts";
@@ -141,6 +142,7 @@ export async function updateIdentityAction(_: FormState, fd: FormData): Promise<
       linkedin: str(fd, "linkedin"),
       instagram: str(fd, "instagram"),
       otherCities: strs(fd, "otherCity"),
+      referredBy: str(fd, "referredBy"),
     });
   } catch (e) {
     return fail(e);
@@ -171,6 +173,21 @@ export async function removePhotoAction(): Promise<FormState> {
   }
   revalidatePath("/commercial", "layout");
   return done("Photo retirée.");
+}
+
+/** Case « Profil public » : accord pour apparaître sur l'accueil et /profils quand l'équipe met le profil à l'honneur. */
+export async function publicProfileAction(_: FormState, fd: FormData): Promise<FormState> {
+  const consent = fd.get("consent") === "on";
+  try {
+    const { f, db } = await me();
+    await setPublicProfileConsent(db, f.id, consent);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/commercial", "layout");
+  revalidatePath("/");
+  revalidatePath("/profils");
+  return done(consent ? "Accord enregistré : votre profil peut apparaître sur les pages publiques." : "Accord retiré : votre profil n’apparaît plus sur les pages publiques.");
 }
 
 export async function updateProfileAction(_: FormState, fd: FormData): Promise<FormState> {

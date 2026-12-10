@@ -1,5 +1,5 @@
-import { and, count, countDistinct, eq, gte, inArray, isNotNull, sql, sum } from "drizzle-orm";
-import { assertPublicUrl } from "@/lib/remote-image";
+import { and, count, countDistinct, eq, gte, inArray, sql, sum } from "drizzle-orm";
+import { assertPublicUrl, checkSvg, sniffImage } from "@/lib/remote-image";
 import { listDays, todayIso } from "@/lib/format";
 import { publicEvent } from "@/lib/event-filters";
 import type { Db } from "@/db";
@@ -188,6 +188,60 @@ export async function removeEventLogo(db: Db, adminId: string, id: string) {
   await audit(db, adminId, "event.logo_remove", "event", id);
 }
 
+const COMPANY_LOGO_MAX_BYTES = 2 * 1024 * 1024;
+
+/**
+ * Logo de référence d'une entreprise, enregistré par l'équipe avec son accord écrit (`reference` : case cochée).
+ * Le logo s'affiche sur le profil public des commerciaux qui ont terminé une mission chez elle ; sans accord, il
+ * reste enregistré mais n'est montré nulle part. Type lu dans les octets, SVG avec du code refusé, 2 Mo au plus.
+ */
+export async function setCompanyLogo(db: Db, adminId: string, companyId: string, input: { logo?: { data: Buffer } | null; reference: boolean }) {
+  const [cur] = await db
+    .select({ id: s.companies.id, logoPath: s.companies.logoPath, logoReferenceAt: s.companies.logoReferenceAt })
+    .from(s.companies)
+    .where(eq(s.companies.id, companyId));
+  if (!cur) throw new AdminError("Entreprise introuvable.");
+  let logo: { logoPath: string; logoWidth: number; logoHeight: number } | null = null;
+  if (input.logo) {
+    const { data } = input.logo;
+    if (data.length > COMPANY_LOGO_MAX_BYTES) throw new AdminError("Logo trop lourd : 2 Mo au maximum.");
+    const ext = sniffImage(data);
+    if (!ext) throw new AdminError("Logo illisible : déposez un PNG, JPG, WebP ou SVG valide.");
+    if (ext === "svg") {
+      try {
+        checkSvg(data.toString("utf8"));
+      } catch {
+        throw new AdminError("SVG refusé : il contient du code.");
+      }
+    }
+    const size = imageSize(data, ext);
+    if (!size) throw new AdminError("Logo illisible : déposez un PNG, JPG, WebP ou SVG valide.");
+    const key = `public/companies/${companyId}-${Date.now()}.${ext}`;
+    await putFile(key, data, `logo.${ext}`);
+    logo = { logoPath: key, logoWidth: Math.round(size.width), logoHeight: Math.round(size.height) };
+  }
+  if (input.reference && !logo && !cur.logoPath) throw new AdminError("Ajoutez d’abord le logo de l’entreprise.");
+  await db
+    .update(s.companies)
+    .set({
+      ...(logo ?? {}),
+      // la date de l'accord est gardée tant que la case reste cochée
+      logoReferenceAt: input.reference ? (cur.logoReferenceAt ?? new Date()) : null,
+    })
+    .where(eq(s.companies.id, companyId));
+  if (logo && cur.logoPath && cur.logoPath !== logo.logoPath) await deleteFile(cur.logoPath).catch(() => undefined);
+  await audit(db, adminId, "company.logo", "company", companyId, { logo: Boolean(logo), reference: input.reference });
+}
+
+/** Retrait du logo d'une entreprise (et de son accord) : il disparaît des profils publics. */
+export async function removeCompanyLogo(db: Db, adminId: string, companyId: string) {
+  const [cur] = await db.select({ logoPath: s.companies.logoPath }).from(s.companies).where(eq(s.companies.id, companyId));
+  if (!cur) throw new AdminError("Entreprise introuvable.");
+  await db.update(s.companies).set({ logoPath: null, logoWidth: null, logoHeight: null, logoReferenceAt: null }).where(eq(s.companies.id, companyId));
+  if (cur.logoPath) await deleteFile(cur.logoPath).catch(() => undefined);
+  await audit(db, adminId, "company.logo_remove", "company", companyId);
+}
+
 /** Import CSV (séparateur ; ou ,) : nom;type;ville;debut;fin;montage;secteur;specialite;site */
 export async function importEventsCsv(db: Db, adminId: string, text: string) {
   // les lignes vides sont ignorées, mais gardent leur numéro : « Ligne 6 » est la ligne 6 du fichier (ou d'Excel)
@@ -338,9 +392,9 @@ export async function dashboardStats(db: Db) {
 }
 
 /**
- * Met un commercial à l'honneur sur la page d'accueil (« Notre top commercial »), ou l'en retire. Un seul profil
- * à la fois : le précédent est remplacé. Le commercial est prévenu, car son prénom et l'initiale de son nom
- * deviennent publics.
+ * Met un commercial à l'honneur (accueil « Notre top commercial », page publique /profils), ou l'en retire.
+ * Plusieurs profils peuvent l'être, les plus récents d'abord. Le commercial est prévenu ; son profil n'apparaît
+ * qu'une fois son accord donné dans « Mon profil » (featuredFreelancers).
  */
 export async function setFeaturedFreelancer(db: Db, adminId: string, freelancerId: string, featured: boolean) {
   const [f] = await db
@@ -361,12 +415,9 @@ export async function setFeaturedFreelancer(db: Db, adminId: string, freelancerI
   }
   if (f.status !== "valide" || f.blockedReason) throw new AdminError("Seul un profil validé et actif peut être mis à l’honneur.");
   if (f.featuredSince) return;
-  await db.transaction(async (tx) => {
-    await tx.update(s.freelancers).set({ featuredSince: null }).where(isNotNull(s.freelancers.featuredSince));
-    await tx.update(s.freelancers).set({ featuredSince: new Date() }).where(eq(s.freelancers.id, f.id));
-  });
+  await db.update(s.freelancers).set({ featuredSince: new Date() }).where(eq(s.freelancers.id, f.id));
   await audit(db, adminId, "freelancer.featured", "freelancer", f.id);
-  await notify(db, f.userId, { t: (n) => n.featuredOnHome(), link: "/" });
+  await notify(db, f.userId, { t: (n) => n.featuredOnHome(), link: "/commercial/profil#profil-public" });
 }
 
 export async function markMessageHandled(db: Db, adminId: string, id: string) {

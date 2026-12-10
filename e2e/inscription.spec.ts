@@ -28,7 +28,7 @@ test("un mot de passe connu des fuites est refusé à l'inscription, puis un aut
   // le faux service de test (scripts/e2e-pwned.mjs) ne connaît que ce mot de passe
   await page.getByLabel("Mot de passe (10 caractères minimum) *").fill("motdepasse-divulgue");
   await page.getByLabel("Confirmation *").fill("motdepasse-divulgue");
-  await page.getByLabel("Ville *").fill("Lyon");
+  await page.getByLabel("Ville dans laquelle vous pouvez effectuer une mission").fill("Lyon");
   await page.getByLabel("Profil LinkedIn").fill("linkedin.com/in/e2e-commercial");
   await next(page);
 
@@ -47,10 +47,10 @@ test("commercial : dossier envoyé, profil en cours de vérification, accusé de
   await dismissCookies(page);
   const email = `commercial-${Date.now()}@e2e.test`;
   await createAccount(page, "/inscription/commercial", email);
-  await page.getByLabel("Ville *").fill("Lyon");
-  await page.getByLabel("Autre ville 1").fill("Grenoble");
+  await page.getByLabel("Ville dans laquelle vous pouvez effectuer une mission").fill("Lyon");
+  await page.getByLabel("2e ville dans laquelle vous pouvez faire une mission").fill("Grenoble");
   await page.getByLabel("Profil LinkedIn").fill("linkedin.com/in/e2e-commercial");
-  await page.getByLabel("Je viens de la part de… (facultatif)").fill("Karim Benali");
+  await page.getByLabel("Vous venez de la part de qui ? (facultatif)").fill("Karim Benali");
   await next(page);
   await page.waitForURL(/etape=2/);
 
@@ -86,20 +86,20 @@ test("commercial : dossier envoyé, profil en cours de vérification, accusé de
   // la spécialité « Autre » est conservée et revient dans le profil
   await page.goto("/commercial/profil");
   await expect(page.getByLabel("Autre spécialité 1")).toHaveValue("Cosmétique");
-  await expect(page.getByLabel("Autre ville 1")).toHaveValue("Grenoble");
+  await expect(page.getByLabel("2e ville dans laquelle vous pouvez faire une mission")).toHaveValue("Grenoble");
 
   await login(page, ACCOUNTS.admin);
   await page.goto("/admin/emails");
   await expect(mail(page, "Dossier reçu : votre profil est en cours de vérification", email)).toBeVisible();
-  // l'équipe voit « Je viens de la part de… », puis corrige les villes depuis la fiche
+  // l'équipe voit « Vous venez de la part de qui ? », puis corrige les villes depuis la fiche
   await page.goto("/admin/inscrits");
   const card = page.locator("section.panel", { hasText: email });
   await expect(card.getByText("Karim Benali")).toBeVisible();
   await card.getByRole("link", { name: "Fiche et modification" }).click();
   await expect(page.getByRole("heading", { name: "Identité et villes" })).toBeVisible();
   await expectAccessible(page);
-  await page.getByLabel("Autre ville 2").fill("Annecy");
-  await page.locator("form", { has: page.getByLabel("Autre ville 2") }).getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByLabel("3e ville dans laquelle vous pouvez faire une mission").fill("Annecy");
+  await page.locator("form", { has: page.getByLabel("3e ville dans laquelle vous pouvez faire une mission") }).getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Identité et villes enregistrées.")).toBeVisible();
   await expect(page.getByText("Lyon, Grenoble, Annecy")).toBeVisible();
 });

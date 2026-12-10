@@ -141,6 +141,7 @@ export async function deleteAccount(db: Db, userId: string) {
   const [company] = await db.select().from(s.companies).where(eq(s.companies.ownerId, userId));
   if (company) {
     await deleteFile(company.brochurePath);
+    await deleteFile(company.logoPath);
     const bookings = await db.select().from(s.bookings).where(eq(s.bookings.companyId, company.id));
     for (const b of bookings) await deleteFile(b.brochurePath);
     await purgeLeads(db, bookings.map((b) => b.id));
@@ -150,7 +151,18 @@ export async function deleteAccount(db: Db, userId: string) {
     await db.update(s.companyReferents).set({ name: "Référent supprimé", title: null, phone: null }).where(eq(s.companyReferents.companyId, company.id));
     await db
       .update(s.companies)
-      .set({ website: null, linkedin: null, brochurePath: null, brochureName: null, crmAdminEmail: null, stripePaymentMethodId: null })
+      .set({
+        website: null,
+        linkedin: null,
+        brochurePath: null,
+        brochureName: null,
+        logoPath: null,
+        logoWidth: null,
+        logoHeight: null,
+        logoReferenceAt: null,
+        crmAdminEmail: null,
+        stripePaymentMethodId: null,
+      })
       .where(eq(s.companies.id, company.id));
   }
 
@@ -173,6 +185,7 @@ export async function deleteAccount(db: Db, userId: string) {
         linkedinUrl: null,
         instagramUrl: null,
         featuredSince: null,
+        publicProfileConsentAt: null,
         roles: [],
         specialties: [],
         languages: [],

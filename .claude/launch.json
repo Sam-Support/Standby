@@ -6,6 +6,21 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "standby-demo",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "-p", "3100"],
+      "port": 3100,
+      "env": {
+        "DB_DRIVER": "pglite",
+        "PGLITE_DIR": ".data/e2e",
+        "APP_URL": "http://localhost:3100",
+        "COOKIE_INSECURE": "1",
+        "AUTH_SECRET": "e2e-secret-de-test-uniquement-pour-playwright",
+        "DEMO_DATES_SLIDE": "1",
+        "INSEE_API_KEY": ""
+      }
     }
   ]
 }

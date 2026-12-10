@@ -34,6 +34,7 @@ export const common = defineMessages({
       notifications: (n: number) => `Notifications${n ? `, ${n} non lues` : ""}`,
       logout: "Se déconnecter",
     },
+    scroller: { prev: "Défiler vers la gauche", next: "Défiler vers la droite" },
     footer: {
       tagline:
         "La plateforme qui met en relation les entreprises exposantes et des commerciaux, hôtes·ses, animateurs et interprètes pour tenir leurs stands sur les salons professionnels et les foires en France.",
@@ -48,6 +49,7 @@ export const common = defineMessages({
       offers: "Nos offres",
       companies: "Entreprises",
       freelancers: "Indépendants",
+      profiles: "Profils vérifiés",
       createAccount: "Créer un compte",
       help: "Centre d’aide",
       contact: "Nous contacter",
@@ -133,6 +135,7 @@ export const common = defineMessages({
       notifications: (n: number) => `Notifications${n ? `, ${n} unread` : ""}`,
       logout: "Log out",
     },
+    scroller: { prev: "Scroll left", next: "Scroll right" },
     footer: {
       tagline:
         "The platform connecting exhibitors with freelance sales reps, hosts, event hosts and interpreters to staff their booths at trade shows and fairs in France.",
@@ -147,6 +150,7 @@ export const common = defineMessages({
       offers: "Our services",
       companies: "Companies",
       freelancers: "Freelancers",
+      profiles: "Vetted profiles",
       createAccount: "Create an account",
       help: "Help centre",
       contact: "Contact us",
@@ -232,6 +236,7 @@ export const common = defineMessages({
       notifications: (n: number) => `Notificaciones${n ? `, ${n} sin leer` : ""}`,
       logout: "Cerrar sesión",
     },
+    scroller: { prev: "Desplazar a la izquierda", next: "Desplazar a la derecha" },
     footer: {
       tagline:
         "La plataforma que conecta a las empresas expositoras con comerciales, azafatas, animadores e intérpretes autónomos para atender sus stands en ferias profesionales y salones en Francia.",
@@ -246,6 +251,7 @@ export const common = defineMessages({
       offers: "Servicios",
       companies: "Empresas",
       freelancers: "Autónomos",
+      profiles: "Perfiles verificados",
       createAccount: "Crear una cuenta",
       help: "Centro de ayuda",
       contact: "Contacto",

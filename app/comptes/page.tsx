@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             ))}
           </ul>
           <div className="inline">
-            <Link className="clay btn butter" href="/inscription/commercial">
+            <Link className="clay btn orange" href="/inscription/commercial">
               {t.freelancer.cta}
             </Link>
             <Link className="clay s btn sm ghost" href="/connexion?next=/commercial">
