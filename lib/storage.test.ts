@@ -1,61 +1,77 @@
-import { createClient } from "@supabase/supabase-js";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { deleteFile, getFile, putFile } from "@/lib/storage";
 
-// Lecture des fichiers sur Supabase Storage : le bucket « public » porte le nom de la route publique de Supabase
-// (/object/public/<bucket>/…), download() y échoue ; ses objets sont lus par leur adresse publique.
+/**
+ * Stockage Supabase simulé, avec le routage de l'API Storage qui nous concerne : « GET /object/public/<bucket>/… »
+ * est l'adresse publique d'un fichier, même quand elle a été construite comme un téléchargement du bucket « public ».
+ */
+const BASE = "https://exemple.supabase.co";
+const objects = new Map<string, Buffer>(); // « bucket/chemin »
 
-const SUPABASE = "https://exemple.supabase.co";
-const fetchMock = vi.fn<typeof fetch>();
+async function fakeStorage(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? "GET").toUpperCase();
+  const route = decodeURIComponent(new URL(String(input)).pathname).replace("/storage/v1/object/", "");
+  if (method === "GET") {
+    const isPublicRoute = route.startsWith("public/");
+    const key = isPublicRoute ? route.slice("public/".length) : route;
+    // l'adresse publique n'ouvre que le bucket « public », le seul public
+    const data = isPublicRoute && !key.startsWith("public/") ? undefined : objects.get(key);
+    return data ? new Response(new Uint8Array(data)) : Response.json({ message: "Bucket not found" }, { status: 400 });
+  }
+  if (method === "DELETE") {
+    const { prefixes } = JSON.parse(String(init?.body)) as { prefixes: string[] };
+    for (const p of prefixes) objects.delete(`${route}/${p}`);
+    return Response.json([]);
+  }
+  objects.set(route, Buffer.from(init?.body as Uint8Array));
+  return Response.json({ Key: route });
+}
 
-vi.mock("@/lib/integrations/supabase", () => ({
-  supabaseEnabled: () => true,
-  supabaseAdmin: () => createClient(SUPABASE, "cle-de-test", { global: { fetch: (...a: Parameters<typeof fetch>) => fetchMock(...a) } }),
-}));
-
-const { getFile, storageLocation } = await import("./storage");
-
-const urlOf = (call: Parameters<typeof fetch>) => (call[0] instanceof Request ? call[0].url : String(call[0]));
-
-beforeEach(() => {
-  fetchMock.mockReset();
-  vi.stubGlobal("fetch", (...a: Parameters<typeof fetch>) => fetchMock(...a));
-});
-afterEach(() => vi.unstubAllGlobals());
-
-describe("clés de stockage", () => {
-  it("sépare le bucket et le chemin ; l'ancienne forme « public/public/… » désigne le même objet", () => {
-    expect(storageLocation("public/events/a.png")).toEqual({ bucket: "public", objectPath: "events/a.png" });
-    expect(storageLocation("public/public/events/a.png")).toEqual({ bucket: "public", objectPath: "events/a.png" });
-    expect(storageLocation("private/public/x.pdf")).toEqual({ bucket: "private", objectPath: "public/x.pdf" });
+describe("stockage Supabase", () => {
+  beforeEach(() => {
+    objects.clear();
+    vi.stubEnv("SUPABASE_URL", BASE);
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "cle-de-test");
+    vi.stubGlobal("fetch", vi.fn(fakeStorage));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
-  it("refuse un autre bucket, un segment vide ou « .. »", () => {
-    for (const key of ["autre/x.png", "public/../x.png", "public//x.png", "public"]) {
-      expect(() => storageLocation(key), key).toThrow("Clé de stockage invalide");
-    }
-  });
-});
+  test.each(["public/avatars/photo.jpg", "public/events/logo.png", "private/freelancers/abc/piece.pdf"])(
+    "un fichier envoyé se relit : %s",
+    async (key) => {
+      await putFile(key, Buffer.from("contenu"), key);
+      expect((await getFile(key))?.toString()).toBe("contenu");
+    },
+  );
 
-describe("getFile avec Supabase", () => {
-  it("lit un objet du bucket public par son adresse publique, pour les deux formes de clé", async () => {
-    for (const key of ["public/events/logo.png", "public/public/events/logo.png"]) {
-      fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
-      expect(await getFile(key)).toEqual(Buffer.from([1, 2, 3]));
-      expect(urlOf(fetchMock.mock.calls.at(-1)!)).toBe(`${SUPABASE}/storage/v1/object/public/public/events/logo.png`);
-    }
-  });
-
-  it("renvoie null si l'objet public est introuvable ou si le réseau échoue", async () => {
-    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 400 }));
+  test("un fichier absent donne null", async () => {
     expect(await getFile("public/avatars/absent.jpg")).toBeNull();
-    fetchMock.mockRejectedValueOnce(new Error("réseau"));
-    expect(await getFile("public/avatars/absent.jpg")).toBeNull();
   });
 
-  it("lit un objet privé par le client authentifié (/object/private/…)", async () => {
-    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([9]), { status: 200 }));
-    expect(await getFile("private/bookings/b1/devis.pdf")).toEqual(Buffer.from([9]));
-    const call = fetchMock.mock.calls.at(-1)!;
-    expect(urlOf(call)).toBe(`${SUPABASE}/storage/v1/object/private/bookings/b1/devis.pdf`);
+  test.each(["%2e%2e", "%2E.", "..", ".", ".. ", ".\t.", "a?b", "a#b", "a\\b", ""])(
+    "un segment douteux est refusé avant tout appel : %j",
+    async (segment) => {
+      const key = `private/freelancers/abc/${segment}/piece.pdf`;
+      await expect(getFile(key)).rejects.toThrow("Clé de stockage invalide");
+      await expect(putFile(key, Buffer.from("x"), "piece.pdf")).rejects.toThrow("Clé de stockage invalide");
+      await expect(deleteFile(key)).rejects.toThrow("Clé de stockage invalide");
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test("les noms avec espaces, accents et parenthèses restent acceptés", async () => {
+    const key = "private/companies/abc/Plaquette été (v2).pdf";
+    await putFile(key, Buffer.from("pdf"), "p.pdf");
+    expect((await getFile(key))?.toString()).toBe("pdf");
+  });
+
+  test("les anciennes clés « public/public/… » désignent le même fichier, en lecture comme au retrait", async () => {
+    await putFile("public/events/logo.png", Buffer.from("logo"), "logo.png");
+    expect((await getFile("public/public/events/logo.png"))?.toString()).toBe("logo");
+    await deleteFile("public/public/events/logo.png");
+    expect(objects.size).toBe(0);
   });
 });

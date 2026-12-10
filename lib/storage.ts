@@ -44,20 +44,17 @@ export async function readUpload(file: File | null, allowed: string[]): Promise<
   return { data: Buffer.from(await file.arrayBuffer()), name: file.name.replace(/[^\w.\- ()À-ÿ]/g, "_").slice(0, 120) };
 }
 
-/**
- * Clé « bucket/chemin » → bucket et chemin de l'objet.
- * Les logos enregistrés avant le 1er décembre 2026 ont des clés « public/public/events/… » (contournement du défaut
- * corrigé dans getFile) : c'est le même objet que « public/events/… ».
- */
-export function storageLocation(key: string) {
+function split(key: string) {
   const [bucket, ...rest] = key.split("/");
-  if ((bucket !== "private" && bucket !== "public") || !rest.length || rest.some((p) => p === ".." || p === "")) {
+  // anciennes clés « public/public/… » (contournement saisi en base pour les logos) : même fichier que « public/… »
+  if (bucket === "public" && rest[0] === "public") rest.shift();
+  // chaque segment est recopié dans l'adresse de l'API Storage : rien qui puisse en changer le chemin ou la requête
+  const unsafe = (p: string) => ["", ".", ".."].includes(p.trim()) || /[%?#\\\x00-\x1f\x7f]/.test(p);
+  if ((bucket !== "private" && bucket !== "public") || rest.some(unsafe)) {
     throw new Error(`Clé de stockage invalide : ${key}`);
   }
-  const objectPath = rest.join("/");
-  return { bucket, objectPath: bucket === "public" ? objectPath.replace(/^public\//, "") : objectPath };
+  return { bucket, objectPath: rest.join("/") };
 }
-const split = storageLocation;
 
 export async function putFile(key: string, data: Buffer, filename: string): Promise<string> {
   const { bucket, objectPath } = split(key);
@@ -78,15 +75,14 @@ export async function putFile(key: string, data: Buffer, filename: string): Prom
 export async function getFile(key: string): Promise<Buffer | null> {
   const { bucket, objectPath } = split(key);
   if (supabaseEnabled()) {
+    const storage = supabaseAdmin().storage.from(bucket);
+    // download() demande « /object/<bucket>/… » ; pour le bucket « public », l'API Storage y lit la route des
+    // adresses publiques et prend le dossier suivant pour le bucket : on passe par l'adresse publique complète
     if (bucket === "public") {
-      // download() appelle /object/<bucket>/<chemin>, soit /object/public/events/… pour ce bucket : Supabase y voit sa
-      // route publique (/object/public/<bucket>/…) et cherche un bucket « events ». Le bucket est public : on lit
-      // l'objet par son adresse publique, /object/public/public/events/….
-      const { publicUrl } = supabaseAdmin().storage.from(bucket).getPublicUrl(objectPath).data;
-      const res = await fetch(publicUrl, { cache: "no-store" }).catch(() => null);
-      return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+      const res = await fetch(storage.getPublicUrl(objectPath).data.publicUrl, { cache: "no-store" });
+      return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
     }
-    const { data, error } = await supabaseAdmin().storage.from(bucket).download(objectPath);
+    const { data, error } = await storage.download(objectPath);
     return error || !data ? null : Buffer.from(await data.arrayBuffer());
   }
   try {
