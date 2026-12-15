@@ -1,4 +1,5 @@
 import type { DocSection } from "@/components/doc-page";
+import { filled, formatSiren, keepTogether, PUBLISHER as P } from "@/lib/publisher";
 
 // Traduction anglaise de legal.ts, à titre informatif : seule la version française fait foi.
 // Les passages entre crochets restent à compléter par l'éditeur (avec son avocat).
@@ -7,11 +8,16 @@ export const MENTIONS: DocSection[] = [
   {
     title: "Publisher",
     body: [
-      "The stand-by website is published by [company name], [legal form] with a share capital of €[amount], registered with the [city] Trade and Companies Register under number [number].",
-      ["Registered office: [full address]", "SIRET: [14 digits]", "EU VAT number: [number]", "Contact: [e-mail address] · [phone]"],
+      `The stand-by website is published by ${P.name}, a sole trader (entrepreneur individuel, EI) under the French micro-enterprise scheme, trading as ${P.tradeName}, registered with the French National Business Register (RNE).`,
+      [
+        `Address: ${filled(P.address, "business address")}`,
+        `SIREN: ${filled(formatSiren(P.siren), "9 digits")} · SIRET: ${filled(formatSiren(P.siret), "14 digits")}`,
+        P.vatFranchise ? "VAT not applicable, art. 293 B of the French Tax Code" : `EU VAT number: ${filled(P.vatNumber, "number")}`,
+        `Contact: ${filled(P.email, "e-mail address")} · ${filled(keepTogether(P.phone), "phone")}`,
+      ],
     ],
   },
-  { title: "Publication director", body: ["[Name and position], as the publisher’s legal representative."] },
+  { title: "Publication director", body: [`${P.director}, sole trader, publisher of the website.`] },
   { title: "Host", body: ["The website is hosted by Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA (vercel.com), running in the European Union (Frankfurt). Data is stored by Supabase, European Union region (Frankfurt)."] },
   {
     title: "Intellectual property",
@@ -36,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Parties and purpose",
     body: [
-      "This mandate is entered into between the independent sales rep, host, event host or interpreter registered on stand-by (the “principal”) and [publisher’s company name], publisher of stand-by (the “agent”).",
+      `This mandate is entered into between the independent sales rep, host, event host or interpreter registered on stand-by (the “principal”) and ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 digits")}, publisher of stand-by (the “agent”).`,
       "The principal instructs the agent to draw up and issue, in the principal’s name and on the principal’s behalf, the invoices for assignments carried out through the platform and for the cancellation compensation paid to the principal. The agent is the recipient and payer of these invoices.",
     ],
   },
@@ -115,6 +121,13 @@ export const CGU: DocSection[] = [
     ],
   },
   {
+    title: "No circumvention of the platform",
+    body: [
+      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator or interpreter concerned, whether as a contractor, an employee or through another organisation.",
+      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
+    ],
+  },
+  {
     title: "Liability",
     body: [
       "stand-by acts as a technical intermediary and takes reasonable steps to ensure the quality of profiles. It cannot be held liable for indirect damage or for a user’s failure to meet their own obligations.",
@@ -127,7 +140,7 @@ export const CGU: DocSection[] = [
   },
 ];
 
-export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
+export const cgv = (feePct: string, cancellation: string[], vatExempt = false): DocSection[] => [
   {
     title: "Scope",
     body: [
@@ -143,7 +156,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
   {
     title: "Prices",
     body: [
-      `The price is calculated from each profile’s hourly rate, the number of hours invoiced per day and the number of days, plus a service fee of ${feePct} excluding tax. Prices are expressed in euros excluding tax; VAT at the applicable rate is added. A detailed quote is presented before any confirmation.`,
+      `The price is calculated from each profile’s hourly rate, the number of hours invoiced per day and the number of days, plus a service fee of ${feePct} excluding tax. ${vatExempt ? "Prices are expressed in euros; VAT not applicable, art. 293 B of the French Tax Code." : "Prices are expressed in euros excluding tax; VAT at the applicable rate is added."} A detailed quote is presented before any confirmation.`,
     ],
   },
   {
@@ -172,7 +185,14 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
     body: [
       "Any change or cancellation is made from the company dashboard. Cancellation fees depend on the time between the cancellation and the first booked day (including set-up):",
       cancellation,
-      "The percentage applies to the planned pay of the freelancers who had accepted their assignment on the cancellation date, plus the service fee and VAT; these freelancers receive the same proportion of their pay as compensation. The applicable scale is the one in force when the booking was confirmed. The exact amount is shown before any cancellation. [Scale to be legally validated.]",
+      "The percentage applies to the planned pay of the freelancers who had accepted their assignment on the cancellation date, plus the service fee and, where applicable, VAT; these freelancers receive the same proportion of their pay as compensation. The applicable scale is the one in force when the booking was confirmed. The exact amount is shown before any cancellation. [Scale to be legally validated.]",
+    ],
+  },
+  {
+    title: "No circumvention of the platform",
+    body: [
+      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator or interpreter concerned, whether as a contractor, an employee or through another organisation.",
+      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
     ],
   },
   { title: "Complaints", body: ["Any complaint about a service must be sent through the {Contact|/contact} page within [period] days of the end of the event."] },
@@ -182,7 +202,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
 export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Data controller",
-    body: ["[Company name], [address], is the controller of the data collected on the stand-by platform. Data protection officer: [name or dedicated e-mail address]."],
+    body: [`${P.name} EI (${P.tradeName}), ${filled(P.address, "address")}, is the controller of the data collected on the stand-by platform. Contact for personal data: ${filled(P.email, "e-mail address")}.`],
   },
   {
     title: "Data collected",
@@ -249,7 +269,7 @@ export const ACCESSIBILITE: DocSection[] = [
   },
   {
     title: "Feedback and contact",
-    body: ["If you cannot access some content or a service, you can contact us through the {Contact|/contact} page or at [e-mail address] to be directed to an accessible alternative or to obtain the content in another form."],
+    body: [`If you cannot access some content or a service, you can contact us through the {Contact|/contact} page or at ${filled(P.email, "e-mail address")} to be directed to an accessible alternative or to obtain the content in another form.`],
   },
   {
     title: "Remedies",

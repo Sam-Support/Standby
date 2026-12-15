@@ -6,6 +6,7 @@ import { booking } from "@/lib/i18n/messages/booking";
 import { domainLabels } from "@/lib/i18n/messages/domain";
 import type { Quote } from "@/lib/pricing";
 import { useFmt, useMessages } from "./i18n";
+import { BOOKING_STEP_ICONS, Icon, IconChip, KIND_ICONS, ROLE_ICONS } from "./icons";
 
 /**
  * Compteur d'un poste (« 2 × Commercial·e de stand ») : formulaire d'équipe de la réservation et simulateur de
@@ -34,7 +35,8 @@ export function RoleQtyRow({
   const id = `${idPrefix}-${role}`;
   return (
     <div className={`row${qty === 0 ? " off" : ""}`}>
-      <span className="clay s" style={{ ["--c" as string]: ROLES[role].color, width: 36, height: 36, borderRadius: "50%", flex: "none" }} aria-hidden="true"></span>
+      {/* icône du métier sur la couleur du poste */}
+      <IconChip name={ROLE_ICONS[role]} color={ROLES[role].color} size={36} round />
       <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, minWidth: 180 }}>
         <b id={id}>{label.label}</b>
         <span className="muted small">
@@ -70,7 +72,9 @@ export function Stepper({ id, current, reached }: { id: string; current: number;
         const cls = `n${n <= Math.max(current, reached) ? " r" : ""}${n === current ? " cur" : ""}`;
         const content = (
           <>
-            <i className="clay s">{n}</i>
+            <i className="clay s" aria-hidden="true">
+              <Icon name={BOOKING_STEP_ICONS[i]} size={18} />
+            </i>
             {t.labels[i]}
           </>
         );
@@ -120,12 +124,14 @@ export function BookingAside({
   const m = useMessages(booking);
   const t = m.aside;
   const f = useFmt();
+  // franchise en base de l'éditeur : devis sans TVA
+  const noVat = quote?.vatBps === 0;
   return (
     <aside className="clay aside" aria-label={t.title}>
       <span className="lab">{t.title}</span>
       {event ? (
         <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-          <span className="clay s" style={{ ["--c" as string]: event.color, width: 30, height: 30, borderRadius: "50%", flex: "none" }}></span>
+          <IconChip name={KIND_ICONS[event.kind === "foire" ? "foire" : "salon"]} color={event.color} size={30} round />
           <div>
             <b>{event.name}</b>
             <p className="muted small">
@@ -149,10 +155,10 @@ export function BookingAside({
       </div>
       {children}
       <div className="sunk est">
-        <span className="lab">{ttc ? t.ttc : estimated === false ? t.ht : t.estimate}</span>
+        <span className="lab">{ttc ? (noVat ? t.totalDue : t.ttc) : estimated === false ? t.ht : t.estimate}</span>
         <b>{quote && quote.people > 0 ? f.euros(ttc ? quote.totalTtcCents : quote.totalHtCents) : "—"}</b>
         <p className="muted" style={{ fontSize: 12 }}>
-          {quote && quote.people > 0 ? (ttc ? t.vatIncluded : t.feesIncluded) : t.addRoles}
+          {quote && quote.people > 0 ? (noVat ? t.feesNoVat : ttc ? t.vatIncluded : t.feesIncluded) : t.addRoles}
         </p>
       </div>
     </aside>

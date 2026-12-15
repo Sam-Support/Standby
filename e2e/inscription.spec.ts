@@ -83,6 +83,16 @@ test("commercial : dossier envoyé, profil en cours de vérification, accusé de
   await expect(review).toBeVisible();
   await expectAccessible(page);
 
+  // une page introuvable (lien périmé, adresse tapée à la main) prévient que le profil est en vérification
+  const missing = await page.goto("/commercial/missions");
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Votre profil est en cours de vérification" })).toBeVisible();
+  await expect(page.getByText("Compte en attente de validation")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("link", { name: "Suivre ma vérification" }).click();
+  await expect(page).toHaveURL(/\/commercial$/);
+  await expect(review).toBeVisible();
+
   // la spécialité « Autre » est conservée et revient dans le profil
   await page.goto("/commercial/profil");
   await expect(page.getByLabel("Autre spécialité 1")).toHaveValue("Cosmétique");
@@ -127,6 +137,10 @@ test("entreprise : bienvenue, vérification du SIRET affichée jusqu'à la confi
   await expect(verifying).toBeVisible();
   await page.goto("/entreprise");
   await expect(verifying).toBeVisible();
+  // page introuvable : l'entreprise est prévenue que la vérification est en cours, avec le lien vers son espace
+  await page.goto("/entreprise/reservations");
+  await expect(page.getByRole("heading", { level: 1, name: "Votre entreprise est en cours de vérification" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Aller à mon espace" })).toHaveAttribute("href", "/entreprise");
 
   await login(page, ACCOUNTS.admin);
   await page.goto("/admin/emails");

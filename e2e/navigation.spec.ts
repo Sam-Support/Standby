@@ -45,6 +45,29 @@ test.describe("menu principal", () => {
     await expect(page.getByRole("link", { name: "Créer mon profil" })).toBeVisible();
   });
 
+  test("visiteur qui a déjà un compte : « Se connecter » dans l'en-tête, qui tient sur toute la largeur", async ({ page }) => {
+    await dismissCookies(page);
+    for (const width of [1181, 1240, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 860 });
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Navigation principale" });
+      await expect(nav.getByRole("link", { name: "Se connecter" })).toBeVisible();
+      await expect(nav.getByRole("link", { name: "Créer un compte" })).toBeVisible();
+      await headerFits(page);
+    }
+    await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL(/\/connexion$/);
+    await expect(page.getByLabel("Adresse e-mail")).toBeVisible();
+
+    // téléphone : l'icône seule, avec son nom pour les lecteurs d'écran
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const login = page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Se connecter" });
+    await expect(login).toBeVisible();
+    expect((await login.boundingBox())!.width).toBeLessThanOrEqual(44);
+    await headerFits(page);
+  });
+
   test("filtres du calendrier : type, ville et recherche, sans JavaScript", async ({ page }) => {
     await dismissCookies(page);
     await page.goto("/evenements?type=foire");
@@ -91,4 +114,47 @@ test.describe("menu principal", () => {
     await expect(panel).toBeHidden();
     await ctx.close();
   });
+});
+
+test("page « À propos » : depuis le pied de page, le texte de l'associé, la source des chiffres, sur téléphone aussi", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await dismissCookies(page);
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "À propos" }).click();
+  await expect(page).toHaveURL(/\/a-propos$/);
+  const main = page.locator("main");
+  await expect(main.getByRole("heading", { level: 1, name: "À propos de Stand-By" })).toBeVisible();
+  for (const name of ["Qui sommes-nous ?", "Un marché qui évolue, des besoins qui grandissent", "Deux entrepreneurs, une ambition commune"]) {
+    await expect(main.getByRole("heading", { level: 2, name })).toBeVisible();
+  }
+  // quatre bénéfices, chacun avec son icône
+  await expect(main.getByRole("heading", { level: 3 })).toHaveCount(4);
+  await expect(main.locator(".about-benefits .icon-chip .ico")).toHaveCount(4);
+  await expect(main.getByText("Derrière Stand-By, il y a Samuel et Julien.")).toBeVisible();
+  await expect(main.getByRole("link", { name: /Observatoire UNIMEV/ })).toHaveAttribute("href", /^https:\/\/www\.unimev\.fr\//);
+  await expect(main.getByRole("link", { name: "Réserver mon équipe" })).toHaveAttribute("href", "/reserver/nouveau");
+  await expectAccessible(page);
+
+  // téléphone : rien ne dépasse de l'écran
+  await page.setViewportSize({ width: 375, height: 812 });
+  const { scroll, width } = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
+  expect(scroll).toBeLessThanOrEqual(width);
+
+  // versions anglaise et espagnole
+  await page.goto("/en/a-propos");
+  await expect(page.getByRole("heading", { level: 1, name: "About Stand-By" })).toBeVisible();
+  await page.goto("/es/a-propos");
+  await expect(page.getByRole("heading", { level: 1, name: "Acerca de Stand-By" })).toBeVisible();
+});
+
+test("page introuvable : message clair et liens utiles, en 404, plutôt qu'une page d'erreur brute", async ({ page }) => {
+  await dismissCookies(page);
+  const res = await page.goto("/une-page-qui-n-existe-pas");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Cette page n’existe pas ou n’est plus disponible" })).toBeVisible();
+  await expect(page.locator("main").getByRole("link", { name: "Retour à l’accueil" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  await expectAccessible(page);
+  await page.goto("/en/une-page-qui-n-existe-pas");
+  await expect(page.getByRole("heading", { level: 1, name: "This page doesn’t exist or is no longer available" })).toBeVisible();
 });

@@ -98,23 +98,33 @@ img { max-width: 100%; }
 .nav { display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 22px; border-radius: 14px; }
 nav.clay.nav { position: sticky; top: 14px; z-index: 30; }
 html { scroll-padding-top: 104px; } /* ancres (#avis, #leads…) visibles sous la barre collante */
-.logo { display: flex; align-items: center; gap: 9px; font-size: 26px; color: var(--ink); text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 9px; font-size: 26px; color: var(--ink); text-decoration: none; white-space: nowrap; flex: none; }
 .logo .logo-mark { width: 30px; height: 30px; flex: none; }
 /* menu principal : rubriques en ligne, « Nos offres » en liste déroulante ; panneau sous la barre sur petit écran */
 .mainmenu { margin-left: auto; min-width: 0; }
 .menu-list { list-style: none; margin: 0; padding: 5px; display: flex; align-items: center; gap: 2px; border-radius: 14px; }
 .menu-list > li { position: relative; }
-.menu-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border: 0; border-radius: 12px; background: none; font: 700 14px/1 var(--sans); color: var(--muted); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.menu-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 11px; border: 0; border-radius: 12px; background: none; font: 700 14px/1 var(--sans); color: var(--muted); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .menu-link:hover { color: var(--ink); background: rgba(27, 33, 80, 0.07); }
 .menu-link.on { background: var(--primary); color: #fff; }
 .submenu { list-style: none; margin: 0; position: absolute; left: 0; top: calc(100% + 8px); z-index: 40; min-width: 240px; padding: 6px; border-radius: 14px; background: #fff; box-shadow: 0 14px 30px rgba(27, 33, 80, 0.22); display: flex; flex-direction: column; gap: 2px; }
 .submenu[hidden] { display: none; }
-.submenu-link { display: block; padding: 11px 12px; border-radius: 10px; font: 700 14px/1.2 var(--sans); color: var(--ink); text-decoration: none; }
+.submenu-link { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 10px; font: 700 14px/1.2 var(--sans); color: var(--ink); text-decoration: none; }
+.submenu-link .ico { color: var(--primary); flex: none; }
 .submenu-link:hover { background: #eef0ff; }
 .submenu-link.all { color: var(--link); }
 .menu-toggle { display: none; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; font: 700 14px/1 var(--sans); color: var(--ink); cursor: pointer; }
 .menu-cta, .menu-signup { display: none; }
 .navright { display: flex; gap: 8px; align-items: center; flex: none; }
+/* « Se connecter » (visiteur) : texte seul sur grand écran ; en dessous de 1 280 px, icône seule (nom lu par les
+   lecteurs d'écran), pour que l'en-tête tienne sur une ligne avec « Réserver une équipe » et « Créer un compte » */
+.nav-login { display: inline-flex; align-items: center; gap: 7px; }
+.nav-login svg { flex: none; display: none; }
+@media (max-width: 1279px) {
+  .navright .nav-login { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 12px; }
+  .nav-login svg { display: block; }
+  .nav-login-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
 .bell { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--ink); text-decoration: none; }
 .bell b { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--danger); color: #fff; font: 800 11px/18px var(--sans); text-align: center; padding: 0 4px; }
 
@@ -145,7 +155,7 @@ html { scroll-padding-top: 104px; } /* ancres (#avis, #leads…) visibles sous l
 .stepper .tr { position: absolute; left: calc(18px + 10%); right: calc(18px + 10%); top: 33px; height: 12px; border-radius: 10px; }
 .stepper .fl { position: absolute; left: calc(18px + 10%); top: 33px; height: 12px; border-radius: 10px; --c: var(--primary); }
 .stepper .n { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 700 13px/1 var(--sans); color: var(--muted); text-decoration: none; }
-.stepper .n i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 700 18px/1 var(--disp); font-style: normal; color: var(--muted); }
+.stepper .n i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 700 18px/1 var(--disp); font-style: normal; color: #fff; --c: #a3a9db; }
 .stepper .n.r i { --c: var(--primary); color: #fff; }
 .stepper .n.cur { color: var(--ink); }
 .stepper .n.cur i { transform: scale(1.14); }
@@ -227,7 +237,7 @@ dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .facts { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
 .est { border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
 .est b { font: 700 34px/1.05 var(--disp); }
-.avatar { border-radius: 50%; display: grid; place-items: center; font: 700 18px/1 var(--disp); color: var(--ink); flex: none; overflow: hidden; }
+.avatar { border-radius: 50%; display: grid; place-items: center; font: 700 18px/1 var(--disp); color: #fff; flex: none; overflow: hidden; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 /* photo de profil : aperçu à côté du champ */
 .photo-field { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
@@ -317,7 +327,15 @@ details.more[open] > summary::after { transform: rotate(225deg); }
 .step { border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
 .step > div { display: flex; flex-direction: column; gap: 8px; }
 .step .num { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; flex: none; }
-.step h3 { font: 800 20px/1.2 var(--sans); }
+.step h3 { font: 800 20px/1.2 var(--sans); display: flex; align-items: center; gap: 9px; }
+.step h3 .ico { color: var(--primary); flex: none; }
+/* icônes : trait arrondi, alignées sur le texte ; pastille « clay » pour les titres */
+.ico { flex: none; vertical-align: -3px; }
+.icon-chip { display: inline-grid; place-items: center; border-radius: 14px; flex: none; }
+.meta-line { display: flex; align-items: flex-start; gap: 6px; }
+.meta-line .ico { margin-top: 2px; color: var(--primary); }
+.doc-title { display: flex; align-items: center; gap: 14px; }
+.audience .lab, .tab-ico { display: inline-flex; align-items: center; gap: 7px; }
 .salons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .salon { border-radius: 22px; padding: 12px 12px 18px; display: flex; flex-direction: column; gap: 12px; }
 .salon-body { padding: 0 8px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -412,6 +430,10 @@ details.more[open] > summary::after { transform: rotate(225deg); }
 .ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .ticks li { display: flex; gap: 12px; }
 .ticks li i { width: 24px; height: 24px; flex: none; margin-top: 1px; border-radius: 50%; --c: var(--primary); }
+/* boules « clay » : icône (ou texte) toujours en blanc, centrée */
+.ticks li i, .why li i, .drop .ic, .stepper .n i, .step .num, .carousel-dots .sq, .hub-ball { display: grid; place-items: center; color: #fff; }
+.ticks li i .ico, .why li i .ico, .carousel-dots .sq .ico { vertical-align: 0; }
+.hub-ball .ico { transform: translate(-10px, 10px); }
 
 /* pages documentaires */
 .doc { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
@@ -501,9 +523,6 @@ details.more[open] > summary::after { transform: rotate(225deg); }
   .logo { font-size: 22px; }
   .logo .logo-mark { width: 26px; height: 26px; }
   .navright { gap: 6px; }
-  .navcta { display: none; }
-  .menu-cta { display: block; padding: 8px 4px 2px; }
-  .menu-cta .btn { width: 100%; }
   .navright .btn { padding: 10px 12px; font-size: 13px; }
   .head h1, .head h2 { font-size: 30px; }
   .head p { margin-top: 6px; font-size: 15px; }
@@ -575,11 +594,27 @@ details.more[open] > summary::after { transform: rotate(225deg); }
   .nav-logout { display: none !important; }
   .langs a { padding: 7px 5px; }
   /* téléphone : « Créer un compte » passe dans le panneau, le bouton « Menu » ne garde que son icône */
+  .menu-toggle { width: 40px; padding: 0; justify-content: center; }
+  .menu-toggle .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
+/* en-tête sur une ligne : « Réserver une équipe » passe dans le panneau du menu sous 840 px, « Créer un compte »
+   sous 580 px (mesuré avec « Se connecter » en icône) */
+@media (max-width: 840px) {
+  .navcta { display: none; }
+  .menu-cta { display: block; padding: 8px 4px 2px; }
+  .menu-cta .btn { width: 100%; }
+}
+@media (max-width: 579px) {
   .nav-signup { display: none; }
   .menu-signup { display: block; padding: 8px 4px 2px; }
   .menu-signup .btn { width: 100%; }
-  .menu-toggle { width: 40px; padding: 0; justify-content: center; }
-  .menu-toggle .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+}
+/* très petits téléphones (≈ 320 px) : logo et espacements resserrés pour garder l'en-tête sur une ligne */
+@media (max-width: 360px) {
+  .nav { gap: 6px; padding-left: 12px; }
+  .logo { font-size: 21px; gap: 6px; }
+  .logo .logo-mark { width: 24px; height: 24px; }
+  .navright { gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
@@ -608,4 +643,33 @@ button.bell { border: 0; cursor: pointer; font: inherit; }
 @media (max-width: 520px) {
   /* choix exclusifs (tenue, public du formulaire de contact…) : une option par ligne */
   .seg > label, .seg > span, .seg > a { flex: 1 1 100%; text-align: left; }
+}
+
+/* page « À propos » : blocs de texte, chiffres du marché, bénéfices, fondateurs */
+.about { display: flex; flex-direction: column; gap: 22px; margin-top: 26px; }
+.about .panel > p { max-width: 48em; }
+.about-h { display: flex; align-items: center; gap: 12px; }
+.about-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.about-stat { border-radius: 18px; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+.about-stat b { font: 700 34px/1 var(--disp); color: var(--primary); }
+.about-stats-label { flex-basis: 100%; }
+.about-benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 14px; }
+.about-benefits li { border-radius: 18px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+.about-benefits h3 { font: 800 16px/1.25 var(--sans); margin-bottom: 4px; }
+.founders { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 26px; }
+.founders li { display: flex; align-items: center; gap: 10px; font: 800 17px/1 var(--sans); }
+.about-goal h2 { font: 700 26px/1.15 var(--disp); }
+@media (max-width: 520px) {
+  .about-h { align-items: flex-start; }
+  .about-goal h2 { font-size: 21px; }
+  .about-stat { flex: 1 1 130px; min-width: 0; padding: 12px 14px; }
+  .about-stat b { font-size: 28px; }
+}
+
+/* page introuvable, ou compte en attente de l'équipe */
+.not-found { margin: 26px 0 10px; max-width: 760px; }
+.not-found h1 { font: 700 34px/1.12 var(--disp); }
+.not-found p { max-width: 42em; }
+@media (max-width: 520px) {
+  .not-found h1 { font-size: 25px; align-items: flex-start; }
 }

@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icons";
 import Link from "@/components/link";
 import { PasswordField } from "@/components/password-field";
 import { common } from "@/lib/i18n/messages/common";
@@ -20,15 +21,17 @@ export async function Progress({ step, total = 4, label, next, color }: { step: 
   );
 }
 
-export async function Why({ items, color }: { items: [string, string][]; color?: string }) {
+export async function Why({ items, color, icons }: { items: [string, string][]; color?: string; icons?: IconName[] }) {
   const t = (await getMessages(common)).onboarding;
   return (
     <aside className="clay aside why">
       <span className="lab">{t.why}</span>
       <ul>
-        {items.map(([b, text]) => (
+        {items.map(([b, text], i) => (
           <li key={b}>
-            <i className="clay s" style={{ ["--c" as string]: color }} aria-hidden="true"></i>
+            <i className="clay s" style={{ ["--c" as string]: color }} aria-hidden="true">
+              <Icon name={icons?.[i] ?? "check"} size={12} />
+            </i>
             <span>
               <b>{b}</b> : {text}
             </span>

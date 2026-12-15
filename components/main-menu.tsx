@@ -1,4 +1,5 @@
 "use client";
+import { Icon, ROLE_ICONS, type IconName } from "./icons";
 
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
@@ -60,12 +61,12 @@ export function MainMenu({ role }: { role: Role }) {
 
   const companies = role === "exposant" ? "/entreprise" : "/entreprises";
   const freelancers = role === "commercial" ? "/commercial" : "/independants";
-  const offerItems: [string, string][] = [
-    [t.offerItems.hostess, "hotesse"],
-    [t.offerItems.translator, "traducteur"],
-    [t.offerItems.sales, "commercial"],
-    [t.offerItems.demonstrator, "demonstrateur"],
-    [t.offerItems.detached, "commercial-detache"],
+  const offerItems: [string, string, IconName][] = [
+    [t.offerItems.hostess, "hotesse", ROLE_ICONS.accueil],
+    [t.offerItems.translator, "traducteur", ROLE_ICONS.interprete],
+    [t.offerItems.sales, "commercial", ROLE_ICONS.commercial],
+    [t.offerItems.demonstrator, "demonstrateur", ROLE_ICONS.demonstrateur],
+    [t.offerItems.detached, "commercial-detache", ROLE_ICONS.prospecteur],
   ];
   const on = {
     events: path.startsWith("/evenements"),
@@ -119,15 +120,17 @@ export function MainMenu({ role }: { role: Role }) {
               </svg>
             </button>
             <ul id="menu-offres" className="submenu" hidden={!offers}>
-              {offerItems.map(([label, anchor]) => (
+              {offerItems.map(([label, anchor, icon]) => (
                 <li key={anchor}>
                   <Link href={`/offres#${anchor}`} className="submenu-link">
+                    <Icon name={icon} size={16} />
                     {label}
                   </Link>
                 </li>
               ))}
               <li>
                 <Link href="/offres" className="submenu-link all">
+                  <Icon name="grid" size={16} />
                   {t.offerItems.all}
                 </Link>
               </li>

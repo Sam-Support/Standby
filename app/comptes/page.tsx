@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "@/components/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { account } from "@/lib/i18n/messages/account";
@@ -34,7 +35,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
       )}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 22 }}>
         <article className="clay hub">
-          <span className="clay" aria-hidden="true" style={{ ["--c" as string]: "#4D58EE", position: "absolute", right: -26, top: -26, width: 110, height: 110, borderRadius: "50%" }}></span>
+          <span className="clay hub-ball" aria-hidden="true" style={{ ["--c" as string]: "#4D58EE", position: "absolute", right: -26, top: -26, width: 110, height: 110, borderRadius: "50%" }}>
+            <Icon name="building" size={34} />
+          </span>
           <span className="lab">{t.company.label}</span>
           <h2>{t.company.title}</h2>
           <ul>
@@ -52,7 +55,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
           </div>
         </article>
         <article className="clay hub" style={{ ["--c" as string]: "#F3EBD4" }}>
-          <span className="clay" aria-hidden="true" style={{ ["--c" as string]: "#68D1A4", position: "absolute", right: -30, top: -30, width: 120, height: 120, borderRadius: "50%" }}></span>
+          <span className="clay hub-ball" aria-hidden="true" style={{ ["--c" as string]: "#68D1A4", position: "absolute", right: -30, top: -30, width: 120, height: 120, borderRadius: "50%" }}>
+            <Icon name="user" size={34} />
+          </span>
           <span className="lab">{t.freelancer.label}</span>
           <h2>{t.freelancer.title}</h2>
           <ul>

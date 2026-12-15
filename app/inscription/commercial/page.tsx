@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icons";
 import Link from "@/components/link";
 import { fileUrl } from "@/lib/storage";
 import { profileFields } from "@/lib/i18n/messages/profile-fields";
@@ -26,6 +27,9 @@ export async function generateMetadata() {
 }
 
 const TOPS = ["XS", "S", "M", "L", "XL", "XXL"];
+
+/** Pièce justificative : identité, attestation URSSAF, RIB, avis de situation SIRENE. */
+const DOC_ICONS: Record<DocumentKey, IconName> = { identite: "idCard", urssaf: "shield", rib: "wallet", siret: "building" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ etape?: string }> }) {
   const user = await getCurrentUser();
@@ -192,7 +196,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                   const d = docs.find((x) => x.type === k);
                   return (
                     <div key={k} className="sunk drop">
-                      <span className="clay s ic" style={{ ["--c" as string]: "#68D1A4" }} aria-hidden="true"></span>
+                      <span className="clay s ic" style={{ ["--c" as string]: "#68D1A4" }} aria-hidden="true">
+                        <Icon name={DOC_ICONS[k]} size={22} />
+                      </span>
                       <div>
                         <label htmlFor={`doc_${k}`}>
                           <b>{dl.document(k)}</b> {k !== "siret" && <span className="req">*</span>}
@@ -239,7 +245,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             </div>
           </ActionForm>
         </section>
-        <Why color="#1C8755" items={t.why} />
+        <Why color="#1C8755" items={t.why} icons={["languages", "shirt", "shield", "wallet", "pen"]} />
       </div>
     </>
   );

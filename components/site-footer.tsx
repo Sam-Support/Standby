@@ -31,6 +31,7 @@ export async function SiteFooter() {
         <div>
           <h2>{t.resources}</h2>
           <ul>
+            <li><Link href="/a-propos">{t.about}</Link></li>
             <li><Link href="/aide">{t.help}</Link></li>
             <li><Link href="/contact">{t.contact}</Link></li>
             <li><Link href="/plan-du-site">{t.sitemap}</Link></li>

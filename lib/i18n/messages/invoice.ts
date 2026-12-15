@@ -1,4 +1,5 @@
 import { ROLES, type RoleKey } from "@/lib/domain";
+import { publisherLegalName } from "@/lib/publisher";
 import type { Lang } from "../config";
 import { domainLabels } from "./domain";
 import { translateFeedback } from "./feedback";
@@ -23,6 +24,8 @@ const doc = (o: {
   totalHt: string;
   vat: (pct: string) => string;
   totalTtc: string;
+  /** total d'une facture sans TVA (franchise en base) */
+  totalDue: string;
   netAfter: string;
   creditOn: (n: string) => string;
   creditOnInvoice: (n: string, d: string) => string;
@@ -67,6 +70,7 @@ export const invoiceDocs = {
     totalHt: "Total HT",
     vat: (pct) => `TVA ${pct}`,
     totalTtc: "Total TTC",
+    totalDue: "Total à payer",
     netAfter: "Net après avoirs",
     creditOn: (n) => `Avoir sur facture ${n}`,
     creditOnInvoice: (n, d) => `Avoir sur la facture ${n} du ${d}`,
@@ -80,7 +84,7 @@ export const invoiceDocs = {
       echoue: "Remboursement en cours de traitement par l’équipe Stand-By.",
     },
     selfBilling: "Autofacturation",
-    issuedBy: (name) => `Facture établie par [raison sociale] au nom et pour le compte de ${name}, en application du `,
+    issuedBy: (name) => `Facture établie par ${publisherLegalName()} au nom et pour le compte de ${name}, en application du `,
     mandate: "mandat de facturation",
     mandateAccepted: (d) => ` accepté le ${d}`,
     cgi: " (art. 289 I-2 du CGI).",
@@ -114,6 +118,7 @@ export const invoiceDocs = {
     totalHt: "Total excl. VAT",
     vat: (pct) => `VAT ${pct}`,
     totalTtc: "Total incl. VAT",
+    totalDue: "Total due",
     netAfter: "Net after credit notes",
     creditOn: (n) => `Credit note on invoice ${n}`,
     creditOnInvoice: (n, d) => `Credit note on invoice ${n} of ${d}`,
@@ -127,7 +132,7 @@ export const invoiceDocs = {
       echoue: "Refund being handled by the Stand-By team.",
     },
     selfBilling: "Self-billing",
-    issuedBy: (name) => `Invoice drawn up by [company name] in the name and on behalf of ${name}, under the `,
+    issuedBy: (name) => `Invoice drawn up by ${publisherLegalName()} in the name and on behalf of ${name}, under the `,
     mandate: "billing mandate",
     mandateAccepted: (d) => ` accepted on ${d}`,
     cgi: " (art. 289 I-2 of the French Tax Code).",
@@ -161,6 +166,7 @@ export const invoiceDocs = {
     totalHt: "Total sin IVA",
     vat: (pct) => `IVA ${pct}`,
     totalTtc: "Total con IVA",
+    totalDue: "Total a pagar",
     netAfter: "Neto tras rectificativas",
     creditOn: (n) => `Rectificativa de la factura ${n}`,
     creditOnInvoice: (n, d) => `Rectificativa de la factura ${n} del ${d}`,
@@ -174,7 +180,7 @@ export const invoiceDocs = {
       echoue: "Reembolso en tramitación por el equipo Stand-By.",
     },
     selfBilling: "Autofacturación",
-    issuedBy: (name) => `Factura emitida por [razón social] en nombre y por cuenta de ${name}, en aplicación del `,
+    issuedBy: (name) => `Factura emitida por ${publisherLegalName()} en nombre y por cuenta de ${name}, en aplicación del `,
     mandate: "mandato de facturación",
     mandateAccepted: (d) => ` aceptado el ${d}`,
     cgi: " (art. 289 I-2 del Código General de Impuestos francés).",

@@ -1,4 +1,5 @@
 import type { DocSection } from "@/components/doc-page";
+import { filled, formatSiren, keepTogether, PUBLISHER as P } from "@/lib/publisher";
 
 // Textes repris du design. Les passages entre crochets restent à compléter par l'éditeur (avec son avocat).
 
@@ -6,11 +7,16 @@ export const MENTIONS: DocSection[] = [
   {
     title: "Éditeur du site",
     body: [
-      "Le site stand-by est édité par [raison sociale], [forme juridique] au capital de [montant] €, immatriculée au RCS de [ville] sous le numéro [numéro].",
-      ["Siège social : [adresse complète]", "SIRET : [14 chiffres]", "TVA intracommunautaire : [numéro]", "Contact : [adresse e-mail] · [téléphone]"],
+      `Le site stand-by est édité par ${P.name}, entrepreneur individuel (EI) exerçant sous le régime de la micro-entreprise, sous le nom commercial ${P.tradeName}, immatriculé au Registre national des entreprises (RNE).`,
+      [
+        `Adresse : ${filled(P.address, "adresse de l’entreprise")}`,
+        `SIREN : ${filled(formatSiren(P.siren), "9 chiffres")} · SIRET : ${filled(formatSiren(P.siret), "14 chiffres")}`,
+        P.vatFranchise ? "TVA non applicable, art. 293 B du CGI" : `TVA intracommunautaire : ${filled(P.vatNumber, "numéro")}`,
+        `Contact : ${filled(P.email, "adresse e-mail")} · ${filled(keepTogether(P.phone), "téléphone")}`,
+      ],
     ],
   },
-  { title: "Directeur de la publication", body: ["[Nom et fonction], en qualité de représentant légal de l’éditeur."] },
+  { title: "Directeur de la publication", body: [`${P.director}, entrepreneur individuel, éditeur du site.`] },
   { title: "Hébergeur", body: ["Le site est hébergé par Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (vercel.com), avec une exécution en Union européenne (Francfort). Les données sont stockées par Supabase, région Union européenne (Francfort)."] },
   {
     title: "Propriété intellectuelle",
@@ -36,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Parties et objet",
     body: [
-      "Le présent mandat est conclu entre le commercial, hôte·sse, animateur·rice ou interprète indépendant inscrit sur stand-by (le « mandant ») et [raison sociale de l’éditeur], éditeur de stand-by (le « mandataire »).",
+      `Le présent mandat est conclu entre le commercial, hôte·sse, animateur·rice ou interprète indépendant inscrit sur stand-by (le « mandant ») et ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 chiffres")}, éditeur de stand-by (le « mandataire »).`,
       "Le mandant charge le mandataire d’établir et d’émettre, en son nom et pour son compte, les factures correspondant aux missions réalisées via la plateforme et aux indemnités d’annulation qui lui sont versées. Le mandataire en est le destinataire et le payeur.",
     ],
   },
@@ -115,6 +121,13 @@ export const CGU: DocSection[] = [
     ],
   },
   {
+    title: "Non-contournement de la plateforme",
+    body: [
+      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise exposante s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice ou interprète indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
+      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
+    ],
+  },
+  {
     title: "Responsabilité",
     body: [
       "stand-by agit comme intermédiaire technique et met en œuvre les moyens raisonnables pour assurer la qualité des profils. Sa responsabilité ne peut être engagée pour les dommages indirects ni pour les manquements d’un utilisateur à ses propres obligations.",
@@ -127,7 +140,7 @@ export const CGU: DocSection[] = [
   },
 ];
 
-export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
+export const cgv = (feePct: string, cancellation: string[], vatExempt = false): DocSection[] => [
   {
     title: "Champ d’application",
     body: [
@@ -143,7 +156,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
   {
     title: "Prix",
     body: [
-      `Le prix est calculé à partir du taux horaire de chaque profil, du nombre d’heures facturées par jour et du nombre de jours, auquel s’ajoutent les frais de service de ${feePct} hors taxes. Les prix sont exprimés en euros hors taxes ; la TVA au taux en vigueur s’ajoute. Un devis détaillé est présenté avant toute confirmation.`,
+      `Le prix est calculé à partir du taux horaire de chaque profil, du nombre d’heures facturées par jour et du nombre de jours, auquel s’ajoutent les frais de service de ${feePct} hors taxes. ${vatExempt ? "Les prix sont exprimés en euros ; TVA non applicable, art. 293 B du CGI." : "Les prix sont exprimés en euros hors taxes ; la TVA au taux en vigueur s’ajoute."} Un devis détaillé est présenté avant toute confirmation.`,
     ],
   },
   {
@@ -172,7 +185,14 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
     body: [
       "Toute modification ou annulation s’effectue depuis l’espace entreprise. Les frais d’annulation dépendent du délai entre l’annulation et le premier jour réservé (montage compris) :",
       cancellation,
-      "Le pourcentage s’applique à la rémunération prévue des commerciaux ayant accepté leur mission à la date d’annulation, majorée des frais de service et de la TVA ; ces commerciaux reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation. [Barème à valider juridiquement.]",
+      "Le pourcentage s’applique à la rémunération prévue des commerciaux ayant accepté leur mission à la date d’annulation, majorée des frais de service et, le cas échéant, de la TVA ; ces commerciaux reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation. [Barème à valider juridiquement.]",
+    ],
+  },
+  {
+    title: "Non-contournement de la plateforme",
+    body: [
+      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice ou interprète indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
+      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
     ],
   },
   { title: "Réclamations", body: ["Toute réclamation relative à une prestation doit être adressée via la page {Contact|/contact} dans un délai de [délai] jours suivant la fin de l’événement."] },
@@ -182,7 +202,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
 export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Responsable du traitement",
-    body: ["[Raison sociale], [adresse], est responsable du traitement des données collectées sur la plateforme stand-by. Délégué à la protection des données : [nom ou adresse e-mail dédiée]."],
+    body: [`${P.name} EI (${P.tradeName}), ${filled(P.address, "adresse")}, est responsable du traitement des données collectées sur la plateforme stand-by. Contact pour les données personnelles : ${filled(P.email, "adresse e-mail")}.`],
   },
   {
     title: "Données collectées",
@@ -249,7 +269,7 @@ export const ACCESSIBILITE: DocSection[] = [
   },
   {
     title: "Retour d’information et contact",
-    body: ["Si vous ne parvenez pas à accéder à un contenu ou à un service, vous pouvez nous contacter via la page {Contact|/contact} ou à l’adresse [adresse e-mail] pour être orienté vers une alternative accessible ou obtenir le contenu sous une autre forme."],
+    body: [`Si vous ne parvenez pas à accéder à un contenu ou à un service, vous pouvez nous contacter via la page {Contact|/contact} ou à l’adresse ${filled(P.email, "adresse e-mail")} pour être orienté vers une alternative accessible ou obtenir le contenu sous une autre forme.`],
   },
   {
     title: "Voies de recours",

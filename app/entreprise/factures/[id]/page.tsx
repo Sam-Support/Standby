@@ -1,3 +1,4 @@
+import { PublisherLine } from "@/components/publisher-line";
 import Link from "@/components/link";
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
@@ -59,9 +60,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               stand-by
             </p>
             <p className="small" style={{ marginTop: 8 }}>
-              <span className="todo">[raison sociale]</span> · <span className="todo">[adresse]</span>
-              <br />
-              SIRET <span className="todo">[14 chiffres]</span> · TVA <span className="todo">[numéro]</span>
+              <PublisherLine />
             </p>
           </div>
           <div style={{ textAlign: "right" }}>
@@ -111,8 +110,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
         <div style={{ marginLeft: "auto", minWidth: 280, display: "flex", flexDirection: "column", gap: 8 }}>
           <div className="dev"><span><Bi fr={F.totalHt} tr={T?.totalHt} lang={lang} /></span><b>{eurosPrecise(invoice.totalHtCents)}</b></div>
-          <div className="dev"><span><Bi fr={F.vat(percent(vatBps))} tr={T?.vat(f.percent(vatBps))} lang={lang} /></span><b>{eurosPrecise(invoice.vatCents)}</b></div>
-          <div className="ttc"><span><Bi fr={F.totalTtc} tr={T?.totalTtc} lang={lang} /></span><span className="disp">{eurosPrecise(invoice.totalTtcCents)}</span></div>
+          {/* franchise en base (éditeur micro-entrepreneur) : pas de TVA, mention obligatoire de l'art. 293 B du CGI */}
+          {invoice.vatCents === 0 ? (
+            <div className="dev"><span><Bi fr={F.vatExempt} tr={T?.vatExempt} lang={lang} /></span><b>{eurosPrecise(0)}</b></div>
+          ) : (
+            <div className="dev"><span><Bi fr={F.vat(percent(vatBps))} tr={T?.vat(f.percent(vatBps))} lang={lang} /></span><b>{eurosPrecise(invoice.vatCents)}</b></div>
+          )}
+          <div className="ttc"><span><Bi fr={invoice.vatCents === 0 ? F.totalDue : F.totalTtc} tr={invoice.vatCents === 0 ? T?.totalDue : T?.totalTtc} lang={lang} /></span><span className="disp">{eurosPrecise(invoice.totalTtcCents)}</span></div>
           {credits.map((n) => (
             <div key={n.id} className="dev">
               <Link href={`/entreprise/avoirs/${n.id}`}>

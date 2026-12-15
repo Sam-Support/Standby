@@ -23,6 +23,7 @@ const PUBLIC = [
   "/entreprises",
   "/independants",
   "/profils",
+  "/a-propos",
 ];
 
 test.describe("accessibilité (axe, WCAG 2.1 AA)", () => {

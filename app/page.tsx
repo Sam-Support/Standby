@@ -1,3 +1,4 @@
+import { COMPANY_STEP_ICONS, COMPANY_TICK_ICONS, FREELANCER_TICK_ICONS, Icon, IconChip, PROSPECT_TICK_ICONS } from "@/components/icons";
 import Link from "@/components/link";
 import { catalog } from "@/lib/i18n/messages/catalog";
 import { EventCard } from "@/components/event-card";
@@ -18,6 +19,7 @@ import { getPricing } from "@/lib/settings";
 export const dynamic = "force-dynamic";
 
 const STEP_COLORS = ["#4D58EE", "#FF8CB6", "#68D1A4"];
+
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ compte?: string }> }) {
   const { compte } = await searchParams;
@@ -41,7 +43,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
       <section className="hero">
         <div className="hero-copy">
           <span className="clay s lab hero-kicker">
-            <span className="ball" style={{ width: 8, height: 8, background: "#68D1A4" }}></span>
+            <IconChip name="presentation" color="#68D1A4" size={22} round />
             {t.kicker}
           </span>
           <h1 className="disp">
@@ -100,8 +102,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <ol className="steps">
           {t.steps.map(([title, d], i) => (
             <li key={title} className="clay step">
-              <span className="clay s disp num" style={{ ["--c" as string]: STEP_COLORS[i], color: i === 0 ? "#fff" : undefined }} aria-hidden="true">
-                {i + 1}
+              <span className="clay s disp num" style={{ ["--c" as string]: STEP_COLORS[i] }} aria-hidden="true">
+                <Icon name={COMPANY_STEP_ICONS[i]} size={24} />
               </span>
               <div>
                 <h3>{title}</h3>
@@ -134,9 +136,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </Link>
           </div>
           <ul className="ticks">
-            {x.landing.ticks.map((tick) => (
+            {x.landing.ticks.map((tick, i) => (
               <li key={tick}>
-                <i className="clay s" style={{ ["--c" as string]: "#FF9F55" }} aria-hidden="true"></i>
+                <i className="clay s" style={{ ["--c" as string]: "#FF9F55" }} aria-hidden="true">
+                  <Icon name={PROSPECT_TICK_ICONS[i] ?? "check"} size={14} />
+                </i>
                 {tick}
               </li>
             ))}
@@ -226,12 +230,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
         <span className="lab">{t.eyebrows.who}</span>
         <div className="audiences">
           <article className="clay audience">
-            <span className="lab">{t.companies.label}</span>
+            <span className="lab">
+              <Icon name="building" size={16} />
+              {t.companies.label}
+            </span>
             <h3 className="disp">{t.companies.title}</h3>
             <ul className="ticks">
-              {t.companies.ticks({ fee: f.percent(pricing.serviceFeeBps), freeDays: pricing.cancellation.freeDays }).map((tick) => (
+              {t.companies.ticks({ fee: f.percent(pricing.serviceFeeBps), freeDays: pricing.cancellation.freeDays }).map((tick, i) => (
                 <li key={tick}>
-                  <i className="clay s" aria-hidden="true"></i>
+                  <i className="clay s" aria-hidden="true">
+                    <Icon name={COMPANY_TICK_ICONS[i] ?? "check"} size={14} />
+                  </i>
                   {tick}
                 </li>
               ))}
@@ -241,14 +250,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             </Link>
           </article>
           <article className="clay audience" style={{ ["--c" as string]: "#F3EBD4" }}>
-            <span className="lab">{t.freelancers.label}</span>
+            <span className="lab">
+              <Icon name="user" size={16} />
+              {t.freelancers.label}
+            </span>
             <h3 className="disp">{t.freelancers.title}</h3>
             <ul className="ticks">
               {t.freelancers
                 .ticks({ floor: f.hourly(pricing.floors.commercial), commission: pricing.freelancerCommissionBps > 0 ? f.percent(pricing.freelancerCommissionBps) : null })
-                .map((tick) => (
+                .map((tick, i) => (
                 <li key={tick}>
-                  <i className="clay s" style={{ ["--c" as string]: "#1C8755" }} aria-hidden="true"></i>
+                  <i className="clay s" style={{ ["--c" as string]: "#1C8755" }} aria-hidden="true">
+                    <Icon name={FREELANCER_TICK_ICONS[i] ?? "check"} size={14} />
+                  </i>
                   {tick}
                 </li>
               ))}

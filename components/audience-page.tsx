@@ -1,3 +1,4 @@
+import { Icon, type IconName } from "@/components/icons";
 import Link from "@/components/link";
 import { PageHead } from "@/components/ui";
 import { home } from "@/lib/i18n/messages/home";
@@ -14,7 +15,9 @@ export async function AudiencePage({
   title,
   lead,
   steps,
+  stepIcons,
   ticks,
+  tickIcons,
   tickColor,
   actions,
   links,
@@ -23,6 +26,10 @@ export async function AudiencePage({
   title: string;
   lead: string;
   steps: readonly (readonly string[])[];
+  /** une icône par étape (même ordre) */
+  stepIcons?: IconName[];
+  /** une icône par argument (même ordre) */
+  tickIcons?: IconName[];
   ticks: string[];
   tickColor: string;
   actions: { href: string; label: string; primary?: boolean }[];
@@ -48,8 +55,8 @@ export async function AudiencePage({
         <ol className="steps">
           {steps.map(([stepTitle, text], i) => (
             <li key={stepTitle} className="clay step">
-              <span className="clay s disp num" style={{ ["--c" as string]: STEP_COLORS[i], color: i === 0 ? "#fff" : undefined }} aria-hidden="true">
-                {i + 1}
+              <span className="clay s disp num" style={{ ["--c" as string]: STEP_COLORS[i] }} aria-hidden="true">
+                {stepIcons?.[i] ? <Icon name={stepIcons[i]} size={24} /> : i + 1}
               </span>
               <div>
                 <h3>{stepTitle}</h3>
@@ -61,9 +68,11 @@ export async function AudiencePage({
       </section>
       <section className="clay panel">
         <ul className="ticks">
-          {ticks.map((tick) => (
+          {ticks.map((tick, i) => (
             <li key={tick}>
-              <i className="clay s" style={{ ["--c" as string]: tickColor }} aria-hidden="true"></i>
+              <i className="clay s" style={{ ["--c" as string]: tickColor }} aria-hidden="true">
+                <Icon name={tickIcons?.[i] ?? "check"} size={14} />
+              </i>
               {tick}
             </li>
           ))}

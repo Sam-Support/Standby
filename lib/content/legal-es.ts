@@ -1,4 +1,5 @@
 import type { DocSection } from "@/components/doc-page";
+import { filled, formatSiren, keepTogether, PUBLISHER as P } from "@/lib/publisher";
 
 // Traduction espagnole de legal.ts, à titre informatif : seule la version française fait foi.
 // Les passages entre crochets restent à compléter par l'éditeur (avec son avocat).
@@ -7,11 +8,16 @@ export const MENTIONS: DocSection[] = [
   {
     title: "Editor del sitio",
     body: [
-      "El sitio stand-by lo edita [razón social], [forma jurídica] con un capital social de [importe] €, inscrita en el Registro Mercantil (RCS) de [ciudad] con el número [número].",
-      ["Domicilio social: [dirección completa]", "SIRET: [14 cifras]", "IVA intracomunitario: [número]", "Contacto: [correo electrónico] · [teléfono]"],
+      `El sitio stand-by lo edita ${P.name}, empresario individual (entrepreneur individuel, EI) acogido al régimen francés de microempresa, con el nombre comercial ${P.tradeName}, inscrito en el Registro Nacional de Empresas francés (RNE).`,
+      [
+        `Dirección: ${filled(P.address, "dirección de la empresa")}`,
+        `SIREN: ${filled(formatSiren(P.siren), "9 cifras")} · SIRET: ${filled(formatSiren(P.siret), "14 cifras")}`,
+        P.vatFranchise ? "IVA no aplicable, art. 293 B del Código General de Impuestos francés" : `IVA intracomunitario: ${filled(P.vatNumber, "número")}`,
+        `Contacto: ${filled(P.email, "correo electrónico")} · ${filled(keepTogether(P.phone), "teléfono")}`,
+      ],
     ],
   },
-  { title: "Director de la publicación", body: ["[Nombre y cargo], en calidad de representante legal del editor."] },
+  { title: "Director de la publicación", body: [`${P.director}, empresario individual, editor del sitio.`] },
   { title: "Alojamiento", body: ["El sitio está alojado por Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, Estados Unidos (vercel.com), con ejecución en la Unión Europea (Fráncfort). Los datos los almacena Supabase, región Unión Europea (Fráncfort)."] },
   {
     title: "Propiedad intelectual",
@@ -36,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Partes y objeto",
     body: [
-      "El presente mandato se celebra entre el comercial, azafato/a, animador/a o intérprete autónomo registrado en stand-by (el «mandante») y [razón social del editor], editor de stand-by (el «mandatario»).",
+      `El presente mandato se celebra entre el comercial, azafato/a, animador/a o intérprete autónomo registrado en stand-by (el «mandante») y ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 cifras")}, editor de stand-by (el «mandatario»).`,
       "El mandante encarga al mandatario la elaboración y emisión, en su nombre y por su cuenta, de las facturas correspondientes a las misiones realizadas a través de la plataforma y a las indemnizaciones por cancelación que se le abonen. El mandatario es su destinatario y pagador.",
     ],
   },
@@ -115,6 +121,13 @@ export const CGU: DocSection[] = [
     ],
   },
   {
+    title: "No elusión de la plataforma",
+    body: [
+      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a o intérprete autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
+      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
+    ],
+  },
+  {
     title: "Responsabilidad",
     body: [
       "stand-by actúa como intermediario técnico y aplica los medios razonables para garantizar la calidad de los perfiles. No se le puede exigir responsabilidad por daños indirectos ni por el incumplimiento por parte de un usuario de sus propias obligaciones.",
@@ -127,7 +140,7 @@ export const CGU: DocSection[] = [
   },
 ];
 
-export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
+export const cgv = (feePct: string, cancellation: string[], vatExempt = false): DocSection[] => [
   {
     title: "Ámbito de aplicación",
     body: [
@@ -143,7 +156,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
   {
     title: "Precio",
     body: [
-      `El precio se calcula a partir de la tarifa por hora de cada perfil, del número de horas facturadas por día y del número de días, a lo que se suman unos gastos de servicio del ${feePct} sin impuestos. Los precios se expresan en euros sin impuestos; se añade el IVA al tipo vigente. Antes de cualquier confirmación se presenta un presupuesto detallado.`,
+      `El precio se calcula a partir de la tarifa por hora de cada perfil, del número de horas facturadas por día y del número de días, a lo que se suman unos gastos de servicio del ${feePct} sin impuestos. ${vatExempt ? "Los precios se expresan en euros; IVA no aplicable, art. 293 B del Código General de Impuestos francés." : "Los precios se expresan en euros sin impuestos; se añade el IVA al tipo vigente."} Antes de cualquier confirmación se presenta un presupuesto detallado.`,
     ],
   },
   {
@@ -172,7 +185,14 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
     body: [
       "Cualquier modificación o cancelación se realiza desde el espacio de empresa. Los gastos de cancelación dependen del plazo entre la cancelación y el primer día reservado (montaje incluido):",
       cancellation,
-      "El porcentaje se aplica a la remuneración prevista de los comerciales que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y el IVA; estos comerciales reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación. [Baremo pendiente de validación jurídica.]",
+      "El porcentaje se aplica a la remuneración prevista de los comerciales que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y, en su caso, el IVA; estos comerciales reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación. [Baremo pendiente de validación jurídica.]",
+    ],
+  },
+  {
+    title: "No elusión de la plataforma",
+    body: [
+      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a o intérprete autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
+      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
     ],
   },
   { title: "Reclamaciones", body: ["Cualquier reclamación relativa a un servicio debe enviarse a través de la página de {Contacto|/contact} en un plazo de [plazo] días tras el final del evento."] },
@@ -182,7 +202,7 @@ export const cgv = (feePct: string, cancellation: string[]): DocSection[] => [
 export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Responsable del tratamiento",
-    body: ["[Razón social], [dirección], es responsable del tratamiento de los datos recogidos en la plataforma stand-by. Delegado de protección de datos: [nombre o correo electrónico específico]."],
+    body: [`${P.name} EI (${P.tradeName}), ${filled(P.address, "dirección")}, es responsable del tratamiento de los datos recogidos en la plataforma stand-by. Contacto para los datos personales: ${filled(P.email, "correo electrónico")}.`],
   },
   {
     title: "Datos recogidos",
@@ -249,7 +269,7 @@ export const ACCESSIBILITE: DocSection[] = [
   },
   {
     title: "Comentarios y contacto",
-    body: ["Si no puede acceder a un contenido o a un servicio, puede ponerse en contacto con nosotros a través de la página de {Contacto|/contact} o en [correo electrónico] para que le indiquemos una alternativa accesible o le facilitemos el contenido en otro formato."],
+    body: [`Si no puede acceder a un contenido o a un servicio, puede ponerse en contacto con nosotros a través de la página de {Contacto|/contact} o en ${filled(P.email, "correo electrónico")} para que le indiquemos una alternativa accesible o le facilitemos el contenido en otro formato.`],
   },
   {
     title: "Vías de recurso",

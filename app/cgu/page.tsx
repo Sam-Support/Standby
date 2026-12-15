@@ -13,6 +13,7 @@ export default async function Page() {
   const t = all.docs;
   return (
     <DocPage
+      icon="fileText"
       label={all.legal}
       tocLabel={all.toc}
       notice={all.frenchPrevails}

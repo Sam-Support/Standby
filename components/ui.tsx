@@ -25,13 +25,13 @@ export function Avatar({
   last,
   color,
   size = 34,
-  light = false,
   photoUrl,
 }: {
   first: string;
   last: string;
   color: string;
   size?: number;
+  /** sans effet : les initiales sont toujours blanches sur la couleur de l'avatar */
   light?: boolean;
   photoUrl?: string | null;
 }) {
@@ -39,7 +39,7 @@ export function Avatar({
     <span
       className="clay s avatar"
       aria-hidden="true"
-      style={{ ["--c" as string]: color, width: size, height: size, fontSize: size < 40 ? 12 : size > 80 ? 30 : 18, color: light ? "#fff" : undefined }}
+      style={{ ["--c" as string]: color, width: size, height: size, fontSize: size < 40 ? 12 : size > 80 ? 30 : 18, color: "#fff" }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {photoUrl ? <img src={photoUrl} alt="" loading="lazy" decoding="async" /> : initials(first, last)}

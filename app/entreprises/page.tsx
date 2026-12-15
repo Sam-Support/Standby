@@ -1,3 +1,4 @@
+import { COMPANY_STEP_ICONS, COMPANY_TICK_ICONS } from "@/components/icons";
 import { getDb } from "@/db";
 import { AudiencePage } from "@/components/audience-page";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -22,6 +23,8 @@ export default async function Page() {
   const f = await getFmt();
   return (
     <AudiencePage
+      stepIcons={COMPANY_STEP_ICONS}
+      tickIcons={COMPANY_TICK_ICONS}
       label={t.label}
       title={t.title}
       lead={t.lead}

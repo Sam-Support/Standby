@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "@/components/link";
 import { EventArt } from "@/components/event-art";
 import { daysUntil, eventDayCount } from "@/lib/format";
@@ -23,9 +24,18 @@ export async function EventCard({ e }: { e: EventCardData }) {
           <span className="muted small">{inDays > 0 ? t.inDays(inDays) : t.ongoing}</span>
         </div>
         <h3>{e.name}</h3>
-        <p className="muted small">
-          {e.city}
-          {e.venue ? ` · ${e.venue}` : ""} · {f.dateRange(e.startsOn, e.endsOn)} · {t.days(eventDayCount(e.startsOn, e.endsOn))}
+        <p className="muted small meta-line">
+          <Icon name="pin" size={15} />
+          <span>
+            {e.city}
+            {e.venue ? ` · ${e.venue}` : ""}
+          </span>
+        </p>
+        <p className="muted small meta-line">
+          <Icon name="calendar" size={15} />
+          <span>
+            {f.dateRange(e.startsOn, e.endsOn)} · {t.days(eventDayCount(e.startsOn, e.endsOn))}
+          </span>
         </p>
         <div className="inline" style={{ gap: 6 }}>
           <span className="tag">{dl.specialty(e.specialty ?? e.sector)}</span>
