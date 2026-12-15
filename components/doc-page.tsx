@@ -1,3 +1,4 @@
+import { IconChip, type IconName } from "@/components/icons";
 import Link from "@/components/link";
 import { Fragment } from "react";
 
@@ -79,6 +80,7 @@ export function DocPage({
   title,
   intro,
   sections,
+  icon,
 }: {
   label: string;
   tocLabel: string;
@@ -86,13 +88,17 @@ export function DocPage({
   title: string;
   intro: string;
   sections: DocSection[];
+  icon?: IconName;
 }) {
   return (
     <>
       <div className="head">
         <div>
           <span className="lab">{label}</span>
-          <h1>{title}</h1>
+          <h1 className="doc-title">
+            {icon && <IconChip name={icon} />}
+            {title}
+          </h1>
           <p>
             <Rich text={intro} />
           </p>

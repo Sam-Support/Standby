@@ -14,6 +14,7 @@ export default async function Page() {
   const t = all.docs;
   return (
     <DocPage
+      icon="pen"
       label={all.legal}
       tocLabel={all.toc}
       notice={all.frenchPrevails}

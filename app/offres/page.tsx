@@ -1,3 +1,4 @@
+import { Icon, IconChip, ROLE_ICONS, type IconName } from "@/components/icons";
 import Link from "@/components/link";
 import { getDb } from "@/db";
 import { PageHead } from "@/components/ui";
@@ -14,6 +15,15 @@ export async function generateMetadata() {
 }
 
 /** Une section par offre du menu « Nos offres » (ancres utilisées par le menu déroulant). */
+/** Icône de chaque argument d'une offre, dans l'ordre des textes. */
+const POINT_ICONS: Record<string, IconName[]> = {
+  hotesse: ["shirt", "languages", "inbox"],
+  traducteur: ["languages", "message", "clock"],
+  commercial: ["fileText", "inbox", "euro"],
+  demonstrateur: ["presentation", "bag", "euro"],
+  "commercial-detache": ["clock", "target", "euro"],
+};
+
 const OFFERS = [
   ["hotesse", "accueil"],
   ["traducteur", "interprete"],
@@ -38,16 +48,18 @@ export default async function Page() {
           return (
             <section key={anchor} id={anchor} className="clay offer" aria-labelledby={`${anchor}-title`}>
               <div className="offer-head">
-                <span className="ball" style={{ background: ROLES[role].color, width: 14, height: 14 }} aria-hidden="true"></span>
+                <IconChip name={ROLE_ICONS[role]} color={ROLES[role].color} />
                 <h2 id={`${anchor}-title`} className="disp">
                   {o.title}
                 </h2>
               </div>
               <p className="muted">{o.lead}</p>
               <ul className="ticks">
-                {o.points.map((point) => (
+                {o.points.map((point, i) => (
                   <li key={point}>
-                    <i className="clay s" style={{ ["--c" as string]: ROLES[role].color }} aria-hidden="true"></i>
+                    <i className="clay s" style={{ ["--c" as string]: ROLES[role].color }} aria-hidden="true">
+                      <Icon name={POINT_ICONS[anchor]?.[i] ?? "check"} size={14} />
+                    </i>
                     {point}
                   </li>
                 ))}

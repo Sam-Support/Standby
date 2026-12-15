@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import { and, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { getDb, schema as s } from "@/db";
@@ -79,7 +80,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
         <h2 style={{ font: "800 16px var(--sans)" }}>{t.excel}</h2>
         <ActionForm action={uploadLeadsAction.bind(null, id)} className="sunk drop">
-          <span className="clay s ic" aria-hidden="true"></span>
+          <span className="clay s ic" aria-hidden="true">
+            <Icon name="sheet" size={22} />
+          </span>
           <div>
             <label htmlFor="file">
               <b>{xlsx ? t.replace : t.choose}</b>
@@ -140,7 +143,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </div>
         )}
         <ActionForm action={uploadCardsAction.bind(null, id)} className="sunk drop">
-          <span className="clay s ic" aria-hidden="true"></span>
+          <span className="clay s ic" aria-hidden="true">
+            <Icon name="idCard" size={22} />
+          </span>
           <div>
             <label htmlFor="cards">
               <b>{t.addCards}</b>

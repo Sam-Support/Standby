@@ -104,8 +104,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <b>{f.euros(d.quote.serviceFeeCents)}</b>
               </div>
               <div className="dev"><b>{t.ht}</b><b>{f.euros(d.quote.totalHtCents)}</b></div>
-              <div className="dev"><span>{t.vat(f.percent(d.quote.vatBps))}</span><b>{f.euros(d.quote.vatCents)}</b></div>
-              <div className="ttc"><span>{t.ttc}</span><span className="disp">{f.euros(d.quote.totalTtcCents)}</span></div>
+              {/* franchise en base de l'éditeur : pas de TVA, mention de l'art. 293 B du CGI */}
+              {d.quote.vatBps === 0 ? (
+                <div className="dev"><span>{t.vatExempt}</span><b>{f.euros(0)}</b></div>
+              ) : (
+                <div className="dev"><span>{t.vat(f.percent(d.quote.vatBps))}</span><b>{f.euros(d.quote.vatCents)}</b></div>
+              )}
+              <div className="ttc"><span>{d.quote.vatBps === 0 ? t.totalDue : t.ttc}</span><span className="disp">{f.euros(d.quote.totalTtcCents)}</span></div>
               {issues.length > 0 ? (
                 <div className="note">
                   {issues.map((i) => (

@@ -22,12 +22,14 @@ export default async function Page() {
   const schedule = cancellationSchedule(pricing.cancellation, lang).map((r) => `${r.when}${lang === "fr" ? " : " : ": "}${r.bps === 0 ? t.cgv.free : f.percent(r.bps)}`);
   return (
     <DocPage
+      icon="receipt"
       label={all.legal}
       tocLabel={all.toc}
       notice={all.frenchPrevails}
       title={t.cgv.title}
       intro={t.cgv.intro}
-      sections={legalContent(lang).cgv(f.percent(pricing.serviceFeeBps), schedule)}
+      // TVA du réglage /admin/tarification : 0 % = franchise en base de l'éditeur (mention art. 293 B du CGI)
+      sections={legalContent(lang).cgv(f.percent(pricing.serviceFeeBps), schedule, pricing.vatBps === 0)}
     />
   );
 }

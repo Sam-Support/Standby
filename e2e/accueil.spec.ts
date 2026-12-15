@@ -104,7 +104,9 @@ test.describe("page d'accueil", () => {
     const top = page.getByRole("region", { name: "Notre top commercial" });
     await expect(page.getByRole("heading", { name: "Notre top commercial" })).toBeVisible();
     await expect(top.getByRole("heading", { name: "Karim B." })).toBeVisible();
-    await expect(top.getByText("Commercial·e de stand · Paris").first()).toBeVisible();
+    // poste et villes sur deux lignes, chacune avec son icône
+    await expect(top.locator(".meta-line", { hasText: "Commercial·e de stand" }).first()).toBeVisible();
+    await expect(top.locator(".meta-line", { hasText: "Paris" }).first()).toBeVisible();
     await expect(top.getByRole("button", { name: "Défiler vers la droite" })).toBeEnabled();
     await top.getByRole("button", { name: "Défiler vers la droite" }).click();
     await expect(top.getByRole("heading", { name: "Sarah B." })).toBeInViewport();

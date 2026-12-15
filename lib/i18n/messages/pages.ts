@@ -64,6 +64,7 @@ export const pages = defineMessages({
             ["Entreprises", "/entreprises"],
             ["Indépendants", "/independants"],
             ["Profils vérifiés", "/profils"],
+            ["À propos", "/a-propos"],
           ],
         ],
         [
@@ -215,6 +216,7 @@ export const pages = defineMessages({
             ["Companies", "/entreprises"],
             ["Freelancers", "/independants"],
             ["Vetted profiles", "/profils"],
+            ["About us", "/a-propos"],
           ],
         ],
         [
@@ -366,6 +368,7 @@ export const pages = defineMessages({
             ["Empresas", "/entreprises"],
             ["Autónomos", "/independants"],
             ["Perfiles verificados", "/profils"],
+            ["Quiénes somos", "/a-propos"],
           ],
         ],
         [

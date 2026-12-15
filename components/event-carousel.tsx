@@ -1,4 +1,5 @@
 "use client";
+import { Icon, IconChip, KIND_ICONS } from "./icons";
 
 import Link from "@/components/link";
 import { useState } from "react";
@@ -28,7 +29,8 @@ export function EventCarousel({ events }: { events: EventCard[] }) {
     <div className="clay" style={{ borderRadius: 20, padding: "16px 16px 18px", display: "flex", flexDirection: "column", gap: 12 }} aria-roledescription={t.role} aria-label={t.label}>
       <div className="row-between" style={{ padding: "4px 6px 0" }}>
         <span className="lab" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="ball" style={{ width: 8, height: 8, background: "#68D1A4" }}></span>{t.label}
+          <IconChip name="calendar" color="#68D1A4" size={22} round />
+          {t.label}
         </span>
         <span className="muted" style={{ font: "700 13px var(--sans)" }} aria-live="polite">
           {i + 1} / {events.length}
@@ -94,7 +96,9 @@ export function EventCarousel({ events }: { events: EventCard[] }) {
       <div className="sunk carousel-dots">
         {events.slice(0, 6).map((ev, n) => (
           <button key={ev.id} type="button" className={n === i ? "on" : ""} onClick={() => setI(n)} aria-label={`${ev.name}, ${f.shortDate(ev.startsOn)}`} aria-pressed={n === i}>
-            <span className={`clay s sq${ev.kind === "foire" ? " ball" : ""}`} style={{ ["--c" as string]: ev.color }}></span>
+            <span className={`clay s sq${ev.kind === "foire" ? " ball" : ""}`} style={{ ["--c" as string]: ev.color }} aria-hidden="true">
+              <Icon name={KIND_ICONS[ev.kind]} size={12} />
+            </span>
             {f.shortDate(ev.startsOn)}
           </button>
         ))}

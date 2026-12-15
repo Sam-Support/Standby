@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "@/components/link";
 import { getFmt, getLang, getMessages } from "@/lib/i18n/server";
 import { localizePath } from "@/lib/i18n/config";
@@ -99,7 +100,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                   </label>
                 </div>
                 <div className="sunk drop">
-                  <span className="clay s ic" aria-hidden="true"></span>
+                  <span className="clay s ic" aria-hidden="true">
+                    <Icon name="fileText" size={22} />
+                  </span>
                   <div>
                     <label htmlFor="brochure">
                       <b>{t.brochure}</b>
@@ -151,7 +154,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
                 </fieldset>
                 <div className="when when-excel stack">
                   <div className="sunk drop">
-                    <span className="clay s ic" aria-hidden="true"></span>
+                    <span className="clay s ic" aria-hidden="true">
+                      <Icon name="sheet" size={22} />
+                    </span>
                     <div>
                       <label htmlFor="template">
                         <b>{t.template}</b>
@@ -209,7 +214,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             </div>
           </ActionForm>
         </section>
-        <Why items={t.why} />
+        <Why items={t.why} icons={["globe", "fileText", "user", "inbox"]} />
       </div>
     </>
   );

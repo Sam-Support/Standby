@@ -75,7 +75,7 @@ export function CostSimulator({ floors, serviceFeeBps, vatBps }: { floors: Recor
           <span className="lab">{t.from}</span>
           <b data-testid="sim-total">{ready ? f.euros(quote.totalHtCents) : "—"}</b>
           <p className="muted" style={{ fontSize: 12 }}>
-            {ready ? t.htNote : quote.people === 0 ? t.empty : t.badHours}
+            {ready ? (vatBps === 0 ? t.noVatNote : t.htNote) : quote.people === 0 ? t.empty : t.badHours}
           </p>
         </div>
         {ready && (
@@ -89,7 +89,7 @@ export function CostSimulator({ floors, serviceFeeBps, vatBps }: { floors: Recor
               <dd>{f.euros(quote.serviceFeeCents)}</dd>
             </div>
             <div>
-              <dt>{t.ttc}</dt>
+              <dt>{vatBps === 0 ? t.totalDue : t.ttc}</dt>
               <dd>{f.euros(quote.totalTtcCents)}</dd>
             </div>
           </dl>

@@ -75,7 +75,8 @@ test.describe.serial("missions : désistement, heures contestées, avoir", () =>
     await page.getByRole("link", { name: /^AF-/ }).first().click();
     await expect(page.getByRole("heading", { name: "Facture" })).toBeVisible();
     await expect(page.getByText("Autofacturation", { exact: true })).toBeVisible();
-    await expect(page.getByText("TVA non applicable, art. 293 B du CGI")).toBeVisible();
+    // la mention de l'indépendant (l'en-tête de Stand-By porte aussi la sienne, en franchise de TVA)
+    await expect(page.getByText("TVA non applicable, art. 293 B du CGI", { exact: true })).toBeVisible();
     await expect(page.getByText("Les Salons Solutions")).toBeVisible();
     await expectAccessible(page);
 

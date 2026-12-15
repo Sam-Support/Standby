@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "@/components/link";
 import { features } from "@/lib/i18n/messages/features";
 import { getLang, getMessages } from "@/lib/i18n/server";
@@ -77,7 +78,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               {d.booking.brochureName && <FileLink href={fileUrl(d.booking.brochurePath)} name={d.booking.brochureName} hint={t.forEvent} />}
             </div>
             <div className="sunk drop">
-              <span className="clay s ic" aria-hidden="true"></span>
+              <span className="clay s ic" aria-hidden="true">
+                <Icon name="fileText" size={22} />
+              </span>
               <div>
                 <label htmlFor="brochure">
                   <b>{t.attach}</b>

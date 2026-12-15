@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import Link from "@/components/link";
 import { Avatar } from "@/components/ui";
 import { domainLabels } from "@/lib/i18n/messages/domain";
@@ -40,7 +41,18 @@ export async function ProfileCard({ p, headingLevel = 3 }: { p: FeaturedFreelanc
             {p.firstName}
             {p.lastInitial ? ` ${p.lastInitial}.` : ""}
           </H>
-          <p className="muted">{[p.role ? dl.role(p.role).label : null, cities].filter(Boolean).join(" · ")}</p>
+          {p.role && (
+            <p className="muted meta-line">
+              <Icon name="briefcase" size={16} />
+              <span>{dl.role(p.role).label}</span>
+            </p>
+          )}
+          {cities && (
+            <p className="muted meta-line">
+              <Icon name="pin" size={16} />
+              <span>{cities}</span>
+            </p>
+          )}
           <span className="pill">{t.verified}</span>
           <ClientLogos clients={p.clients} label={t.clients} />
         </div>
