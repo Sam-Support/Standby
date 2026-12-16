@@ -1,6 +1,7 @@
 import { FREELANCER_STEP_ICONS, FREELANCER_TICK_ICONS } from "@/components/icons";
 import { getDb } from "@/db";
 import { AudiencePage } from "@/components/audience-page";
+import { AutoEntrepriseCta } from "@/components/auto-entreprise-cta";
 import { getCurrentUser } from "@/lib/auth/session";
 import { catalog } from "@/lib/i18n/messages/catalog";
 import { home } from "@/lib/i18n/messages/home";
@@ -34,6 +35,8 @@ export default async function Page() {
         commission: pricing.freelancerCommissionBps > 0 ? f.percent(pricing.freelancerCommissionBps) : null,
       })}
       tickColor="#1C8755"
+      howTitle={t.how}
+      note={user?.role === "commercial" ? undefined : <AutoEntrepriseCta variant="note" />}
       actions={
         user?.role === "commercial"
           ? [{ href: "/commercial", label: t.mySpace, primary: true }]

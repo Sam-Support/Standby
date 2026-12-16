@@ -68,7 +68,7 @@ export async function validateAssignmentHours(
   if (row.b.status !== "heures_a_valider") throw new BookingError("Les heures ne sont pas encore à valider.");
   let sheets = await db.select().from(s.timesheets).where(eq(s.timesheets.assignmentId, assignmentId));
   if (!opts.final && sheets.some((t) => t.status === "ajuste" || t.status === "conteste")) {
-    throw new BookingError("Ces heures attendent la réponse du commercial ou l’arbitrage de l’équipe Stand-By.");
+    throw new BookingError("Ces heures attendent la réponse de l’indépendant ou l’arbitrage de l’équipe Stand-By.");
   }
   if (sheets.length === 0) {
     // rien de déclaré : on part des heures prévues à la réservation

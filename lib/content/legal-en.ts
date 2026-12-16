@@ -42,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Parties and purpose",
     body: [
-      `This mandate is entered into between the independent sales rep, host, event host or interpreter registered on stand-by (the “principal”) and ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 digits")}, publisher of stand-by (the “agent”).`,
+      `This mandate is entered into between the independent sales rep, host, event host, interpreter or PR consultant registered on stand-by (the “principal”) and ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 digits")}, publisher of stand-by (the “agent”).`,
       "The principal instructs the agent to draw up and issue, in the principal’s name and on the principal’s behalf, the invoices for assignments carried out through the platform and for the cancellation compensation paid to the principal. The agent is the recipient and payer of these invoices.",
     ],
   },
@@ -84,7 +84,7 @@ export const CGU: DocSection[] = [
   {
     title: "Purpose",
     body: [
-      "These terms govern the use of the stand-by platform, which connects exhibiting companies with independent sales reps, hosts, event hosts and interpreters to staff booths at trade shows and fairs.",
+      "These terms govern the use of the stand-by platform, which connects exhibiting companies with independent sales reps, hosts, event hosts, interpreters and PR consultants to staff booths at trade shows and fairs.",
     ],
   },
   {
@@ -123,7 +123,7 @@ export const CGU: DocSection[] = [
   {
     title: "No circumvention of the platform",
     body: [
-      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator or interpreter concerned, whether as a contractor, an employee or through another organisation.",
+      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator, interpreter or PR consultant concerned, whether as a contractor, an employee or through another organisation.",
       "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
     ],
   },
@@ -191,7 +191,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "No circumvention of the platform",
     body: [
-      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator or interpreter concerned, whether as a contractor, an employee or through another organisation.",
+      "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator, interpreter or PR consultant concerned, whether as a contractor, an employee or through another organisation.",
       "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
     ],
   },
@@ -283,7 +283,7 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
   {
     theme: "General",
     items: [
-      ["What is stand-by?", "A platform that lets companies book a team for their booth at a trade show or fair, and lets sales reps, hosts, event hosts and interpreters find assignments."],
+      ["What is stand-by?", "A platform that lets companies book a team for their booth at a trade show or fair, and lets sales reps, hosts, event hosts, interpreters and PR consultants find assignments."],
       ["Which events are covered?", "Trade shows and fairs in France, with their set-up, opening and dismantling dates."],
     ],
   },
@@ -300,6 +300,7 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
     items: [
       ["How do I apply for an assignment?", "Create your account, fill in your roles, specialties and languages, then accept the assignments that suit you. The hourly rate is shown before you apply."],
       ["Which documents do I need to provide?", "An ID document, your self-employed status certificate (URSSAF) and your bank details, so that we can check your profile and pay you."],
+      ["I don’t have a SIRET number yet: how do I register as self-employed?", "Register online on the official one-stop shop for business formalities, run by INPI: {register as self-employed|https://procedures.inpi.fr/login}. You can start your stand-by sign-up right away and complete it as soon as you receive your SIRET number."],
     ],
   },
   {

@@ -6,6 +6,12 @@ export const common = defineMessages({
     skip: "Aller au contenu",
     // bouton « œil » des champs de mot de passe (nom sans « mot de passe » : pas de confusion avec le libellé du champ)
     password: { show: "Afficher les caractères" },
+    // bouton vers le guichet unique de l'INPI, pour les indépendants sans SIRET
+    autoEntreprise: {
+      noSiret: "Pas encore de SIRET ?",
+      cta: "Créer mon auto-entreprise",
+      lead: "Créez votre auto-entreprise en ligne sur le guichet unique officiel des formalités d’entreprises (INPI), puis revenez terminer votre inscription.",
+    },
     logoNotice: {
       before: "Les logos et marques appartiennent à leurs organisateurs ; Stand-By n’est pas affilié aux salons et foires présentés. Retrait sur simple demande via ",
       link: "la page contact",
@@ -20,6 +26,7 @@ export const common = defineMessages({
         translator: "Traducteur",
         sales: "Commercial",
         demonstrator: "Démonstrateur",
+        pr: "Consultant·e RP",
         detached: "Commercial détaché",
         all: "Toutes nos offres",
       },
@@ -38,14 +45,14 @@ export const common = defineMessages({
     scroller: { prev: "Défiler vers la gauche", next: "Défiler vers la droite" },
     footer: {
       tagline:
-        "La plateforme qui met en relation les entreprises exposantes et des commerciaux, hôtes·ses, animateurs et interprètes pour tenir leurs stands sur les salons professionnels et les foires en France.",
+        "La plateforme qui met en relation les entreprises exposantes et des commerciaux, hôtes·ses, animateurs, interprètes et consultants RP pour tenir leurs stands sur les salons professionnels et les foires en France.",
       platform: "Plateforme",
       resources: "Ressources",
       legal: "Légal",
       home: "Accueil",
       book: "Réserver une équipe",
       companySpace: "Espace entreprise",
-      freelancerSpace: "Espace commercial",
+      freelancerSpace: "Espace indépendant",
       events: "Salons et foires",
       offers: "Nos offres",
       companies: "Entreprises",
@@ -109,6 +116,11 @@ export const common = defineMessages({
   en: {
     skip: "Skip to content",
     password: { show: "Show characters" },
+    autoEntreprise: {
+      noSiret: "No SIRET number yet?",
+      cta: "Register as self-employed",
+      lead: "Register as self-employed (auto-entrepreneur) online on the official one-stop shop for business formalities (INPI), then come back to complete your sign-up.",
+    },
     logoNotice: {
       before: "Logos and trademarks belong to their organisers; Stand-By is not affiliated with the trade shows and fairs listed. Removal on request via ",
       link: "the contact page",
@@ -123,6 +135,7 @@ export const common = defineMessages({
         translator: "Translator",
         sales: "Sales rep",
         demonstrator: "Demonstrator",
+        pr: "PR consultant",
         detached: "Outsourced sales rep",
         all: "All our services",
       },
@@ -141,7 +154,7 @@ export const common = defineMessages({
     scroller: { prev: "Scroll left", next: "Scroll right" },
     footer: {
       tagline:
-        "The platform connecting exhibitors with freelance sales reps, hosts, event hosts and interpreters to staff their booths at trade shows and fairs in France.",
+        "The platform connecting exhibitors with freelance sales reps, hosts, event hosts, interpreters and PR consultants to staff their booths at trade shows and fairs in France.",
       platform: "Platform",
       resources: "Resources",
       legal: "Legal",
@@ -212,6 +225,11 @@ export const common = defineMessages({
   es: {
     skip: "Ir al contenido",
     password: { show: "Mostrar caracteres" },
+    autoEntreprise: {
+      noSiret: "¿Aún no tiene número SIRET?",
+      cta: "Darme de alta como autónomo",
+      lead: "Dese de alta como autónomo (auto-entrepreneur) en línea en la ventanilla única oficial de trámites empresariales (INPI) y vuelva después para completar su registro.",
+    },
     logoNotice: {
       before: "Los logotipos y las marcas pertenecen a sus organizadores; Stand-By no está afiliado a las ferias y salones presentados. Retirada a simple petición en ",
       link: "la página de contacto",
@@ -226,6 +244,7 @@ export const common = defineMessages({
         translator: "Traductor",
         sales: "Comercial",
         demonstrator: "Demostrador",
+        pr: "Consultor/a de prensa",
         detached: "Comercial externo",
         all: "Todos los servicios",
       },
@@ -244,14 +263,14 @@ export const common = defineMessages({
     scroller: { prev: "Desplazar a la izquierda", next: "Desplazar a la derecha" },
     footer: {
       tagline:
-        "La plataforma que conecta a las empresas expositoras con comerciales, azafatas, animadores e intérpretes autónomos para atender sus stands en ferias profesionales y salones en Francia.",
+        "La plataforma que conecta a las empresas expositoras con comerciales, azafatas, animadores, intérpretes y consultores de prensa autónomos para atender sus stands en ferias profesionales y salones en Francia.",
       platform: "Plataforma",
       resources: "Recursos",
       legal: "Legal",
       home: "Inicio",
       book: "Reservar un equipo",
       companySpace: "Espacio empresa",
-      freelancerSpace: "Espacio comercial",
+      freelancerSpace: "Espacio de autónomo",
       events: "Ferias y salones",
       offers: "Servicios",
       companies: "Empresas",

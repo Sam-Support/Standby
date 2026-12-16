@@ -20,6 +20,8 @@ export async function AudiencePage({
   tickIcons,
   tickColor,
   actions,
+  note,
+  howTitle,
   links,
 }: {
   label: string;
@@ -33,6 +35,10 @@ export async function AudiencePage({
   ticks: string[];
   tickColor: string;
   actions: { href: string; label: string; primary?: boolean }[];
+  /** encadré affiché sous les boutons */
+  note?: React.ReactNode;
+  /** titre de la section des étapes (par défaut : « Comment ça marche pour les entreprises ») */
+  howTitle?: string;
   links?: { href: string; label: string }[];
 }) {
   const h = await getMessages(home);
@@ -48,9 +54,10 @@ export async function AudiencePage({
           </Link>
         ))}
       </div>
+      {note}
       <section className="section" aria-labelledby="audience-steps">
         <h2 className="ptitle" id="audience-steps">
-          {h.eyebrows.how}
+          {howTitle ?? h.eyebrows.how}
         </h2>
         <ol className="steps">
           {steps.map(([stepTitle, text], i) => (

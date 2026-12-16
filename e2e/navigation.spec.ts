@@ -14,7 +14,7 @@ test.describe("menu principal", () => {
     await expect(nav.getByRole("link", { name: "Hôtesse" })).toBeHidden();
     await offers.click();
     await expect(offers).toHaveAttribute("aria-expanded", "true");
-    for (const name of ["Hôtesse", "Traducteur", "Commercial", "Démonstrateur", "Commercial détaché"]) {
+    for (const name of ["Hôtesse", "Traducteur", "Commercial", "Démonstrateur", "Consultant·e RP", "Commercial détaché"]) {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expectAccessible(page);
@@ -157,4 +157,52 @@ test("page introuvable : message clair et liens utiles, en 404, plutôt qu'une p
   await expectAccessible(page);
   await page.goto("/en/une-page-qui-n-existe-pas");
   await expect(page.getByRole("heading", { level: 1, name: "This page doesn’t exist or is no longer available" })).toBeVisible();
+});
+
+test("offre Consultant·e RP : menu, section des offres avec son tarif plancher, simulateur et traductions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await dismissCookies(page);
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Navigation principale" });
+  await nav.getByRole("button", { name: "Nos offres" }).click();
+  await nav.getByRole("link", { name: "Consultant·e RP", exact: true }).click();
+  await expect(page).toHaveURL(/\/offres#consultant-rp$/);
+  const offer = page.locator("#consultant-rp");
+  await expect(offer.getByRole("heading", { level: 2, name: "Consultant·e RP (relations presse)" })).toBeVisible();
+  await expect(offer.getByText("Chasse aux journalistes en salle de presse")).toBeVisible();
+  await expect(offer.getByText(/à partir de 35\s?€/)).toBeVisible();
+  await expect(offer.getByRole("link", { name: "Réserver" })).toHaveAttribute("href", "/reserver/nouveau");
+  await expectAccessible(page);
+
+  // le simulateur de l'accueil propose le poste parmi les profils plus rares
+  await page.goto("/");
+  await expect(page.getByText("Consultant·e RP", { exact: true }).first()).toBeAttached();
+
+  await page.goto("/en/offres");
+  await expect(page.locator("#consultant-rp").getByRole("heading", { level: 2, name: "PR consultant (press relations)" })).toBeVisible();
+  await page.goto("/es/offres");
+  await expect(page.locator("#consultant-rp").getByRole("heading", { level: 2, name: "Consultor/a de prensa (relaciones con la prensa)" })).toBeVisible();
+  await page.goto("/offres?lang=fr");
+});
+
+test("indépendant·e sans SIRET : lien « Créer mon auto-entreprise » vers le guichet unique de l'INPI", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await dismissCookies(page);
+  for (const path of ["/", "/independants", "/comptes", "/aide"]) {
+    await page.goto(path);
+    const link = page.getByRole("link", { name: /créer mon auto-entreprise/i }).first();
+    await expect(link, path).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://procedures.inpi.fr/login");
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+  await page.goto("/independants");
+  await expect(page.getByText("Pas encore de SIRET ?").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Comment ça marche pour les indépendants" })).toBeVisible();
+  await expectAccessible(page);
+  await page.goto("/en/comptes");
+  await expect(page.getByRole("link", { name: /register as self-employed/i })).toHaveAttribute("href", "https://procedures.inpi.fr/login");
+  await page.goto("/es/comptes");
+  await expect(page.getByRole("link", { name: /darme de alta como autónomo/i })).toHaveAttribute("href", "https://procedures.inpi.fr/login");
+  await page.goto("/comptes?lang=fr");
 });

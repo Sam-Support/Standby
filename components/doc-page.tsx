@@ -1,10 +1,11 @@
 import { IconChip, type IconName } from "@/components/icons";
+import { ExternalLink } from "@/components/external-link";
 import Link from "@/components/link";
 import { Fragment } from "react";
 
 /**
  * Mise en forme légère pour les textes légaux :
- * [à compléter] → surligné, **gras**, {lien|/chemin} → lien interne.
+ * [à compléter] → surligné, **gras**, {lien|/chemin} → lien interne, {lien|https://…} → autre site (nouvel onglet).
  */
 export function Rich({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\]|\*\*[^*]+\*\*|\{[^}|]+\|[^}]+\})/g);
@@ -15,6 +16,12 @@ export function Rich({ text }: { text: string }) {
         if (p.startsWith("**")) return <b key={i}>{p.slice(2, -2)}</b>;
         if (p.startsWith("{")) {
           const [label, href] = p.slice(1, -1).split("|");
+          if (href.startsWith("https://"))
+            return (
+              <ExternalLink key={i} href={href}>
+                {label}
+              </ExternalLink>
+            );
           return (
             <Link key={i} href={href}>
               {label}

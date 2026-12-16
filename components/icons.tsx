@@ -129,6 +129,12 @@ const PATHS = {
       <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
     </>
   ),
+  external: (
+    <>
+      <path d="M15 3h6v6M10 14 21 3" />
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="10" />
@@ -162,6 +168,12 @@ const PATHS = {
     </>
   ),
   flag: <path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.33 2q2 0 3.67-.8a1 1 0 0 1 1.4.92v8.85a1 1 0 0 1-.4.8A6 6 0 0 1 16 14c-3 0-5-2-8-2a8 8 0 0 0-4 1" />,
+  newspaper: (
+    <>
+      <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+      <path d="M18 14h-8M15 18h-5M10 6h8v4h-8Z" />
+    </>
+  ),
   mic: (
     <>
       <rect x="9" y="2" width="6" height="13" rx="3" />
@@ -180,6 +192,7 @@ export const ROLE_ICONS: Record<RoleKey, IconName> = {
   chef: "flag",
   animateur: "mic",
   demonstrateur: "presentation",
+  rp: "newspaper",
   prospecteur: "target",
 };
 

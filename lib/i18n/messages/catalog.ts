@@ -8,7 +8,7 @@ export const catalog = defineMessages({
       metaDescription: "Le calendrier des salons professionnels et des foires en France où réserver une équipe de stand avec Stand-By.",
       label: "Événements",
       title: "Salons et foires en France",
-      lead: "Le calendrier des salons professionnels et des foires où vous pouvez réserver une équipe : commerciaux, hôtes·ses, démonstrateurs, interprètes.",
+      lead: "Le calendrier des salons professionnels et des foires où vous pouvez réserver une équipe : commerciaux, hôtes·ses, démonstrateurs, interprètes, consultants RP.",
       filters: "Filtrer le calendrier",
       type: "Type",
       types: { tous: "Tous", salon: "Salons professionnels", foire: "Foires grand public" },
@@ -34,7 +34,7 @@ export const catalog = defineMessages({
     },
     offers: {
       meta: "Nos offres",
-      metaDescription: "Hôtesses, traducteurs, commerciaux, démonstrateurs et commerciaux détachés pour vos salons et foires.",
+      metaDescription: "Hôtesses, traducteurs, commerciaux, démonstrateurs, consultants RP et commerciaux détachés pour vos salons et foires.",
       label: "Nos offres",
       title: "Une équipe pour chaque besoin de votre stand",
       lead: "Des indépendants vérifiés (identité, SIRET, attestation URSSAF), réservés en quelques minutes pour vos salons et foires. Vous choisissez les profils, nous gérons contrats, factures et paiements.",
@@ -48,22 +48,27 @@ export const catalog = defineMessages({
         hotesse: {
           title: "Hôtesse d’accueil",
           lead: "L’accueil de vos visiteurs : orientation, badges et contacts, remise de documentation, prise de rendez-vous.",
-          points: ["Présentation soignée, tenue de votre marque ou la sienne", "Langues étrangères au choix", "Contacts saisis dans votre format de leads"],
+          points: ["Présentation soignée, tenue aux couleurs de l’entreprise au choix", "Langues étrangères au choix (anglais obligatoire)", "Accueil et prise de rendez-vous avec vos équipes commerciales"],
         },
         traducteur: {
           title: "Traducteur·rice",
           lead: "Un interprète à vos côtés pour vos rendez-vous avec les visiteurs et acheteurs étrangers.",
-          points: ["Anglais, espagnol, allemand, italien, chinois, arabe…", "Interprétation des échanges commerciaux sur le stand", "Rare : réservez tôt"],
+          points: ["Anglais, espagnol, allemand, italien, chinois, arabe…", "Traduction des échanges commerciaux sur le stand", "Intégration des contacts dans votre CRM"],
         },
         commercial: {
           title: "Commercial·e",
           lead: "Des commerciaux de terrain qui qualifient vos visiteurs et vous rapportent des leads prêts à être rappelés.",
-          points: ["Pitch préparé avec votre brief et votre plaquette", "Leads envoyés chaque soir dans votre Excel ou votre CRM", "Commission par lead ou sur les ventes, si vous le souhaitez"],
+          points: ["Pitch de prospection préparé avec votre brief et votre plaquette", "Leads envoyés chaque soir dans un fichier Excel ou votre CRM", "Commission par lead ou sur les ventes, si vous le souhaitez"],
         },
         demonstrateur: {
           title: "Démonstrateur·rice",
           lead: "La démonstration de vos produits sur le stand, en foire comme en salon : prise en main, dégustation, essai.",
           points: ["Formé·e à votre produit avec votre brief", "Idéal pour les foires grand public", "Ventes sur le stand si vous le souhaitez"],
+        },
+        "consultant-rp": {
+          title: "Consultant·e RP (relations presse)",
+          lead: "Vos relations presse pendant le salon : des journalistes à votre stand, une présence en salle de presse et un communiqué qui circule.",
+          points: ["Prise de rendez-vous avec des journalistes, directement sur votre stand", "Chasse aux journalistes en salle de presse", "Création et diffusion de votre communiqué de presse"],
         },
         "commercial-detache": {
           title: "Commercial détaché",
@@ -91,10 +96,11 @@ export const catalog = defineMessages({
     },
     freelancers: {
       meta: "Indépendants",
-      metaDescription: "Commerciaux, hôtes·ses, démonstrateurs et interprètes indépendants : des missions sur les salons et foires, payées chaque semaine.",
+      how: "Comment ça marche pour les indépendants",
+      metaDescription: "Commerciaux, hôtes·ses, démonstrateurs, interprètes et consultants RP indépendants : des missions sur les salons et foires, payées chaque semaine.",
       label: "Indépendants",
       title: "Des missions sur les salons et les foires, à votre tarif",
-      lead: "Commerciaux, hôtes·ses, démonstrateurs, interprètes : créez votre profil, choisissez vos missions et soyez payé·e chaque semaine.",
+      lead: "Commerciaux, hôtes·ses, démonstrateurs, interprètes, consultants RP : créez votre profil, choisissez vos missions et soyez payé·e chaque semaine.",
       steps: [
         ["Créez votre profil", "Postes, spécialités, langues, villes et tarif ; vos documents sont vérifiés par l’équipe."],
         ["Acceptez vos missions", "Vous recevez les propositions des entreprises et répondez en un clic."],
@@ -106,7 +112,7 @@ export const catalog = defineMessages({
     },
     profiles: {
       meta: "Profils vérifiés",
-      metaDescription: "Des commerciaux, hôtes·ses, démonstrateurs et interprètes indépendants vérifiés par l’équipe Stand-By, mis à l’honneur pour vos salons et foires.",
+      metaDescription: "Des commerciaux, hôtes·ses, démonstrateurs, interprètes et consultants RP indépendants vérifiés par l’équipe Stand-By, mis à l’honneur pour vos salons et foires.",
       label: "Indépendants",
       title: "Profils vérifiés",
       lead: "Des indépendants remarqués par les exposants et mis à l’honneur par l’équipe Stand-By. Identité, SIRET et attestation URSSAF sont vérifiés avant la première mission.",
@@ -122,7 +128,7 @@ export const catalog = defineMessages({
       metaDescription: "The calendar of trade shows and fairs in France where you can book a booth team with Stand-By.",
       label: "Events",
       title: "Trade shows and fairs in France",
-      lead: "The calendar of trade shows and fairs where you can book a team: sales reps, hosts, demonstrators, interpreters.",
+      lead: "The calendar of trade shows and fairs where you can book a team: sales reps, hosts, demonstrators, interpreters, PR consultants.",
       filters: "Filter the calendar",
       type: "Type",
       types: { tous: "All", salon: "Trade shows", foire: "Consumer fairs" },
@@ -148,7 +154,7 @@ export const catalog = defineMessages({
     },
     offers: {
       meta: "Our services",
-      metaDescription: "Hostesses, translators, sales reps, demonstrators and outsourced sales reps for your trade shows and fairs.",
+      metaDescription: "Hostesses, translators, sales reps, demonstrators, PR consultants and outsourced sales reps for your trade shows and fairs.",
       label: "Our services",
       title: "A team for every need of your booth",
       lead: "Verified freelancers (identity, company registration, social security certificate), booked in minutes for your trade shows and fairs. You choose the profiles; we handle contracts, invoices and payments.",
@@ -162,22 +168,27 @@ export const catalog = defineMessages({
         hotesse: {
           title: "Hostess",
           lead: "Welcoming your visitors: directions, badges and contacts, handing out brochures, booking meetings.",
-          points: ["Smart presentation, your brand’s outfit or their own", "Foreign languages of your choice", "Contacts entered in your lead format"],
+          points: ["Smart presentation, outfit in your company’s colours if you wish", "Foreign languages of your choice (English required)", "Welcoming visitors and booking meetings with your sales teams"],
         },
         traducteur: {
           title: "Translator",
           lead: "An interpreter at your side for your meetings with foreign visitors and buyers.",
-          points: ["English, Spanish, German, Italian, Chinese, Arabic…", "Interpreting sales conversations on the booth", "Rare: book early"],
+          points: ["English, Spanish, German, Italian, Chinese, Arabic…", "Translation of sales conversations on the booth", "Contacts added to your CRM"],
         },
         commercial: {
           title: "Sales rep",
           lead: "Field sales reps who qualify your visitors and bring back leads ready to be called back.",
-          points: ["Pitch prepared with your brief and brochure", "Leads sent every evening to your Excel file or CRM", "Commission per lead or on sales, if you wish"],
+          points: ["Prospecting pitch prepared with your brief and brochure", "Leads sent every evening in an Excel file or to your CRM", "Commission per lead or on sales, if you wish"],
         },
         demonstrateur: {
           title: "Demonstrator",
           lead: "Demonstrating your products on the booth, at fairs and trade shows: hands-on use, tastings, trials.",
           points: ["Trained on your product with your brief", "Ideal for consumer fairs", "Sales on the booth if you wish"],
+        },
+        "consultant-rp": {
+          title: "PR consultant (press relations)",
+          lead: "Your press relations during the show: journalists at your booth, a presence in the press room and a press release that gets around.",
+          points: ["Meetings with journalists booked directly on your booth", "Journalist hunting in the press room", "Writing and distribution of your press release"],
         },
         "commercial-detache": {
           title: "Outsourced sales rep",
@@ -205,10 +216,11 @@ export const catalog = defineMessages({
     },
     freelancers: {
       meta: "Freelancers",
-      metaDescription: "Freelance sales reps, hosts, demonstrators and interpreters: assignments at trade shows and fairs, paid every week.",
+      how: "How it works for freelancers",
+      metaDescription: "Freelance sales reps, hosts, demonstrators, interpreters and PR consultants: assignments at trade shows and fairs, paid every week.",
       label: "Freelancers",
       title: "Assignments at trade shows and fairs, at your rate",
-      lead: "Sales reps, hosts, demonstrators, interpreters: create your profile, choose your assignments and get paid every week.",
+      lead: "Sales reps, hosts, demonstrators, interpreters, PR consultants: create your profile, choose your assignments and get paid every week.",
       steps: [
         ["Create your profile", "Roles, specialities, languages, cities and rate; your documents are checked by the team."],
         ["Accept assignments", "You receive companies’ offers and reply in one click."],
@@ -220,7 +232,7 @@ export const catalog = defineMessages({
     },
     profiles: {
       meta: "Vetted profiles",
-      metaDescription: "Freelance sales reps, hosts, demonstrators and interpreters vetted by the Stand-By team, featured for your trade shows and fairs.",
+      metaDescription: "Freelance sales reps, hosts, demonstrators, interpreters and PR consultants vetted by the Stand-By team, featured for your trade shows and fairs.",
       label: "Freelancers",
       title: "Vetted profiles",
       lead: "Freelancers noticed by exhibitors and featured by the Stand-By team. ID, SIRET and URSSAF certificate are checked before the first assignment.",
@@ -236,7 +248,7 @@ export const catalog = defineMessages({
       metaDescription: "El calendario de salones profesionales y ferias en Francia donde reservar un equipo de stand con Stand-By.",
       label: "Eventos",
       title: "Ferias y salones en Francia",
-      lead: "El calendario de salones profesionales y ferias donde puede reservar un equipo: comerciales, azafatas, demostradores, intérpretes.",
+      lead: "El calendario de salones profesionales y ferias donde puede reservar un equipo: comerciales, azafatas, demostradores, intérpretes, consultores de prensa.",
       filters: "Filtrar el calendario",
       type: "Tipo",
       types: { tous: "Todos", salon: "Salones profesionales", foire: "Ferias para el público" },
@@ -262,7 +274,7 @@ export const catalog = defineMessages({
     },
     offers: {
       meta: "Servicios",
-      metaDescription: "Azafatas, traductores, comerciales, demostradores y comerciales externos para sus ferias y salones.",
+      metaDescription: "Azafatas, traductores, comerciales, demostradores, consultores de prensa y comerciales externos para sus ferias y salones.",
       label: "Servicios",
       title: "Un equipo para cada necesidad de su stand",
       lead: "Autónomos verificados (identidad, registro de empresa, certificado de la seguridad social), reservados en minutos para sus ferias y salones. Usted elige los perfiles; nosotros gestionamos contratos, facturas y pagos.",
@@ -276,22 +288,27 @@ export const catalog = defineMessages({
         hotesse: {
           title: "Azafata",
           lead: "La acogida de sus visitantes: orientación, acreditaciones y contactos, entrega de documentación, citas.",
-          points: ["Presentación cuidada, vestimenta de su marca o propia", "Idiomas extranjeros a elegir", "Contactos registrados en su formato de leads"],
+          points: ["Presentación cuidada, vestimenta con los colores de su empresa si lo desea", "Idiomas extranjeros a elegir (inglés obligatorio)", "Recepción y concertación de citas con sus equipos comerciales"],
         },
         traducteur: {
           title: "Traductor",
           lead: "Un intérprete a su lado en sus reuniones con visitantes y compradores extranjeros.",
-          points: ["Inglés, español, alemán, italiano, chino, árabe…", "Interpretación de las conversaciones comerciales en el stand", "Escaso: reserve con antelación"],
+          points: ["Inglés, español, alemán, italiano, chino, árabe…", "Traducción de las conversaciones comerciales en el stand", "Integración de los contactos en su CRM"],
         },
         commercial: {
           title: "Comercial",
           lead: "Comerciales de campo que cualifican a sus visitantes y le traen leads listos para llamar.",
-          points: ["Discurso preparado con su briefing y su folleto", "Leads enviados cada tarde a su Excel o su CRM", "Comisión por lead o sobre las ventas, si lo desea"],
+          points: ["Discurso de prospección preparado con su briefing y su folleto", "Leads enviados cada tarde en un archivo Excel o a su CRM", "Comisión por lead o sobre las ventas, si lo desea"],
         },
         demonstrateur: {
           title: "Demostrador",
           lead: "La demostración de sus productos en el stand, en ferias y salones: uso, degustación, prueba.",
           points: ["Formado en su producto con su briefing", "Ideal para las ferias para el público", "Ventas en el stand si lo desea"],
+        },
+        "consultant-rp": {
+          title: "Consultor/a de prensa (relaciones con la prensa)",
+          lead: "Sus relaciones con la prensa durante la feria: periodistas en su stand, presencia en la sala de prensa y un comunicado que circula.",
+          points: ["Citas con periodistas, directamente en su stand", "Búsqueda de periodistas en la sala de prensa", "Redacción y difusión de su comunicado de prensa"],
         },
         "commercial-detache": {
           title: "Comercial externo",
@@ -319,10 +336,11 @@ export const catalog = defineMessages({
     },
     freelancers: {
       meta: "Autónomos",
-      metaDescription: "Comerciales, azafatas, demostradores e intérpretes autónomos: misiones en ferias y salones, pagadas cada semana.",
+      how: "Cómo funciona para los autónomos",
+      metaDescription: "Comerciales, azafatas, demostradores, intérpretes y consultores de prensa autónomos: misiones en ferias y salones, pagadas cada semana.",
       label: "Autónomos",
       title: "Misiones en ferias y salones, a su tarifa",
-      lead: "Comerciales, azafatas, demostradores, intérpretes: cree su perfil, elija sus misiones y cobre cada semana.",
+      lead: "Comerciales, azafatas, demostradores, intérpretes, consultores de prensa: cree su perfil, elija sus misiones y cobre cada semana.",
       steps: [
         ["Cree su perfil", "Puestos, especialidades, idiomas, ciudades y tarifa; el equipo verifica sus documentos."],
         ["Acepte sus misiones", "Recibe las propuestas de las empresas y responde con un clic."],
@@ -334,7 +352,7 @@ export const catalog = defineMessages({
     },
     profiles: {
       meta: "Perfiles verificados",
-      metaDescription: "Comerciales, azafatas, demostradores e intérpretes autónomos verificados por el equipo de Stand-By, destacados para sus ferias y salones.",
+      metaDescription: "Comerciales, azafatas, demostradores, intérpretes y consultores de prensa autónomos verificados por el equipo de Stand-By, destacados para sus ferias y salones.",
       label: "Autónomos",
       title: "Perfiles verificados",
       lead: "Autónomos que los expositores han destacado, elegidos por el equipo de Stand-By. Identidad, SIRET y certificado URSSAF se comprueban antes de la primera misión.",

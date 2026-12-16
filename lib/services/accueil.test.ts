@@ -10,7 +10,7 @@ import { setPublicProfileConsent } from "./accounts";
 import { AdminError, removeCompanyLogo, setCompanyLogo, setFeaturedFreelancer } from "./admin";
 import { deleteAccount } from "./privacy";
 
-// Profils mis à l'honneur (accueil « Notre top commercial », page /profils) : choisis par l'admin, publiés seulement
+// Profils mis à l'honneur (accueil « Nos meilleurs profils », page /profils) : choisis par l'admin, publiés seulement
 // avec l'accord de l'indépendant, sans jamais le nom complet ; logos des entreprises de ses missions terminées.
 
 let db: Db;
@@ -59,7 +59,7 @@ describe("profils mis à l'honneur", () => {
     await setFeaturedFreelancer(db, adminId, chloe.id, true);
     expect(await names()).not.toContain("Chloé");
     const [notice] = await db.select().from(s.notifications).where(eq(s.notifications.userId, chloe.userId)).orderBy(desc(s.notifications.createdAt)).limit(1);
-    expect(notice).toMatchObject({ title: "Vous êtes notre top commercial", link: "/commercial/profil#profil-public" });
+    expect(notice).toMatchObject({ title: "Vous êtes notre top indépendant·e", link: "/commercial/profil#profil-public" });
     expect(notice.body).toContain("Profil public");
     await setPublicProfileConsent(db, chloe.id, true);
     expect((await names())[0]).toBe("Chloé");

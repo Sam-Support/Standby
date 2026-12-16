@@ -392,7 +392,7 @@ export async function dashboardStats(db: Db) {
 }
 
 /**
- * Met un commercial à l'honneur (accueil « Notre top commercial », page publique /profils), ou l'en retire.
+ * Met un commercial à l'honneur (accueil « Nos meilleurs profils », page publique /profils), ou l'en retire.
  * Plusieurs profils peuvent l'être, les plus récents d'abord. Le commercial est prévenu ; son profil n'apparaît
  * qu'une fois son accord donné dans « Mon profil » (featuredFreelancers).
  */

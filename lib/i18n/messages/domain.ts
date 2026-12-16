@@ -18,6 +18,7 @@ const ROLE_LABELS: Record<"en" | "es", Record<RoleKey, Role>> = {
     },
     animateur: { label: "Event host", short: "Animation", plural: "event hosts", desc: "microphone, games, crowd flow" },
     demonstrateur: { label: "Product demonstrator", short: "Product demo", plural: "demonstrators", desc: "demos, tastings, sales" },
+    rp: { label: "PR consultant", short: "Press relations", plural: "PR consultants", desc: "press meetings on the booth, press room, press release" },
     prospecteur: { label: "Independent prospector", short: "Prospecting", plural: "prospectors", desc: "prospecting in the show aisles, no booth" },
   },
   es: {
@@ -32,6 +33,7 @@ const ROLE_LABELS: Record<"en" | "es", Record<RoleKey, Role>> = {
     },
     animateur: { label: "Animador/a", short: "Animación", plural: "animadores", desc: "micrófono, juegos, animación de público" },
     demonstrateur: { label: "Demostrador/a de producto", short: "Demo producto", plural: "demostradores", desc: "demostraciones, degustaciones, venta" },
+    rp: { label: "Consultor/a de prensa", short: "Relaciones con la prensa", plural: "consultores de prensa", desc: "citas con la prensa en el stand, sala de prensa, comunicado de prensa" },
     prospecteur: { label: "Prospector/a autónomo/a", short: "Prospección", plural: "prospectores", desc: "prospección en los pasillos de la feria, sin stand" },
   },
 };

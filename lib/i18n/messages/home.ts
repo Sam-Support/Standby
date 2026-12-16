@@ -4,7 +4,7 @@ export const home = defineMessages({
   fr: {
     title: "Stand-By · Staffez vos stands de salons et foires",
     description:
-      "Commerciaux, hôtes·ses, animateurs et interprètes vérifiés pour vos salons professionnels et vos foires. Brief, leads au format de votre CRM, validation des heures et paie gérées pour vous.",
+      "Commerciaux, hôtes·ses, animateurs, interprètes et consultants RP vérifiés pour vos salons professionnels et vos foires. Brief, leads au format de votre CRM, validation des heures et paie gérées pour vous.",
     deleted: "Votre compte est supprimé. Merci d’avoir utilisé stand-by.",
     kicker: "Salons pros et foires",
     h1: { before: "Votre stand,", highlight: "staffé", after: "avant l’ouverture des portes." },
@@ -22,8 +22,8 @@ export const home = defineMessages({
     stepsLead: "Choisissez l’événement, composez l’équipe, recevez un devis et des profils vérifiés. Nous gérons contrats, factures et paiements des indépendants.",
     steps: [
       ["Choisissez votre événement", "Salon professionnel ou foire grand public, jours d’ouverture (montage compris) et horaires de votre stand."],
-      ["Composez et briefez l’équipe", "Postes, langues, tenue, référent sur place, plaquette. Le matching propose des commerciaux notés par d’autres exposants."],
-      ["Recevez vos leads, validez", "Les commerciaux déposent leurs leads au format de votre CRM. Vous validez les heures, la paie part le lundi."],
+      ["Composez et briefez l’équipe", "Postes, langues, tenue, référent sur place, plaquette. Le matching propose des indépendants notés par d’autres exposants."],
+      ["Recevez vos leads, validez", "Les indépendants déposent leurs leads au format de votre CRM. Vous validez les heures, la paie part le lundi."],
     ] as [string, string][],
     nextTitle: "Prochains salons à staffer",
     nextLead: "Un clic pour lancer la réservation d’une équipe pour l’événement de votre choix.",
@@ -46,7 +46,7 @@ export const home = defineMessages({
       cta: "Créer mon compte entreprise",
     },
     freelancers: {
-      label: "Commerciaux",
+      label: "Indépendants",
       title: "Des missions salons à votre rythme",
       ticks: (p: { floor: string; commission: string | null }) => [
         `Vous fixez votre tarif horaire : à partir de ${p.floor} pour un·e commercial·e de stand.`,
@@ -54,7 +54,7 @@ export const home = defineMessages({
         "Virement chaque lundi pour la semaine travaillée.",
         "Vos factures sont émises pour vous, et vos leads se déposent en un geste.",
       ],
-      cta: "Créer mon compte commercial",
+      cta: "Créer mon compte indépendant",
     },
     simulator: {
       title: "Combien coûte votre équipe ?",
@@ -82,7 +82,7 @@ export const home = defineMessages({
       cta: "Réserver cette équipe",
     },
     top: {
-      title: "Notre top commercial",
+      title: "Nos meilleurs profils",
       lead: "Des profils remarqués par les exposants, mis à l’honneur par l’équipe Stand-By.",
       verified: "Profil vérifié",
       clients: "Entreprises de ses missions",
@@ -108,7 +108,7 @@ export const home = defineMessages({
   en: {
     title: "Stand-By · Staff your trade show and fair booths",
     description:
-      "Vetted sales reps, hosts, event hosts and interpreters for your trade shows and fairs. Briefing, leads in your CRM format, hour approval and pay handled for you.",
+      "Vetted sales reps, hosts, event hosts, interpreters and PR consultants for your trade shows and fairs. Briefing, leads in your CRM format, hour approval and pay handled for you.",
     deleted: "Your account has been deleted. Thank you for using stand-by.",
     kicker: "Trade shows and fairs",
     h1: { before: "Your booth,", highlight: "staffed", after: "before the doors open." },
@@ -186,7 +186,7 @@ export const home = defineMessages({
       cta: "Book this team",
     },
     top: {
-      title: "Our top sales rep",
+      title: "Our top profiles",
       lead: "Profiles exhibitors noticed, featured by the Stand-By team.",
       verified: "Vetted profile",
       clients: "Companies from their assignments",
@@ -212,7 +212,7 @@ export const home = defineMessages({
   es: {
     title: "Stand-By · Personal para sus stands en ferias y salones",
     description:
-      "Comerciales, azafatas, animadores e intérpretes verificados para sus ferias profesionales y salones. Briefing, leads en el formato de su CRM, validación de horas y pagos gestionados por nosotros.",
+      "Comerciales, azafatas, animadores, intérpretes y consultores de prensa verificados para sus ferias profesionales y salones. Briefing, leads en el formato de su CRM, validación de horas y pagos gestionados por nosotros.",
     deleted: "Su cuenta ha sido eliminada. Gracias por usar stand-by.",
     kicker: "Ferias profesionales y salones",
     h1: { before: "Su stand,", highlight: "con equipo", after: "antes de abrir las puertas." },
@@ -230,8 +230,8 @@ export const home = defineMessages({
     stepsLead: "Elija el evento, componga el equipo, reciba un presupuesto y perfiles verificados. Nosotros gestionamos contratos, facturas y pagos de los autónomos.",
     steps: [
       ["Elija su evento", "Feria profesional o salón para el gran público, días de apertura (montaje incluido) y horario de su stand."],
-      ["Forme e informe al equipo", "Puestos, idiomas, vestimenta, responsable in situ, folleto. El matching propone comerciales valorados por otros expositores."],
-      ["Reciba sus leads, valide", "Los comerciales suben sus leads en el formato de su CRM. Usted valida las horas y el pago sale el lunes."],
+      ["Forme e informe al equipo", "Puestos, idiomas, vestimenta, responsable in situ, folleto. El matching propone autónomos valorados por otros expositores."],
+      ["Reciba sus leads, valide", "Los autónomos suben sus leads en el formato de su CRM. Usted valida las horas y el pago sale el lunes."],
     ] as [string, string][],
     nextTitle: "Próximas ferias por cubrir",
     nextLead: "Un clic para reservar un equipo para el evento que elija.",
@@ -254,7 +254,7 @@ export const home = defineMessages({
       cta: "Crear mi cuenta de empresa",
     },
     freelancers: {
-      label: "Comerciales",
+      label: "Autónomos",
       title: "Misiones en ferias a su ritmo",
       ticks: (p) => [
         `Usted fija su tarifa por hora: desde ${p.floor} para un comercial de stand.`,
@@ -262,7 +262,7 @@ export const home = defineMessages({
         "Transferencia cada lunes por la semana trabajada.",
         "Sus facturas se emiten por usted y sus leads se suben en un solo gesto.",
       ],
-      cta: "Crear mi cuenta de comercial",
+      cta: "Crear mi cuenta de autónomo",
     },
     simulator: {
       title: "¿Cuánto cuesta su equipo?",
@@ -290,7 +290,7 @@ export const home = defineMessages({
       cta: "Reservar este equipo",
     },
     top: {
-      title: "Nuestro comercial destacado",
+      title: "Nuestros mejores perfiles",
       lead: "Perfiles que los expositores han destacado, elegidos por el equipo de Stand-By.",
       verified: "Perfil verificado",
       clients: "Empresas de sus misiones",
