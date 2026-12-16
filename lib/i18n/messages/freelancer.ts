@@ -5,7 +5,7 @@ const s = (n: number) => (n > 1 ? "s" : "");
 // Espace commercial : tableau de bord, mission, leads, profil, factures, relevés, récapitulatif annuel.
 export const freelancer = defineMessages({
   fr: {
-    area: "Espace commercial",
+    area: "Espace indépendant",
     save: "Enregistrer",
     dash: {
       welcome: "Profil envoyé et validé : vous pouvez recevoir vos premières missions.",
@@ -26,7 +26,7 @@ export const freelancer = defineMessages({
       adjusted: "Un exposant a revu vos heures à la baisse : acceptez ou contestez l’ajustement depuis la mission concernée, sinon il est retenu au bout de 48 h.",
       noMandate: "Vous ne recevez pas de missions tant que le mandat de facturation n’est pas accepté. ",
       acceptMandate: "Accepter le mandat",
-      defaultRole: "Commercial·e",
+      defaultRole: "Indépendant·e",
       outfit: (top: string, pants: string | null, shoe: string | null) => ` · tenue ${top} / ${pants} / P. ${shoe}`,
       refused: "Profil refusé",
       checking: "Documents en cours de vérification",
@@ -453,7 +453,7 @@ export const freelancer = defineMessages({
     },
   },
   es: {
-    area: "Espacio de comercial",
+    area: "Espacio de autónomo",
     save: "Guardar",
     dash: {
       welcome: "Perfil enviado y validado: ya puede recibir sus primeras misiones.",
@@ -474,7 +474,7 @@ export const freelancer = defineMessages({
       adjusted: "Un expositor ha reducido sus horas: acepte o impugne el ajuste desde la misión correspondiente; de lo contrario, se aplica a las 48 h.",
       noMandate: "No recibirá misiones hasta que acepte el mandato de facturación. ",
       acceptMandate: "Aceptar el mandato",
-      defaultRole: "Comercial",
+      defaultRole: "Autónomo",
       outfit: (top: string, pants: string | null, shoe: string | null) => ` · uniforme ${top} / ${pants} / calzado ${shoe}`,
       refused: "Perfil rechazado",
       checking: "Documentos en verificación",

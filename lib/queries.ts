@@ -162,7 +162,7 @@ export async function clientLogos(db: Db, freelancerIds: string[], perFreelancer
 }
 
 /**
- * Profils mis à l'honneur (accueil « Notre top commercial », page publique /profils) : choisis dans l'admin,
+ * Profils mis à l'honneur (accueil « Nos meilleurs profils », page publique /profils) : choisis dans l'admin,
  * toujours validés et actifs, et dont le commercial a donné son accord dans « Mon profil ». Pages publiques :
  * seuls le prénom et l'initiale du nom sont renvoyés, jamais le téléphone ni l'adresse e-mail.
  */

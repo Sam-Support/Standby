@@ -41,6 +41,7 @@ export async function getPricing(db: Db, at = new Date()): Promise<Pricing> {
       chef: raw["floor:chef"],
       animateur: raw["floor:animateur"],
       demonstrateur: raw["floor:demonstrateur"],
+      rp: raw["floor:rp"],
       prospecteur: raw["floor:prospecteur"],
     },
     commissionDefaults: { leadCents: raw.commission_lead_default_cents, saleBps: raw.commission_sale_default_bps },

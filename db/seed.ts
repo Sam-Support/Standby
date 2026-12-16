@@ -52,6 +52,7 @@ const MAIN_FREELANCERS: FreelancerSeed[] = [
   { first: "Karim", last: "Benali", city: "Paris", roles: ["commercial"], rate: 31, rating: 49, missions: 87, specialties: ["Tech & SaaS", "Retail"], languages: ["Français", "Anglais", "Arabe"], sizes: ["L", "42", "43"] },
   { first: "Sarah", last: "Benhamou", city: "Paris", roles: ["commercial"], rate: 30, rating: 48, missions: 46, specialties: ["Mode & luxe", "Retail"], languages: ["Français", "Anglais", "Espagnol"], sizes: ["S", "36", "38"] },
   { first: "Hugo", last: "Perrin", city: "Lyon", roles: ["commercial"], rate: 29, rating: 48, missions: 54, specialties: ["Industrie", "Secteur public"], languages: ["Français", "Anglais", "Allemand"], sizes: ["M", "40", "42"] },
+  { first: "Margaux", last: "Lefèvre", city: "Paris", roles: ["rp"], rate: 38, rating: 49, missions: 21, specialties: ["Mode & luxe", "Tech & SaaS"], languages: ["Français", "Anglais"], sizes: ["S", "36", "38"] },
   { first: "Chloé", last: "Vidal", city: "Paris", roles: ["accueil"], rate: 20, rating: 48, missions: 38, specialties: ["Agro & restauration", "Maison & grand public"], languages: ["Français", "Anglais", "Italien"], sizes: ["M", "38", "39"] },
 ];
 
@@ -60,7 +61,7 @@ const LAST = ["Martin", "Bernard", "Petit", "Robert", "Richard", "Durand", "More
 const CITIES = ["Paris", "Lyon", "Cannes", "Marseille", "Lille", "Bordeaux"];
 const SPECS = ["Tech & SaaS", "Retail", "Industrie", "Agro & restauration", "Immobilier & bâtiment", "Santé", "Mode & luxe", "Mobilité & logistique", "Secteur public", "Maison & grand public"];
 const LANGS = ["Anglais", "Espagnol", "Allemand", "Italien", "Mandarin", "Arabe"];
-const ROLE_RATES: Record<RoleKey, number> = { commercial: 27, accueil: 19, interprete: 34, chef: 36, animateur: 23, demonstrateur: 25, prospecteur: 30 };
+const ROLE_RATES: Record<RoleKey, number> = { commercial: 27, accueil: 19, interprete: 34, chef: 36, animateur: 23, demonstrateur: 25, rp: 35, prospecteur: 30 };
 const ROLE_CYCLE: RoleKey[] = ["commercial", "accueil", "commercial", "interprete", "accueil", "chef", "animateur", "demonstrateur", "commercial", "accueil"];
 
 function generatedFreelancers(): FreelancerSeed[] {

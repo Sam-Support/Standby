@@ -11,7 +11,7 @@ import { useMessages } from "./i18n";
 type Role = "exposant" | "commercial" | "admin" | null;
 
 /** Ancres de la page « Nos offres » (une section par offre). */
-export const OFFER_ANCHORS = ["hotesse", "traducteur", "commercial", "demonstrateur", "commercial-detache"] as const;
+export const OFFER_ANCHORS = ["hotesse", "traducteur", "commercial", "demonstrateur", "consultant-rp", "commercial-detache"] as const;
 
 /**
  * Menu principal : Événements · Nos offres (sous-menu) · Entreprises · Indépendants (· Admin).
@@ -66,6 +66,7 @@ export function MainMenu({ role }: { role: Role }) {
     [t.offerItems.translator, "traducteur", ROLE_ICONS.interprete],
     [t.offerItems.sales, "commercial", ROLE_ICONS.commercial],
     [t.offerItems.demonstrator, "demonstrateur", ROLE_ICONS.demonstrateur],
+    [t.offerItems.pr, "consultant-rp", ROLE_ICONS.rp],
     [t.offerItems.detached, "commercial-detache", ROLE_ICONS.prospecteur],
   ];
   const on = {

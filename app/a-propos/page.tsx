@@ -17,6 +17,8 @@ const BENEFITS: { icon: IconName; color: string }[] = [
   { icon: "star", color: "#FF8CB6" },
 ];
 const FOUNDER_COLORS = ["#4D58EE", "#1C8755"];
+// photos des fondateurs, dans l'ordre de t.team.founders (Samuel, Julien)
+const FOUNDER_PHOTOS = ["/equipe/samuel.webp", "/equipe/julien.webp"];
 
 /** « À propos » : l'histoire de Stand-By, le marché des salons, le concept et ses fondateurs (texte de l'associé). */
 export default async function Page() {
@@ -93,7 +95,7 @@ export default async function Page() {
           <ul className="founders">
             {t.team.founders.map((name, i) => (
               <li key={name}>
-                <Avatar first={name} last="" color={FOUNDER_COLORS[i] ?? "#4D58EE"} size={48} />
+                <Avatar first={name} last="" color={FOUNDER_COLORS[i] ?? "#4D58EE"} size={72} photoUrl={FOUNDER_PHOTOS[i]} />
                 {name}
               </li>
             ))}

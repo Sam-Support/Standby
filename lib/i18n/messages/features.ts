@@ -8,14 +8,14 @@ export const features = defineMessages({
       title: "Formule",
       stand: "Équipe de stand",
       prospection: "Prospection dans les allées",
-      standHint: "Commerciaux, hôtes·ses, animateurs, interprètes… sur votre stand.",
+      standHint: "Commerciaux, hôtes·ses, animateurs, interprètes, consultants RP… sur votre stand.",
       prospectionHint:
         "Des commerciaux autonomes prospectent pour vous dans les allées du salon, sans stand : visiteurs et exposants ciblés, leads remontés à votre format. Vos équipes restent avec vos clients.",
       presetProspection: "2 prospecteurs",
       who: "Combien de prospecteurs ?",
     },
     commission: {
-      title: "Commission des commerciaux (facultatif)",
+      title: "Commission des indépendants (facultatif)",
       hint: "Versée en plus du taux horaire. Calculée après le salon sur les leads qualifiés ou les ventes que vous validez, elle s’ajoute à la facture (frais de service compris).",
       none: "Aucune",
       lead: "Par lead qualifié",
@@ -64,7 +64,7 @@ export const features = defineMessages({
       title: "Package",
       stand: "Booth team",
       prospection: "Prospecting in the aisles",
-      standHint: "Sales reps, hosts, event hosts, interpreters… on your booth.",
+      standHint: "Sales reps, hosts, event hosts, interpreters, PR consultants… on your booth.",
       prospectionHint:
         "Independent sales reps prospect for you in the show aisles, with no booth: targeted visitors and exhibitors, leads delivered in your format. Your own teams stay with your customers.",
       presetProspection: "2 prospectors",
@@ -120,14 +120,14 @@ export const features = defineMessages({
       title: "Fórmula",
       stand: "Equipo de stand",
       prospection: "Prospección en los pasillos",
-      standHint: "Comerciales, azafatas, animadores, intérpretes… en su stand.",
+      standHint: "Comerciales, azafatas, animadores, intérpretes, consultores de prensa… en su stand.",
       prospectionHint:
         "Comerciales autónomos prospectan para usted en los pasillos de la feria, sin stand: visitantes y expositores seleccionados, leads en su formato. Sus equipos siguen con sus clientes.",
       presetProspection: "2 prospectores",
       who: "¿Cuántos prospectores?",
     },
     commission: {
-      title: "Comisión de los comerciales (opcional)",
+      title: "Comisión de los autónomos (opcional)",
       hint: "Se paga además de la tarifa por hora. Calculada tras la feria sobre los leads cualificados o las ventas que usted valide, se añade a la factura (gastos de servicio incluidos).",
       none: "Ninguna",
       lead: "Por lead cualificado",

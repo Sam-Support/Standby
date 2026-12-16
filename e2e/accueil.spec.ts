@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ACCOUNTS, dismissCookies, expectAccessible, login } from "./helpers";
 
-// Page d'accueil : simulateur de coût, blocs de réassurance alignés, « Notre top commercial ».
+// Page d'accueil : simulateur de coût, blocs de réassurance alignés, « Nos meilleurs profils ».
 
 const featuredBadge = "à l’honneur sur l’accueil";
 
@@ -45,7 +45,7 @@ test.describe("page d'accueil", () => {
     await page.goto("/");
     const blocks = page.locator(".audiences");
     const company = await blocks.getByRole("link", { name: "Créer mon compte entreprise" }).boundingBox();
-    const freelancer = await blocks.getByRole("link", { name: "Créer mon compte commercial" }).boundingBox();
+    const freelancer = await blocks.getByRole("link", { name: "Créer mon compte indépendant" }).boundingBox();
     expect(Math.abs(company!.y - freelancer!.y)).toBeLessThan(1);
     expect(Math.abs(company!.width - freelancer!.width)).toBeLessThan(1);
     expect(Math.abs(company!.height - freelancer!.height)).toBeLessThan(1);
@@ -97,12 +97,12 @@ test.describe("page d'accueil", () => {
     await expectAccessible(page);
   });
 
-  test("top commercial : plusieurs profils, avec l'accord de chacun, sans nom complet", async ({ page }) => {
+  test("nos meilleurs profils : plusieurs profils, avec l'accord de chacun, sans nom complet", async ({ page }) => {
     await dismissCookies(page);
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.goto("/");
-    const top = page.getByRole("region", { name: "Notre top commercial" });
-    await expect(page.getByRole("heading", { name: "Notre top commercial" })).toBeVisible();
+    const top = page.getByRole("region", { name: "Nos meilleurs profils" });
+    await expect(page.getByRole("heading", { name: "Nos meilleurs profils" })).toBeVisible();
     await expect(top.getByRole("heading", { name: "Karim B." })).toBeVisible();
     // poste et villes sur deux lignes, chacune avec son icône
     await expect(top.locator(".meta-line", { hasText: "Commercial·e de stand" }).first()).toBeVisible();

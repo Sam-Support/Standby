@@ -222,6 +222,13 @@ label:has(> input:focus-visible), .chip:has(input:focus-visible), .rcard:has(inp
 dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .note { font-size: 14px; padding: 10px 14px; border-radius: 14px; background: #ffebc2; color: #8a5200; font-weight: 600; }
 .note.info { background: #dcdfff; color: var(--link); }
+/* lien vers un autre site (nouvel onglet) et appel à créer son auto-entreprise */
+a.ext:not(.btn) { white-space: nowrap; }
+a.ext:not(.btn) svg { margin-left: 4px; vertical-align: -2px; }
+.ae-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.ae-note p { margin: 0; flex: 1 1 280px; font-weight: 500; }
+.ae-note b { font-weight: 800; }
+.ae-line { margin: 12px 0 0; }
 /* profil en cours de vérification (espace commercial) : titre, explication, état de chaque document */
 .note.review { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; }
 .note.review strong { font: 800 16px/1.25 var(--sans); }
@@ -367,11 +374,14 @@ details.more[open] > summary::after { transform: rotate(225deg); }
    à la même hauteur et de même largeur */
 .audiences { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 22px; }
 /* sans sous-grille (anciens navigateurs) : la liste prend la place restante, le bouton reste en bas */
-.audience { border-radius: 24px; padding: 32px; display: grid; grid-template-rows: auto auto 1fr auto; grid-template-rows: subgrid; grid-row: span 4; gap: 16px; }
+/* 5 lignes partagées entre les cartes : étiquette, titre, arguments, bouton, ligne sous le bouton (facultative) */
+.audience { border-radius: 24px; padding: 32px; display: grid; grid-template-rows: auto auto 1fr auto auto; grid-template-rows: subgrid; grid-row: span 5; gap: 16px; }
+.audience .ae-line { margin: 0; text-align: center; }
 .audience h3 { font-size: 30px; line-height: 1.1; }
 .audience .btn { align-self: end; text-align: center; }
 /* visuel d'un salon : logo aux bonnes dimensions, sinon nom sur la couleur de l'événement (components/event-art.tsx) */
-.eart { border-radius: 16px; overflow: hidden; display: grid; place-items: center; min-height: 56px; }
+/* une seule case à la taille du cadre : sans elle, la ligne prend la hauteur du logo et le logo est rogné */
+.eart { border-radius: 16px; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-height: 56px; }
 .eart.logo { background: #fff; box-shadow: inset 0 0 0 1px rgba(52, 58, 112, 0.1); }
 .eart.logo img { max-width: 72%; max-height: 64%; object-fit: contain; }
 .eart.name span { font: 700 clamp(16px, 2.1vw, 24px)/1.12 var(--disp); text-align: center; padding: 0 14px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -657,7 +667,7 @@ button.bell { border: 0; cursor: pointer; font: inherit; }
 .about-benefits li { border-radius: 18px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
 .about-benefits h3 { font: 800 16px/1.25 var(--sans); margin-bottom: 4px; }
 .founders { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 26px; }
-.founders li { display: flex; align-items: center; gap: 10px; font: 800 17px/1 var(--sans); }
+.founders li { display: flex; align-items: center; gap: 14px; font: 800 17px/1 var(--sans); }
 .about-goal h2 { font: 700 26px/1.15 var(--disp); }
 @media (max-width: 520px) {
   .about-h { align-items: flex-start; }

@@ -17,10 +17,11 @@ export async function generateMetadata() {
 /** Une section par offre du menu « Nos offres » (ancres utilisées par le menu déroulant). */
 /** Icône de chaque argument d'une offre, dans l'ordre des textes. */
 const POINT_ICONS: Record<string, IconName[]> = {
-  hotesse: ["shirt", "languages", "inbox"],
-  traducteur: ["languages", "message", "clock"],
+  hotesse: ["shirt", "languages", "calendar"],
+  traducteur: ["languages", "message", "inbox"],
   commercial: ["fileText", "inbox", "euro"],
   demonstrateur: ["presentation", "bag", "euro"],
+  "consultant-rp": ["calendar", "target", "fileText"],
   "commercial-detache": ["clock", "target", "euro"],
 };
 
@@ -29,6 +30,7 @@ const OFFERS = [
   ["traducteur", "interprete"],
   ["commercial", "commercial"],
   ["demonstrateur", "demonstrateur"],
+  ["consultant-rp", "rp"],
   ["commercial-detache", "prospecteur"],
 ] as const satisfies readonly (readonly [string, RoleKey])[];
 

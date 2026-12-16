@@ -42,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Partes y objeto",
     body: [
-      `El presente mandato se celebra entre el comercial, azafato/a, animador/a o intérprete autónomo registrado en stand-by (el «mandante») y ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 cifras")}, editor de stand-by (el «mandatario»).`,
+      `El presente mandato se celebra entre el comercial, azafato/a, animador/a, intérprete o consultor/a de prensa autónomo registrado en stand-by (el «mandante») y ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 cifras")}, editor de stand-by (el «mandatario»).`,
       "El mandante encarga al mandatario la elaboración y emisión, en su nombre y por su cuenta, de las facturas correspondientes a las misiones realizadas a través de la plataforma y a las indemnizaciones por cancelación que se le abonen. El mandatario es su destinatario y pagador.",
     ],
   },
@@ -84,7 +84,7 @@ export const CGU: DocSection[] = [
   {
     title: "Objeto",
     body: [
-      "Las presentes condiciones regulan el uso de la plataforma stand-by, que pone en contacto a empresas expositoras con comerciales, azafatos/as, animadores e intérpretes autónomos para atender stands en ferias profesionales y salones.",
+      "Las presentes condiciones regulan el uso de la plataforma stand-by, que pone en contacto a empresas expositoras con comerciales, azafatos/as, animadores, intérpretes y consultores de prensa autónomos para atender stands en ferias profesionales y salones.",
     ],
   },
   {
@@ -99,7 +99,7 @@ export const CGU: DocSection[] = [
       "Existen dos tipos de cuenta:",
       [
         "**Cuenta de empresa**: razón social, SIRET, sitio web, página de LinkedIn, folleto comercial, responsables y formato de entrega de los leads.",
-        "**Cuenta de comercial**: identidad, puestos, especialidades, idiomas, tallas de uniforme, estatus de autónomo y documentos justificativos.",
+        "**Cuenta de autónomo**: identidad, puestos, especialidades, idiomas, tallas de uniforme, estatus de autónomo y documentos justificativos.",
       ],
       "El usuario garantiza la exactitud de la información facilitada y la mantiene actualizada. Las credenciales de acceso son personales y confidenciales.",
     ],
@@ -109,7 +109,7 @@ export const CGU: DocSection[] = [
     body: [
       [
         "Respetar las fechas, horarios y briefings acordados para cada misión; en caso de imprevisto, renunciar a la misión lo antes posible y, a más tardar, la víspera del primer día (una renuncia cuenta como un rechazo en la tasa de aceptación).",
-        "No eludir la plataforma para facturar o pagar una misión encontrada a través de stand-by. Las facturas de los comerciales las emite stand-by en virtud del {mandato de facturación|/mandat-facturation} aceptado en el registro.",
+        "No eludir la plataforma para facturar o pagar una misión encontrada a través de stand-by. Las facturas de los autónomos las emite stand-by en virtud del {mandato de facturación|/mandat-facturation} aceptado en el registro.",
         "No publicar ningún contenido ilícito, engañoso o que vulnere derechos de terceros.",
       ],
     ],
@@ -117,13 +117,13 @@ export const CGU: DocSection[] = [
   {
     title: "Envío de archivos y leads",
     body: [
-      "Los comerciales envían sus leads (archivos Excel, fotos de tarjetas de visita) por cuenta de la empresa expositora. Garantizan que solo incluyen contactos recogidos en el marco de la misión. Los archivos se comprueban con las columnas del formato de la empresa y después se entregan a esta. Véase la {política de privacidad|/confidentialite}.",
+      "Los autónomos envían sus leads (archivos Excel, fotos de tarjetas de visita) por cuenta de la empresa expositora. Garantizan que solo incluyen contactos recogidos en el marco de la misión. Los archivos se comprueban con las columnas del formato de la empresa y después se entregan a esta. Véase la {política de privacidad|/confidentialite}.",
     ],
   },
   {
     title: "No elusión de la plataforma",
     body: [
-      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a o intérprete autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
+      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a, intérprete o consultor/a de prensa autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
       "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
     ],
   },
@@ -150,7 +150,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "Reserva de un equipo",
     body: [
-      "La reserva indica el evento, los días (montaje incluido), los horarios, los puestos, los idiomas, el uniforme, el responsable in situ y el formato de entrega de los leads. Cada comercial seleccionado recibe una misión y la acepta; la reserva queda confirmada cuando se han aceptado todas las misiones. En caso contrario, stand-by propone un sustituto lo antes posible.",
+      "La reserva indica el evento, los días (montaje incluido), los horarios, los puestos, los idiomas, el uniforme, el responsable in situ y el formato de entrega de los leads. Cada autónomo seleccionado recibe una misión y la acepta; la reserva queda confirmada cuando se han aceptado todas las misiones. En caso contrario, stand-by propone un sustituto lo antes posible.",
     ],
   },
   {
@@ -167,16 +167,16 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     ],
   },
   {
-    title: "Renuncia de un comercial",
+    title: "Renuncia de un autónomo",
     body: [
-      "Si un comercial que ha aceptado su misión renuncia antes del evento, Stand-By propone de inmediato la misión a un perfil compatible, preferentemente con la misma tarifa por hora o una inferior, e informa a la empresa. Si no hay ningún sustituto disponible, el equipo Stand-By busca una solución; solo se facturan las horas realmente trabajadas.",
+      "Si un autónomo que ha aceptado su misión renuncia antes del evento, Stand-By propone de inmediato la misión a un perfil compatible, preferentemente con la misma tarifa por hora o una inferior, e informa a la empresa. Si no hay ningún sustituto disponible, el equipo Stand-By busca una solución; solo se facturan las horas realmente trabajadas.",
     ],
   },
   {
     title: "Validación de las horas",
     body: [
-      "Al finalizar el evento, la empresa valida o ajusta las horas trabajadas por cada comercial. Sin respuesta en un plazo de tres días, las horas declaradas se consideran validadas.",
-      "Cuando la empresa reconoce menos horas de las declaradas, el comercial dispone de 48 horas para aceptar el ajuste o impugnarlo; sin respuesta, se aplica el ajuste. En caso de impugnación, el equipo Stand-By arbitra a la vista de los elementos aportados por ambas partes y su decisión fija las horas facturadas.",
+      "Al finalizar el evento, la empresa valida o ajusta las horas trabajadas por cada autónomo. Sin respuesta en un plazo de tres días, las horas declaradas se consideran validadas.",
+      "Cuando la empresa reconoce menos horas de las declaradas, el autónomo dispone de 48 horas para aceptar el ajuste o impugnarlo; sin respuesta, se aplica el ajuste. En caso de impugnación, el equipo Stand-By arbitra a la vista de los elementos aportados por ambas partes y su decisión fija las horas facturadas.",
       "Las horas validadas sirven de base para la facturación y el pago, que se abona cada lunes por la semana trabajada.",
     ],
   },
@@ -185,13 +185,13 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     body: [
       "Cualquier modificación o cancelación se realiza desde el espacio de empresa. Los gastos de cancelación dependen del plazo entre la cancelación y el primer día reservado (montaje incluido):",
       cancellation,
-      "El porcentaje se aplica a la remuneración prevista de los comerciales que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y, en su caso, el IVA; estos comerciales reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación. [Baremo pendiente de validación jurídica.]",
+      "El porcentaje se aplica a la remuneración prevista de los autónomos que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y, en su caso, el IVA; estos autónomos reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación. [Baremo pendiente de validación jurídica.]",
     ],
   },
   {
     title: "No elusión de la plataforma",
     body: [
-      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a o intérprete autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
+      "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a, intérprete o consultor/a de prensa autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
       "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
     ],
   },
@@ -209,7 +209,7 @@ export const CONFIDENTIALITE: DocSection[] = [
     body: [
       [
         "**Empresas**: razón social, SIRET, sector, sitio web, página de LinkedIn, folleto, datos profesionales de los responsables, formato de entrega de los leads.",
-        "**Comerciales**: identidad, ciudad, puestos, especialidades, idiomas, tarifa, tallas de uniforme, estatus de autónomo, documento de identidad, certificado URSSAF, datos bancarios.",
+        "**Autónomos**: identidad, ciudad, puestos, especialidades, idiomas, tarifa, tallas de uniforme, estatus de autónomo, documento de identidad, certificado URSSAF, datos bancarios.",
         "**Uso del sitio**: datos de conexión y rastreadores, según sus elecciones (véase la {política de cookies|/cookies}).",
       ],
     ],
@@ -227,13 +227,13 @@ export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Leads y tarjetas de visita",
     body: [
-      "Los contactos recogidos por los comerciales en un stand son datos de la empresa expositora. stand-by los trata por cuenta de esta, como encargado del tratamiento: control del formato, introducción de las tarjetas de visita (lectura automática y después verificación humana), entrega en la plantilla o el CRM de la empresa. La empresa sigue siendo responsable de informar a las personas afectadas.",
+      "Los contactos recogidos por los autónomos en un stand son datos de la empresa expositora. stand-by los trata por cuenta de esta, como encargado del tratamiento: control del formato, introducción de las tarjetas de visita (lectura automática y después verificación humana), entrega en la plantilla o el CRM de la empresa. La empresa sigue siendo responsable de informar a las personas afectadas.",
     ],
   },
   {
     title: "Destinatarios",
     body: [
-      "Los datos son accesibles para el personal autorizado de stand-by, para las empresas expositoras y los comerciales únicamente en relación con las misiones correspondientes, y para nuestros proveedores técnicos (alojamiento, base de datos, correo electrónico, lectura de tarjetas), de pago y de nóminas dentro de los límites de sus funciones. Nunca se venden.",
+      "Los datos son accesibles para el personal autorizado de stand-by, para las empresas expositoras y los autónomos únicamente en relación con las misiones correspondientes, y para nuestros proveedores técnicos (alojamiento, base de datos, correo electrónico, lectura de tarjetas), de pago y de nóminas dentro de los límites de sus funciones. Nunca se venden.",
     ],
   },
   {
@@ -263,7 +263,7 @@ export const ACCESSIBILITE: DocSection[] = [
   {
     title: "Elaboración de esta declaración",
     body: [
-      "Esta declaración se elaboró el [fecha] a partir de una auditoría realizada por [organismo o autoevaluación] sobre una muestra representativa de páginas: inicio, proceso de reserva, espacios de empresa y de comercial, registros, páginas legales.",
+      "Esta declaración se elaboró el [fecha] a partir de una auditoría realizada por [organismo o autoevaluación] sobre una muestra representativa de páginas: inicio, proceso de reserva, espacios de empresa y de autónomo, registros, páginas legales.",
       "Tecnologías utilizadas: HTML, CSS, JavaScript. Entorno de pruebas: [navegadores y lectores de pantalla].",
     ],
   },
@@ -283,14 +283,14 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
   {
     theme: "General",
     items: [
-      ["¿Qué es stand-by?", "Una plataforma que permite a las empresas reservar un equipo para su stand en una feria o un salón, y a los comerciales, azafatos/as, animadores e intérpretes encontrar misiones."],
+      ["¿Qué es stand-by?", "Una plataforma que permite a las empresas reservar un equipo para su stand en una feria o un salón, y a los comerciales, azafatos/as, animadores, intérpretes y consultores de prensa encontrar misiones."],
       ["¿Qué eventos se incluyen?", "Las ferias profesionales y los salones en Francia, con sus fechas de montaje, apertura y desmontaje."],
     ],
   },
   {
     theme: "Empresas expositoras",
     items: [
-      ["¿Cómo reservo un equipo?", "Elija el evento, los días y los puestos, redacte su briefing, seleccione los perfiles y valide el presupuesto. Cada comercial recibe su misión y la acepta."],
+      ["¿Cómo reservo un equipo?", "Elija el evento, los días y los puestos, redacte su briefing, seleccione los perfiles y valide el presupuesto. Cada autónomo recibe su misión y la acepta."],
       ["¿Cómo se calcula el precio?", "Tarifa por hora del perfil × horas facturadas por día × número de días, más los gastos de servicio. El presupuesto sin impuestos se muestra antes de cualquier confirmación."],
       ["¿Puedo modificar o cancelar una reserva?", "Sí, desde su {espacio de empresa|/entreprise}. Las condiciones dependen del plazo de preaviso; véanse las {condiciones generales de venta|/cgv}."],
     ],
@@ -300,11 +300,12 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
     items: [
       ["¿Cómo me postulo a una misión?", "Cree su cuenta, indique sus puestos, especialidades e idiomas y acepte las misiones que le convengan. La tarifa por hora se muestra antes de postularse."],
       ["¿Qué documentos debo aportar?", "Un documento de identidad, su certificado de estatus de autónomo (URSSAF) y sus datos bancarios, para verificar su perfil y pagarle."],
+      ["Todavía no tengo número SIRET: ¿cómo me doy de alta como autónomo?", "Hágalo en línea en la ventanilla única oficial de trámites empresariales, gestionada por el INPI: {darme de alta como autónomo|https://procedures.inpi.fr/login}. Puede empezar su registro en stand-by ahora mismo y completarlo en cuanto reciba su número SIRET."],
     ],
   },
   {
     theme: "Leads y tarjetas de visita",
-    items: [["¿Cómo envío mis leads?", "Suba su archivo Excel o fotografíe las tarjetas de visita desde el {espacio de comercial|/commercial}. El formato de la empresa se comprueba antes del envío."]],
+    items: [["¿Cómo envío mis leads?", "Suba su archivo Excel o fotografíe las tarjetas de visita desde el {espacio de autónomo|/commercial}. El formato de la empresa se comprueba antes del envío."]],
   },
   {
     theme: "Pagos y facturación",

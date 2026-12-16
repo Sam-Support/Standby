@@ -1,4 +1,5 @@
 import { Icon } from "@/components/icons";
+import { AutoEntrepriseCta } from "@/components/auto-entreprise-cta";
 import Link from "@/components/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { account } from "@/lib/i18n/messages/account";
@@ -73,6 +74,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
               {t.login}
             </Link>
           </div>
+          <AutoEntrepriseCta />
         </article>
       </div>
     </>

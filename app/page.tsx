@@ -1,4 +1,5 @@
 import { COMPANY_STEP_ICONS, COMPANY_TICK_ICONS, FREELANCER_TICK_ICONS, Icon, IconChip, PROSPECT_TICK_ICONS } from "@/components/icons";
+import { AutoEntrepriseCta } from "@/components/auto-entreprise-cta";
 import Link from "@/components/link";
 import { catalog } from "@/lib/i18n/messages/catalog";
 import { EventCard } from "@/components/event-card";
@@ -270,6 +271,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ c
             <Link className="clay btn butter" href="/inscription/commercial">
               {t.freelancers.cta}
             </Link>
+            <AutoEntrepriseCta />
           </article>
         </div>
       </section>

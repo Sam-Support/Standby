@@ -23,7 +23,7 @@ export function ClientLogos({ clients, label }: { clients: ClientLogo[]; label: 
 }
 
 /**
- * Carte d'un profil mis à l'honneur (accueil « Notre top commercial », page /profils) : prénom et initiale du nom,
+ * Carte d'un profil mis à l'honneur (accueil « Nos meilleurs profils », page /profils) : prénom et initiale du nom,
  * photo, poste et villes, logos clients, note, salons, spécialités et langues. Jamais de coordonnées.
  */
 export async function ProfileCard({ p, headingLevel = 3 }: { p: FeaturedFreelancer; headingLevel?: 2 | 3 }) {

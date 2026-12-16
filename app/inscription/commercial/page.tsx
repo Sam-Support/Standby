@@ -1,4 +1,5 @@
 import { Icon, type IconName } from "@/components/icons";
+import { AutoEntrepriseCta } from "@/components/auto-entreprise-cta";
 import Link from "@/components/link";
 import { fileUrl } from "@/lib/storage";
 import { profileFields } from "@/lib/i18n/messages/profile-fields";
@@ -174,6 +175,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
             )}
             {step === 4 && (
               <>
+                <AutoEntrepriseCta variant="note" />
                 <div className="fgrid">
                   <label className="field">
                     <span>SIRET <span className="req">*</span></span>

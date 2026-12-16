@@ -42,7 +42,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Parties et objet",
     body: [
-      `Le présent mandat est conclu entre le commercial, hôte·sse, animateur·rice ou interprète indépendant inscrit sur stand-by (le « mandant ») et ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 chiffres")}, éditeur de stand-by (le « mandataire »).`,
+      `Le présent mandat est conclu entre le commercial, hôte·sse, animateur·rice, interprète ou consultant·e RP indépendant inscrit sur stand-by (le « mandant ») et ${P.name} EI (${P.tradeName}), SIREN ${filled(formatSiren(P.siren), "9 chiffres")}, éditeur de stand-by (le « mandataire »).`,
       "Le mandant charge le mandataire d’établir et d’émettre, en son nom et pour son compte, les factures correspondant aux missions réalisées via la plateforme et aux indemnités d’annulation qui lui sont versées. Le mandataire en est le destinataire et le payeur.",
     ],
   },
@@ -84,7 +84,7 @@ export const CGU: DocSection[] = [
   {
     title: "Objet",
     body: [
-      "Les présentes conditions encadrent l’utilisation de la plateforme stand-by, qui met en relation des entreprises exposantes et des commerciaux, hôtes·ses, animateurs et interprètes indépendants pour la tenue de stands sur des salons professionnels et des foires.",
+      "Les présentes conditions encadrent l’utilisation de la plateforme stand-by, qui met en relation des entreprises exposantes et des commerciaux, hôtes·ses, animateurs, interprètes et consultants RP indépendants pour la tenue de stands sur des salons professionnels et des foires.",
     ],
   },
   {
@@ -99,7 +99,7 @@ export const CGU: DocSection[] = [
       "Deux types de comptes existent :",
       [
         "**Compte entreprise** : raison sociale, SIRET, site web, page LinkedIn, plaquette commerciale, référents et format de remontée des leads.",
-        "**Compte commercial·e** : identité, postes, spécialités, langues, tailles de tenue, statut d’indépendant et documents justificatifs.",
+        "**Compte indépendant·e** : identité, postes, spécialités, langues, tailles de tenue, statut d’indépendant et documents justificatifs.",
       ],
       "L’utilisateur garantit l’exactitude des informations fournies et les tient à jour. Les identifiants sont personnels et confidentiels.",
     ],
@@ -109,7 +109,7 @@ export const CGU: DocSection[] = [
     body: [
       [
         "Respecter les dates, horaires et briefs convenus pour chaque mission ; en cas d’empêchement, se désister depuis la mission au plus tôt, au plus tard la veille du premier jour (un désistement compte comme un refus dans le taux d’acceptation).",
-        "Ne pas contourner la plateforme pour la facturation ou le paiement d’une mission trouvée via stand-by. Les factures des commerciaux sont établies par stand-by en vertu du {mandat de facturation|/mandat-facturation} accepté à l’inscription.",
+        "Ne pas contourner la plateforme pour la facturation ou le paiement d’une mission trouvée via stand-by. Les factures des indépendants sont établies par stand-by en vertu du {mandat de facturation|/mandat-facturation} accepté à l’inscription.",
         "Ne publier aucun contenu illicite, trompeur ou portant atteinte aux droits de tiers.",
       ],
     ],
@@ -117,13 +117,13 @@ export const CGU: DocSection[] = [
   {
     title: "Dépôt de fichiers et de leads",
     body: [
-      "Les commerciaux déposent leurs leads (fichiers Excel, photos de cartes de visite) pour le compte de l’entreprise exposante. Ils garantissent n’y inclure que des contacts recueillis dans le cadre de la mission. Les fichiers sont contrôlés sur les colonnes du format de l’entreprise puis restitués à celle-ci. Voir la {politique de confidentialité|/confidentialite}.",
+      "Les indépendants déposent leurs leads (fichiers Excel, photos de cartes de visite) pour le compte de l’entreprise exposante. Ils garantissent n’y inclure que des contacts recueillis dans le cadre de la mission. Les fichiers sont contrôlés sur les colonnes du format de l’entreprise puis restitués à celle-ci. Voir la {politique de confidentialité|/confidentialite}.",
     ],
   },
   {
     title: "Non-contournement de la plateforme",
     body: [
-      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise exposante s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice ou interprète indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
+      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise exposante s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice, interprète ou consultant·e RP indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
       "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
     ],
   },
@@ -150,7 +150,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "Réservation d’une équipe",
     body: [
-      "La réservation précise l’événement, les jours (montage compris), les horaires, les postes, les langues, la tenue, le référent sur place et le format de remontée des leads. Chaque commercial sélectionné reçoit une mission et l’accepte ; la réservation est confirmée lorsque toutes les missions sont acceptées. À défaut, stand-by propose un remplaçant dans les meilleurs délais.",
+      "La réservation précise l’événement, les jours (montage compris), les horaires, les postes, les langues, la tenue, le référent sur place et le format de remontée des leads. Chaque indépendant sélectionné reçoit une mission et l’accepte ; la réservation est confirmée lorsque toutes les missions sont acceptées. À défaut, stand-by propose un remplaçant dans les meilleurs délais.",
     ],
   },
   {
@@ -167,16 +167,16 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     ],
   },
   {
-    title: "Désistement d’un commercial",
+    title: "Désistement d’un indépendant",
     body: [
-      "Si un commercial ayant accepté sa mission se désiste avant l’événement, Stand-By propose aussitôt la mission à un profil compatible, en priorité au même tarif horaire ou à un tarif inférieur, et en informe l’entreprise. À défaut de remplaçant disponible, l’équipe Stand-By recherche une solution ; seules les heures effectivement réalisées sont facturées.",
+      "Si un indépendant ayant accepté sa mission se désiste avant l’événement, Stand-By propose aussitôt la mission à un profil compatible, en priorité au même tarif horaire ou à un tarif inférieur, et en informe l’entreprise. À défaut de remplaçant disponible, l’équipe Stand-By recherche une solution ; seules les heures effectivement réalisées sont facturées.",
     ],
   },
   {
     title: "Validation des heures",
     body: [
-      "À l’issue de l’événement, l’entreprise valide ou ajuste les heures effectuées par chaque commercial. Sans réponse sous trois jours, les heures déclarées sont réputées validées.",
-      "Lorsque l’entreprise retient moins d’heures que déclaré, le commercial dispose de 48 heures pour accepter l’ajustement ou le contester ; sans réponse, l’ajustement est retenu. En cas de contestation, l’équipe Stand-By arbitre au vu des éléments des deux parties et sa décision fixe les heures facturées.",
+      "À l’issue de l’événement, l’entreprise valide ou ajuste les heures effectuées par chaque indépendant. Sans réponse sous trois jours, les heures déclarées sont réputées validées.",
+      "Lorsque l’entreprise retient moins d’heures que déclaré, l’indépendant dispose de 48 heures pour accepter l’ajustement ou le contester ; sans réponse, l’ajustement est retenu. En cas de contestation, l’équipe Stand-By arbitre au vu des éléments des deux parties et sa décision fixe les heures facturées.",
       "Les heures validées servent de base à la facturation et à la paie, versée chaque lundi pour la semaine travaillée.",
     ],
   },
@@ -185,13 +185,13 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     body: [
       "Toute modification ou annulation s’effectue depuis l’espace entreprise. Les frais d’annulation dépendent du délai entre l’annulation et le premier jour réservé (montage compris) :",
       cancellation,
-      "Le pourcentage s’applique à la rémunération prévue des commerciaux ayant accepté leur mission à la date d’annulation, majorée des frais de service et, le cas échéant, de la TVA ; ces commerciaux reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation. [Barème à valider juridiquement.]",
+      "Le pourcentage s’applique à la rémunération prévue des indépendants ayant accepté leur mission à la date d’annulation, majorée des frais de service et, le cas échéant, de la TVA ; ces indépendants reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation. [Barème à valider juridiquement.]",
     ],
   },
   {
     title: "Non-contournement de la plateforme",
     body: [
-      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice ou interprète indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
+      "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice, interprète ou consultant·e RP indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
       "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
     ],
   },
@@ -209,7 +209,7 @@ export const CONFIDENTIALITE: DocSection[] = [
     body: [
       [
         "**Entreprises** : raison sociale, SIRET, secteur, site web, page LinkedIn, plaquette, coordonnées professionnelles des référents, format de remontée des leads.",
-        "**Commerciaux** : identité, ville, postes, spécialités, langues, tarif, tailles de tenue, statut d’indépendant, pièce d’identité, attestation URSSAF, RIB.",
+        "**Indépendants** : identité, ville, postes, spécialités, langues, tarif, tailles de tenue, statut d’indépendant, pièce d’identité, attestation URSSAF, RIB.",
         "**Utilisation du site** : données de connexion et traceurs, selon vos choix (voir la {politique de cookies|/cookies}).",
       ],
     ],
@@ -227,13 +227,13 @@ export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Leads et cartes de visite",
     body: [
-      "Les contacts recueillis par les commerciaux sur un stand sont des données de l’entreprise exposante. stand-by les traite pour son compte, en tant que sous-traitant : contrôle du format, saisie des cartes de visite (lecture automatique puis vérification humaine), restitution dans le template ou le CRM de l’entreprise. L’entreprise reste responsable de l’information des personnes concernées.",
+      "Les contacts recueillis par les indépendants sur un stand sont des données de l’entreprise exposante. stand-by les traite pour son compte, en tant que sous-traitant : contrôle du format, saisie des cartes de visite (lecture automatique puis vérification humaine), restitution dans le template ou le CRM de l’entreprise. L’entreprise reste responsable de l’information des personnes concernées.",
     ],
   },
   {
     title: "Destinataires",
     body: [
-      "Les données sont accessibles aux équipes habilitées de stand-by, aux entreprises exposantes et aux commerciaux pour les seules missions concernées, et à nos prestataires techniques (hébergement, base de données, e-mails, lecture des cartes), de paiement et de paie dans la limite de leurs missions. Elles ne sont jamais vendues.",
+      "Les données sont accessibles aux équipes habilitées de stand-by, aux entreprises exposantes et aux indépendants pour les seules missions concernées, et à nos prestataires techniques (hébergement, base de données, e-mails, lecture des cartes), de paiement et de paie dans la limite de leurs missions. Elles ne sont jamais vendues.",
     ],
   },
   {
@@ -263,7 +263,7 @@ export const ACCESSIBILITE: DocSection[] = [
   {
     title: "Établissement de cette déclaration",
     body: [
-      "Cette déclaration a été établie le [date] sur la base d’un audit réalisé par [organisme ou auto-évaluation] portant sur un échantillon de pages représentatif : accueil, parcours de réservation, espaces entreprise et commercial, inscriptions, pages légales.",
+      "Cette déclaration a été établie le [date] sur la base d’un audit réalisé par [organisme ou auto-évaluation] portant sur un échantillon de pages représentatif : accueil, parcours de réservation, espaces entreprise et indépendant, inscriptions, pages légales.",
       "Technologies utilisées : HTML, CSS, JavaScript. Environnement de test : [navigateurs et lecteurs d’écran].",
     ],
   },
@@ -283,14 +283,14 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
   {
     theme: "Général",
     items: [
-      ["Qu’est-ce que stand-by ?", "Une plateforme qui permet aux entreprises de réserver une équipe pour leur stand sur un salon ou une foire, et aux commerciaux, hôtes·ses, animateurs et interprètes de trouver des missions."],
+      ["Qu’est-ce que stand-by ?", "Une plateforme qui permet aux entreprises de réserver une équipe pour leur stand sur un salon ou une foire, et aux commerciaux, hôtes·ses, animateurs, interprètes et consultants RP de trouver des missions."],
       ["Quels événements sont couverts ?", "Les salons professionnels et les foires en France, avec leurs dates de montage, d’ouverture et de démontage."],
     ],
   },
   {
     theme: "Entreprises exposantes",
     items: [
-      ["Comment réserver une équipe ?", "Choisissez l’événement, les jours et les postes, rédigez votre brief, sélectionnez les profils puis validez le devis. Chaque commercial reçoit sa mission et l’accepte."],
+      ["Comment réserver une équipe ?", "Choisissez l’événement, les jours et les postes, rédigez votre brief, sélectionnez les profils puis validez le devis. Chaque indépendant reçoit sa mission et l’accepte."],
       ["Comment est calculé le prix ?", "Taux horaire du profil × heures facturées par jour × nombre de jours, plus les frais de service. Le devis hors taxes est affiché avant toute confirmation."],
       ["Puis-je modifier ou annuler une réservation ?", "Oui, depuis votre {espace entreprise|/entreprise}. Les conditions dépendent du délai de prévenance, voir les {conditions générales de vente|/cgv}."],
     ],
@@ -300,11 +300,12 @@ export const FAQ: { theme: string; items: [string, string][] }[] = [
     items: [
       ["Comment postuler à une mission ?", "Créez votre compte, renseignez vos postes, spécialités et langues, puis acceptez les missions qui vous correspondent. Le tarif horaire est affiché avant de postuler."],
       ["Quels documents dois-je fournir ?", "Une pièce d’identité, votre attestation de statut d’indépendant (URSSAF) et un RIB, pour vérifier votre profil et vous payer."],
+      ["Je n’ai pas encore de SIRET : comment créer mon auto-entreprise ?", "Créez-la en ligne sur le guichet unique officiel des formalités d’entreprises, géré par l’INPI : {créer mon auto-entreprise|https://procedures.inpi.fr/login}. Vous pouvez commencer votre inscription sur stand-by dès maintenant et la terminer dès que vous avez reçu votre numéro SIRET."],
     ],
   },
   {
     theme: "Leads et cartes de visite",
-    items: [["Comment remonter mes leads ?", "Déposez votre fichier Excel ou prenez en photo les cartes de visite depuis l’{espace commercial|/commercial}. Le format de l’entreprise est contrôlé avant l’envoi."]],
+    items: [["Comment remonter mes leads ?", "Déposez votre fichier Excel ou prenez en photo les cartes de visite depuis l’{espace indépendant|/commercial}. Le format de l’entreprise est contrôlé avant l’envoi."]],
   },
   {
     theme: "Paie et facturation",

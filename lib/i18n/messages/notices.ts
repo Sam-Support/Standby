@@ -58,7 +58,7 @@ const fr = (f: F, dl: DL) => ({
   }),
   rateTeam: (p: { ref: string }): Text => ({
     title: "Notez votre équipe",
-    body: `Comment s’est passée la réservation ${p.ref} ? Vos avis aident les prochains exposants et les commerciaux.`,
+    body: `Comment s’est passée la réservation ${p.ref} ? Vos avis aident les prochains exposants et les indépendants.`,
   }),
   paymentRequired: (p: { ref: string }): Text => ({ title: "Moyen de paiement requis", body: `Enregistrez un mandat SEPA ou une carte pour régler la réservation ${p.ref}.` }),
   payoutScheduled: (p: { amountCents: number; ref: string; cancelled: boolean; monday: string }): Text => ({
@@ -94,7 +94,7 @@ const fr = (f: F, dl: DL) => ({
     body: "Notre équipe a confirmé l’identité de votre entreprise à partir de son SIRET. Vous n’avez rien d’autre à faire.",
   }),
   featuredOnHome: (): Text => ({
-    title: "Vous êtes notre top commercial",
+    title: "Vous êtes notre top indépendant·e",
     body: "Bravo : l’équipe Stand-By vous met à l’honneur sur l’accueil et la page des profils vérifiés. Votre profil n’y apparaît qu’avec votre accord : cochez la case « Profil public » dans votre profil (prénom, initiale du nom, photo, villes, poste, spécialités, langues, note, salons et logos des entreprises de vos missions). Vous pouvez la décocher à tout moment.",
   }),
   urssafExpired: (p: { validUntil: string }): Text => ({
@@ -141,7 +141,7 @@ const fr = (f: F, dl: DL) => ({
   }),
   briefingCompany: (p: { event: string; left: number; referent: string; contacts: string; authorized: boolean }): Text => ({
     title: `Briefing de votre équipe (${p.event}, ${when.fr(p.left)})`,
-    body: `Organisez le briefing visio avec ${p.referent} et l’équipe : ${p.contacts || "aucun commercial confirmé pour l’instant"}.${
+    body: `Organisez le briefing visio avec ${p.referent} et l’équipe : ${p.contacts || "aucun indépendant confirmé pour l’instant"}.${
       p.authorized ? "" : " Les coordonnées de l’équipe vous sont transmises par l’équipe Stand-By une fois le contrat validé."
     }`,
   }),
@@ -157,7 +157,7 @@ const fr = (f: F, dl: DL) => ({
   }),
   contactAuthorizedCompany: (p: { ref: string; team: string }): Text => ({
     title: `Coordonnées de votre équipe (${p.ref})`,
-    body: `L’équipe Stand-By a validé votre réservation. Vous pouvez joindre votre équipe : ${p.team || "aucun commercial confirmé pour l’instant"}.`,
+    body: `L’équipe Stand-By a validé votre réservation. Vous pouvez joindre votre équipe : ${p.team || "aucun indépendant confirmé pour l’instant"}.`,
   }),
   contactAuthorizedFreelancer: (p: { ref: string; event: string | null; company: string; referent: string; phone: string | null }): Text => ({
     title: `Coordonnées de votre mission (${p.event ?? p.ref})`,
@@ -461,7 +461,7 @@ const es = (f: F, dl: DL): Notices => ({
     title: `Factura ${p.number} disponible`,
     body: `Horas validadas para la reserva ${p.ref}. Importe con IVA: ${f.eurosPrecise(p.ttcCents)}.`,
   }),
-  rateTeam: (p) => ({ title: "Valore a su equipo", body: `¿Qué tal fue la reserva ${p.ref}? Sus valoraciones ayudan a los próximos expositores y comerciales.` }),
+  rateTeam: (p) => ({ title: "Valore a su equipo", body: `¿Qué tal fue la reserva ${p.ref}? Sus valoraciones ayudan a los próximos expositores y autónomos.` }),
   paymentRequired: (p) => ({ title: "Medio de pago necesario", body: `Registre un mandato SEPA o una tarjeta para abonar la reserva ${p.ref}.` }),
   payoutScheduled: (p) => ({
     title: p.cancelled ? "Indemnización por cancelación programada" : "Pago programado",
@@ -496,7 +496,7 @@ const es = (f: F, dl: DL): Notices => ({
     body: "Nuestro equipo ha confirmado la identidad de su empresa a partir de su SIRET. No tiene que hacer nada más.",
   }),
   featuredOnHome: () => ({
-    title: "Usted es nuestro comercial destacado",
+    title: "Usted es nuestro autónomo destacado",
     body: "Enhorabuena: el equipo de Stand-By le destaca en la página de inicio y en la de perfiles verificados. Su perfil solo aparece con su consentimiento: marque la casilla «Perfil público» en su perfil (nombre, inicial del apellido, foto, ciudades, puesto, especialidades, idiomas, valoración, ferias y logotipos de las empresas de sus misiones). Puede desmarcarla en cualquier momento.",
   }),
   urssafExpired: (p) => ({
@@ -543,7 +543,7 @@ const es = (f: F, dl: DL): Notices => ({
   }),
   briefingCompany: (p) => ({
     title: `Briefing de su equipo (${p.event}, ${when.es(p.left)})`,
-    body: `Organice el briefing por videollamada con ${p.referent} y el equipo: ${p.contacts || "todavía no hay comerciales confirmados"}.${
+    body: `Organice el briefing por videollamada con ${p.referent} y el equipo: ${p.contacts || "todavía no hay autónomos confirmados"}.${
       p.authorized ? "" : " El equipo de Stand-By le comunica los datos de contacto de su equipo una vez validado el contrato."
     }`,
   }),
@@ -559,7 +559,7 @@ const es = (f: F, dl: DL): Notices => ({
   }),
   contactAuthorizedCompany: (p) => ({
     title: `Datos de contacto de su equipo (${p.ref})`,
-    body: `El equipo de Stand-By ha validado su reserva. Puede contactar con su equipo: ${p.team || "todavía no hay comerciales confirmados"}.`,
+    body: `El equipo de Stand-By ha validado su reserva. Puede contactar con su equipo: ${p.team || "todavía no hay autónomos confirmados"}.`,
   }),
   contactAuthorizedFreelancer: (p) => ({
     title: `Datos de contacto de su misión (${p.event ?? p.ref})`,

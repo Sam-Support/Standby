@@ -1,6 +1,6 @@
 // Référentiels métier repris du design.
 
-export type RoleKey = "commercial" | "accueil" | "interprete" | "chef" | "animateur" | "demonstrateur" | "prospecteur";
+export type RoleKey = "commercial" | "accueil" | "interprete" | "chef" | "animateur" | "demonstrateur" | "rp" | "prospecteur";
 
 /** Formule de réservation : équipe de stand, ou prospection autonome dans les allées (sans stand). */
 export type OfferKey = "stand" | "prospection";
@@ -57,6 +57,14 @@ export const ROLES: Record<
     color: "#68D1A4",
     rare: true,
   },
+  rp: {
+    label: "Consultant·e RP",
+    short: "Relations presse",
+    plural: "consultants RP",
+    desc: "rendez-vous presse sur le stand, salle de presse, communiqué de presse",
+    color: "#FF7A6B",
+    rare: true,
+  },
   prospecteur: {
     label: "Prospecteur·rice autonome",
     short: "Prospection",
@@ -73,7 +81,7 @@ export const isProspectionRole = (r: string) => (PROSPECTION_ROLES as string[]).
 
 export const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
 // Ordre d'affichage du formulaire d'inscription commercial·e
-export const SIGNUP_ROLE_ORDER: RoleKey[] = ["chef", "commercial", "prospecteur", "accueil", "animateur", "demonstrateur", "interprete"];
+export const SIGNUP_ROLE_ORDER: RoleKey[] = ["chef", "commercial", "prospecteur", "accueil", "animateur", "demonstrateur", "interprete", "rp"];
 
 export function isRoleKey(v: string): v is RoleKey {
   return v in ROLES;
@@ -186,6 +194,7 @@ export const PRICING_DEFAULTS: Record<string, { value: number; label: string; un
   "floor:chef": { value: 3600, label: "Tarif plancher · Chef·fe de stand", unit: "cents" },
   "floor:animateur": { value: 2300, label: "Tarif plancher · Animateur·rice", unit: "cents" },
   "floor:demonstrateur": { value: 2500, label: "Tarif plancher · Démonstrateur·rice produit", unit: "cents" },
+  "floor:rp": { value: 3500, label: "Tarif plancher · Consultant·e RP", unit: "cents" },
   "floor:prospecteur": { value: 3000, label: "Tarif plancher · Prospecteur·rice autonome", unit: "cents" },
   // Commission des commerciaux : valeurs proposées à l'entreprise dans son offre (qu'elle peut modifier)
   commission_lead_default_cents: { value: 500, label: "Commission proposée par lead qualifié", unit: "cents" },
@@ -202,6 +211,9 @@ export const PRICING_DEFAULTS: Record<string, { value: number; label: string; un
 };
 
 // Autofacturation : version du mandat en vigueur (à changer si le texte de /mandat-facturation change)
+/** Guichet unique des formalités d'entreprises (INPI) : création d'une auto-entreprise. */
+export const AUTO_ENTREPRISE_URL = "https://procedures.inpi.fr/login";
+
 export const BILLING_MANDATE_VERSION = "2026-10";
 export const VAT_REGIMES = {
   franchise: "Franchise en base de TVA (auto-entrepreneur)",

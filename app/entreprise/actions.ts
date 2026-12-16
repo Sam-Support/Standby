@@ -31,7 +31,7 @@ export async function validateHours(assignmentId: string, _: FormState, fd: Form
     return fail(e);
   }
   revalidatePath("/entreprise", "layout");
-  return done(adjusted ? "Ajustement envoyé : le commercial a 48 h pour l’accepter ou le contester." : "Heures validées.");
+  return done(adjusted ? "Ajustement envoyé : l’indépendant a 48 h pour l’accepter ou le contester." : "Heures validées.");
 }
 
 export async function reviewAction(assignmentId: string, _: FormState, fd: FormData): Promise<FormState> {
