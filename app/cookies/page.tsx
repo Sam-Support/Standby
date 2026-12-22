@@ -52,7 +52,7 @@ export default async function Page() {
                   ))}
                   <tr>
                     <td>
-                      <span className="todo">{t.audienceTool}</span>
+                      {t.audienceTool}
                     </td>
                     <td className="wrap">{t.audienceRow[0]}</td>
                     <td>{t.audienceRow[1]}</td>

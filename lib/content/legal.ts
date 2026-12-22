@@ -59,7 +59,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Mise à disposition et contestation",
     body: [
-      "Chaque facture est mise à disposition du mandant dans son espace (rubrique « Factures et relevés ») dès son émission, avec un relevé mensuel et un récapitulatif annuel. Le mandant peut la contester dans un délai de [15] jours via la page {Contact|/contact} ; à défaut, elle est réputée acceptée. Une facture contestée à raison est annulée par une facture rectificative.",
+      "Chaque facture est mise à disposition du mandant dans son espace (rubrique « Factures et relevés ») dès son émission, avec un relevé mensuel et un récapitulatif annuel. Le mandant peut la contester dans un délai de 15 jours via la page {Contact|/contact} ; à défaut, elle est réputée acceptée. Une facture contestée à raison est annulée par une facture rectificative.",
     ],
   },
   {
@@ -75,7 +75,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Durée et résiliation",
     body: [
-      "Le mandat prend effet à son acceptation et vaut pour une durée indéterminée. Le mandant peut le résilier à tout moment par la page {Contact|/contact} : la résiliation prend effet après le règlement des missions en cours, et le mandant ne reçoit plus de nouvelles missions. Toute nouvelle version du mandat est soumise à son acceptation. [Texte à faire valider par l’expert-comptable et l’avocat.]",
+      "Le mandat prend effet à son acceptation et vaut pour une durée indéterminée. Le mandant peut le résilier à tout moment par la page {Contact|/contact} : la résiliation prend effet après le règlement des missions en cours, et le mandant ne reçoit plus de nouvelles missions. Toute nouvelle version du mandat est soumise à son acceptation.",
     ],
   },
 ];
@@ -124,7 +124,7 @@ export const CGU: DocSection[] = [
     title: "Non-contournement de la plateforme",
     body: [
       "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise exposante s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice, interprète ou consultant·e RP indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
-      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
+      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires.",
     ],
   },
   {
@@ -162,7 +162,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "Facturation et paiement",
     body: [
-      "Une facture unique par événement est émise après validation des heures et mise à disposition dans l’espace entreprise. Le règlement est prélevé sur le moyen de paiement enregistré à la réservation (mandat SEPA ou carte) et exigible sous [délai] jours. Tout retard donne lieu à des pénalités au taux de [taux] ainsi qu’à l’indemnité forfaitaire de recouvrement de 40 € prévue à l’article D. 441-5 du Code de commerce.",
+      "Une facture unique par événement est émise après validation des heures et mise à disposition dans l’espace entreprise. Le règlement est prélevé sur le moyen de paiement enregistré à la réservation (mandat SEPA ou carte) et exigible sous 30 jours. Tout retard donne lieu à des pénalités au taux de trois fois le taux d’intérêt légal ainsi qu’à l’indemnité forfaitaire de recouvrement de 40 € prévue à l’article D. 441-5 du Code de commerce.",
       "Toute correction d’une facture émise (erreur, geste commercial, réclamation acceptée) fait l’objet d’un avoir, mis à disposition dans l’espace entreprise : il est remboursé sur le moyen de paiement utilisé si la facture est réglée, ou déduit du prélèvement à venir.",
     ],
   },
@@ -185,17 +185,17 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     body: [
       "Toute modification ou annulation s’effectue depuis l’espace entreprise. Les frais d’annulation dépendent du délai entre l’annulation et le premier jour réservé (montage compris) :",
       cancellation,
-      "Le pourcentage s’applique à la rémunération prévue des indépendants ayant accepté leur mission à la date d’annulation, majorée des frais de service et, le cas échéant, de la TVA ; ces indépendants reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation. [Barème à valider juridiquement.]",
+      "Le pourcentage s’applique à la rémunération prévue des indépendants ayant accepté leur mission à la date d’annulation, majorée des frais de service et, le cas échéant, de la TVA ; ces indépendants reçoivent la même proportion de leur rémunération à titre d’indemnité. Le barème applicable est celui en vigueur à la confirmation de la réservation. Le montant exact est affiché avant toute annulation.",
     ],
   },
   {
     title: "Non-contournement de la plateforme",
     body: [
       "Pendant 12 mois à compter de la présentation d’un profil sur stand-by (sélection d’une réservation, page des profils vérifiés) ou, si elle est plus tardive, de la dernière mission réalisée avec lui via la plateforme, l’entreprise s’interdit de recourir directement ou par personne interposée, hors de stand-by, au commercial, hôte·sse, animateur·rice, démonstrateur·rice, interprète ou consultant·e RP indépendant concerné, que ce soit en prestation, en contrat de travail ou par une autre structure.",
-      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires. [Clause à faire valider par l’avocat.]",
+      "Tout manquement entraîne le versement à l’éditeur d’une indemnité forfaitaire de **950 € par profil concerné**, à titre de clause pénale (art. 1231-5 du Code civil), sans préjudice de dommages et intérêts complémentaires.",
     ],
   },
-  { title: "Réclamations", body: ["Toute réclamation relative à une prestation doit être adressée via la page {Contact|/contact} dans un délai de [délai] jours suivant la fin de l’événement."] },
+  { title: "Réclamations", body: ["Toute réclamation relative à une prestation doit être adressée via la page {Contact|/contact} dans un délai de 30 jours suivant la fin de l’événement."] },
   { title: "Droit applicable", body: ["Les présentes conditions sont soumises au droit français. En cas de litige, et à défaut d’accord amiable, les tribunaux compétents sont ceux du ressort du siège de l’éditeur."] },
 ];
 
@@ -239,13 +239,13 @@ export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Durées de conservation",
     body: [
-      "Comptes : pendant la relation contractuelle puis [durée], ou jusqu’à leur suppression par l’utilisateur. Pièces comptables : 10 ans, rattachées à un compte anonymisé en cas de suppression. Leads : supprimés automatiquement après la durée fixée par stand-by ([durée, 365 jours par défaut]). Traceurs : 13 mois maximum.",
+      "Comptes : pendant la relation contractuelle puis 3 ans, ou jusqu’à leur suppression par l’utilisateur. Pièces comptables : 10 ans, rattachées à un compte anonymisé en cas de suppression. Leads : supprimés automatiquement après la durée fixée par stand-by (365 jours par défaut). Traceurs : 13 mois maximum.",
     ],
   },
   {
     title: "Vos droits",
     body: [
-      "Vous disposez des droits d’accès, de rectification, d’effacement, d’opposition, de limitation et de portabilité, ainsi que du droit de définir des directives post-mortem. Depuis la page {Mes données personnelles|/compte}, vous téléchargez vos données et supprimez votre compte vous-même. Pour toute autre demande : [adresse e-mail]. Vous pouvez introduire une réclamation auprès de la CNIL (cnil.fr).",
+      `Vous disposez des droits d’accès, de rectification, d’effacement, d’opposition, de limitation et de portabilité, ainsi que du droit de définir des directives post-mortem. Depuis la page {Mes données personnelles|/compte}, vous téléchargez vos données et supprimez votre compte vous-même. Pour toute autre demande : ${P.email}. Vous pouvez introduire une réclamation auprès de la CNIL (cnil.fr).`,
     ],
   },
   {
@@ -257,14 +257,14 @@ export const CONFIDENTIALITE: DocSection[] = [
 export const ACCESSIBILITE: DocSection[] = [
   {
     title: "État de conformité",
-    body: ["Le site stand-by est **partiellement conforme** avec le référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1. Taux de conformité : [xx %, après audit]."],
+    body: ["Le site stand-by est **partiellement conforme** avec le référentiel général d’amélioration de l’accessibilité (RGAA), version 4.1. Taux de conformité : non mesuré à ce jour, un audit complet est prévu."],
   },
-  { title: "Contenus non accessibles", body: ["Les non-conformités et dérogations identifiées lors de l’audit seront listées ici : [à compléter après audit]."] },
+  { title: "Contenus non accessibles", body: ["Les non-conformités et dérogations seront listées ici à l’issue de l’audit complet."] },
   {
     title: "Établissement de cette déclaration",
     body: [
-      "Cette déclaration a été établie le [date] sur la base d’un audit réalisé par [organisme ou auto-évaluation] portant sur un échantillon de pages représentatif : accueil, parcours de réservation, espaces entreprise et indépendant, inscriptions, pages légales.",
-      "Technologies utilisées : HTML, CSS, JavaScript. Environnement de test : [navigateurs et lecteurs d’écran].",
+      "Cette déclaration a été établie le 22 décembre 2026 sur la base d’une auto-évaluation portant sur un échantillon de pages représentatif : accueil, parcours de réservation, espaces entreprise et indépendant, inscriptions, pages légales.",
+      "Technologies utilisées : HTML, CSS, JavaScript. Environnement de test : Chromium, avec des contrôles automatisés (axe-core).",
     ],
   },
   {
