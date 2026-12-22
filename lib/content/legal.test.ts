@@ -69,3 +69,16 @@ describe("conditions générales", () => {
     expect(text(legalContent("fr").cgv("15 %", ["a"], true))).toContain("le cas échéant, de la TVA");
   });
 });
+
+describe("textes légaux complets", () => {
+  const strings = (v: unknown): string[] =>
+    typeof v === "string" ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === "object" ? Object.values(v).flatMap(strings) : [];
+
+  it("aucune mention « à compléter » entre crochets (surlignée en jaune), dans les trois langues", () => {
+    for (const lang of ["fr", "en", "es"] as const) {
+      const c = legalContent(lang);
+      const docs = [c.MENTIONS, c.MANDAT_FACTURATION, c.CGU, c.cgv("15 %", ["a"]), c.cgv("15 %", ["a"], true), c.CONFIDENTIALITE, c.ACCESSIBILITE];
+      for (const s of strings(docs)) expect(s, lang).not.toMatch(/\[[^\]|]+\]/);
+    }
+  });
+});

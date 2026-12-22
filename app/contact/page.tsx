@@ -4,6 +4,7 @@ import { SegOption } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pages } from "@/lib/i18n/messages/pages";
 import { getMessages } from "@/lib/i18n/server";
+import { keepTogether, PUBLISHER } from "@/lib/publisher";
 import { sendContact } from "./actions";
 
 export async function generateMetadata() {
@@ -79,15 +80,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
         <aside className="clay aside">
           <h2 className="ptitle">{t.details}</h2>
           <dl>
-            <div className="kv"><dt className="lab">{t.emailLabel}</dt><dd><span className="todo">[adresse e-mail]</span></dd></div>
-            <div className="kv"><dt className="lab">{t.phone}</dt><dd><span className="todo">[numéro]</span></dd></div>
-            <div className="kv"><dt className="lab">{t.address}</dt><dd><span className="todo">[adresse postale]</span></dd></div>
+            <div className="kv"><dt className="lab">{t.emailLabel}</dt><dd><a href={`mailto:${PUBLISHER.email}`}>{PUBLISHER.email}</a></dd></div>
+            <div className="kv"><dt className="lab">{t.phone}</dt><dd><a href={`tel:+33${PUBLISHER.phone.replace(/\D/g, "").slice(1)}`}>{keepTogether(PUBLISHER.phone)}</a></dd></div>
+            <div className="kv"><dt className="lab">{t.address}</dt><dd>{PUBLISHER.name}, {PUBLISHER.address}</dd></div>
           </dl>
           <div className="sunk" style={{ borderRadius: 20, padding: "16px 18px" }}>
             <span className="lab">{t.hours}</span>
             <p style={{ marginTop: 6 }}>
               {t.weekdays}
-              <span className="todo">[9 h – 18 h]</span>
+              {t.hoursRange}
             </p>
             <p className="muted small" style={{ marginTop: 8 }}>
               {t.emergency}

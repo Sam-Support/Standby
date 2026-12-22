@@ -59,7 +59,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Availability and disputes",
     body: [
-      "Each invoice is made available to the principal in their dashboard (“Invoices and statements” section) as soon as it is issued, together with a monthly statement and an annual summary. The principal may dispute it within [15] days through the {Contact|/contact} page; otherwise it is deemed accepted. An invoice that is rightly disputed is cancelled by a corrective invoice.",
+      "Each invoice is made available to the principal in their dashboard (“Invoices and statements” section) as soon as it is issued, together with a monthly statement and an annual summary. The principal may dispute it within 15 days through the {Contact|/contact} page; otherwise it is deemed accepted. An invoice that is rightly disputed is cancelled by a corrective invoice.",
     ],
   },
   {
@@ -75,7 +75,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Term and termination",
     body: [
-      "The mandate takes effect upon acceptance and is concluded for an indefinite period. The principal may terminate it at any time through the {Contact|/contact} page: termination takes effect once current assignments have been settled, and the principal no longer receives new assignments. Any new version of the mandate is subject to the principal’s acceptance. [Text to be approved by the chartered accountant and the lawyer.]",
+      "The mandate takes effect upon acceptance and is concluded for an indefinite period. The principal may terminate it at any time through the {Contact|/contact} page: termination takes effect once current assignments have been settled, and the principal no longer receives new assignments. Any new version of the mandate is subject to the principal’s acceptance.",
     ],
   },
 ];
@@ -124,7 +124,7 @@ export const CGU: DocSection[] = [
     title: "No circumvention of the platform",
     body: [
       "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator, interpreter or PR consultant concerned, whether as a contractor, an employee or through another organisation.",
-      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
+      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages.",
     ],
   },
   {
@@ -162,7 +162,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "Invoicing and payment",
     body: [
-      "A single invoice per event is issued once the hours have been approved and is made available in the company dashboard. Payment is debited from the payment method registered at booking (SEPA mandate or card) and is due within [period] days. Any late payment gives rise to penalties at the rate of [rate] and to the fixed recovery fee of €40 provided for in article D. 441-5 of the French Commercial Code.",
+      "A single invoice per event is issued once the hours have been approved and is made available in the company dashboard. Payment is debited from the payment method registered at booking (SEPA mandate or card) and is due within 30 days. Any late payment gives rise to penalties at three times the French statutory interest rate and to the fixed recovery fee of €40 provided for in article D. 441-5 of the French Commercial Code.",
       "Any correction to an issued invoice (error, goodwill gesture, accepted complaint) is made by a credit note, available in the company dashboard: it is refunded to the payment method used if the invoice has been paid, or deducted from the next debit.",
     ],
   },
@@ -185,17 +185,17 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     body: [
       "Any change or cancellation is made from the company dashboard. Cancellation fees depend on the time between the cancellation and the first booked day (including set-up):",
       cancellation,
-      "The percentage applies to the planned pay of the freelancers who had accepted their assignment on the cancellation date, plus the service fee and, where applicable, VAT; these freelancers receive the same proportion of their pay as compensation. The applicable scale is the one in force when the booking was confirmed. The exact amount is shown before any cancellation. [Scale to be legally validated.]",
+      "The percentage applies to the planned pay of the freelancers who had accepted their assignment on the cancellation date, plus the service fee and, where applicable, VAT; these freelancers receive the same proportion of their pay as compensation. The applicable scale is the one in force when the booking was confirmed. The exact amount is shown before any cancellation.",
     ],
   },
   {
     title: "No circumvention of the platform",
     body: [
       "For 12 months from the date a profile is presented on stand-by (selection for a booking, vetted profiles page) or, if later, from the last assignment carried out with that person through the platform, the exhibiting company undertakes not to hire, directly or through a third party and outside stand-by, the freelance sales rep, host, event host, demonstrator, interpreter or PR consultant concerned, whether as a contractor, an employee or through another organisation.",
-      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages. [Clause to be approved by the lawyer.]",
+      "Any breach entails the payment to the publisher of a fixed indemnity of **€950 per profile concerned**, as a penalty clause (art. 1231-5 of the French Civil Code), without prejudice to additional damages.",
     ],
   },
-  { title: "Complaints", body: ["Any complaint about a service must be sent through the {Contact|/contact} page within [period] days of the end of the event."] },
+  { title: "Complaints", body: ["Any complaint about a service must be sent through the {Contact|/contact} page within 30 days of the end of the event."] },
   { title: "Governing law", body: ["These terms are governed by French law. In the event of a dispute, and failing an amicable agreement, the courts with jurisdiction over the publisher’s registered office shall have jurisdiction."] },
 ];
 
@@ -239,13 +239,13 @@ export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Retention periods",
     body: [
-      "Accounts: for the duration of the contractual relationship and then [period], or until deleted by the user. Accounting records: 10 years, linked to an anonymised account in the event of deletion. Leads: deleted automatically after the period set by stand-by ([period, 365 days by default]). Trackers: 13 months maximum.",
+      "Accounts: for the duration of the contractual relationship and then 3 years, or until deleted by the user. Accounting records: 10 years, linked to an anonymised account in the event of deletion. Leads: deleted automatically after the period set by stand-by (365 days by default). Trackers: 13 months maximum.",
     ],
   },
   {
     title: "Your rights",
     body: [
-      "You have the rights of access, rectification, erasure, objection, restriction and portability, as well as the right to give instructions regarding your data after your death. From the {My personal data|/compte} page, you can download your data and delete your account yourself. For any other request: [e-mail address]. You may lodge a complaint with the CNIL (cnil.fr).",
+      `You have the rights of access, rectification, erasure, objection, restriction and portability, as well as the right to give instructions regarding your data after your death. From the {My personal data|/compte} page, you can download your data and delete your account yourself. For any other request: ${P.email}. You may lodge a complaint with the CNIL (cnil.fr).`,
     ],
   },
   {
@@ -257,14 +257,14 @@ export const CONFIDENTIALITE: DocSection[] = [
 export const ACCESSIBILITE: DocSection[] = [
   {
     title: "Compliance status",
-    body: ["The stand-by website is **partially compliant** with the French accessibility standard (RGAA), version 4.1. Compliance rate: [xx %, after audit]."],
+    body: ["The stand-by website is **partially compliant** with the French accessibility standard (RGAA), version 4.1. Compliance rate: not yet measured; a full audit is planned."],
   },
-  { title: "Non-accessible content", body: ["The non-compliances and exemptions identified during the audit will be listed here: [to be completed after audit]."] },
+  { title: "Non-accessible content", body: ["The non-compliances and exemptions will be listed here once the full audit has been carried out."] },
   {
     title: "Preparation of this statement",
     body: [
-      "This statement was drawn up on [date] on the basis of an audit carried out by [organisation or self-assessment] on a representative sample of pages: home page, booking journey, company and freelancer dashboards, sign-ups, legal pages.",
-      "Technologies used: HTML, CSS, JavaScript. Test environment: [browsers and screen readers].",
+      "This statement was drawn up on 22 December 2026 on the basis of a self-assessment of a representative sample of pages: home page, booking journey, company and freelancer dashboards, sign-ups, legal pages.",
+      "Technologies used: HTML, CSS, JavaScript. Test environment: Chromium, with automated checks (axe-core).",
     ],
   },
   {

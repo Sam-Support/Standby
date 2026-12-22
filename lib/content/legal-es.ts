@@ -59,7 +59,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Puesta a disposición e impugnación",
     body: [
-      "Cada factura se pone a disposición del mandante en su espacio (sección «Facturas y extractos») desde su emisión, junto con un extracto mensual y un resumen anual. El mandante puede impugnarla en un plazo de [15] días a través de la página de {Contacto|/contact}; de lo contrario, se considera aceptada. Una factura impugnada con razón se anula mediante una factura rectificativa.",
+      "Cada factura se pone a disposición del mandante en su espacio (sección «Facturas y extractos») desde su emisión, junto con un extracto mensual y un resumen anual. El mandante puede impugnarla en un plazo de 15 días a través de la página de {Contacto|/contact}; de lo contrario, se considera aceptada. Una factura impugnada con razón se anula mediante una factura rectificativa.",
     ],
   },
   {
@@ -75,7 +75,7 @@ export const MANDAT_FACTURATION: DocSection[] = [
   {
     title: "Duración y resolución",
     body: [
-      "El mandato surte efecto en el momento de su aceptación y se celebra por tiempo indefinido. El mandante puede resolverlo en cualquier momento a través de la página de {Contacto|/contact}: la resolución surte efecto tras la liquidación de las misiones en curso, y el mandante deja de recibir nuevas misiones. Toda nueva versión del mandato se somete a su aceptación. [Texto pendiente de validación por el contable y el abogado.]",
+      "El mandato surte efecto en el momento de su aceptación y se celebra por tiempo indefinido. El mandante puede resolverlo en cualquier momento a través de la página de {Contacto|/contact}: la resolución surte efecto tras la liquidación de las misiones en curso, y el mandante deja de recibir nuevas misiones. Toda nueva versión del mandato se somete a su aceptación.",
     ],
   },
 ];
@@ -124,7 +124,7 @@ export const CGU: DocSection[] = [
     title: "No elusión de la plataforma",
     body: [
       "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a, intérprete o consultor/a de prensa autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
-      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
+      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales.",
     ],
   },
   {
@@ -162,7 +162,7 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
   {
     title: "Facturación y pago",
     body: [
-      "Se emite una única factura por evento tras la validación de las horas, que se pone a disposición en el espacio de empresa. El importe se carga en el medio de pago registrado en la reserva (mandato SEPA o tarjeta) y es exigible en un plazo de [plazo] días. Todo retraso da lugar a penalizaciones al tipo de [tipo] y a la indemnización fija por gastos de cobro de 40 € prevista en el artículo D. 441-5 del Código de Comercio francés.",
+      "Se emite una única factura por evento tras la validación de las horas, que se pone a disposición en el espacio de empresa. El importe se carga en el medio de pago registrado en la reserva (mandato SEPA o tarjeta) y es exigible en un plazo de 30 días. Todo retraso da lugar a penalizaciones a un tipo igual a tres veces el tipo de interés legal francés y a la indemnización fija por gastos de cobro de 40 € prevista en el artículo D. 441-5 del Código de Comercio francés.",
       "Cualquier corrección de una factura emitida (error, gesto comercial, reclamación aceptada) se realiza mediante una factura rectificativa, disponible en el espacio de empresa: se reembolsa en el medio de pago utilizado si la factura ya se ha abonado, o se descuenta del próximo cargo.",
     ],
   },
@@ -185,17 +185,17 @@ export const cgv = (feePct: string, cancellation: string[], vatExempt = false): 
     body: [
       "Cualquier modificación o cancelación se realiza desde el espacio de empresa. Los gastos de cancelación dependen del plazo entre la cancelación y el primer día reservado (montaje incluido):",
       cancellation,
-      "El porcentaje se aplica a la remuneración prevista de los autónomos que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y, en su caso, el IVA; estos autónomos reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación. [Baremo pendiente de validación jurídica.]",
+      "El porcentaje se aplica a la remuneración prevista de los autónomos que hubieran aceptado su misión en la fecha de cancelación, incrementada con los gastos de servicio y, en su caso, el IVA; estos autónomos reciben la misma proporción de su remuneración en concepto de indemnización. El baremo aplicable es el vigente en la fecha de confirmación de la reserva. El importe exacto se muestra antes de cualquier cancelación.",
     ],
   },
   {
     title: "No elusión de la plataforma",
     body: [
       "Durante 12 meses a partir de la presentación de un perfil en stand-by (selección para una reserva, página de perfiles verificados) o, si es posterior, de la última misión realizada con esa persona a través de la plataforma, la empresa expositora se compromete a no contratar, directamente o por persona interpuesta y fuera de stand-by, al comercial, azafato/a, animador/a, demostrador/a, intérprete o consultor/a de prensa autónomo correspondiente, ya sea como prestación de servicios, contrato de trabajo o a través de otra estructura.",
-      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales. [Cláusula pendiente de validación por el abogado.]",
+      "Todo incumplimiento conlleva el pago al editor de una indemnización a tanto alzado de **950 € por perfil afectado**, en concepto de cláusula penal (art. 1231-5 del Código Civil francés), sin perjuicio de daños y perjuicios adicionales.",
     ],
   },
-  { title: "Reclamaciones", body: ["Cualquier reclamación relativa a un servicio debe enviarse a través de la página de {Contacto|/contact} en un plazo de [plazo] días tras el final del evento."] },
+  { title: "Reclamaciones", body: ["Cualquier reclamación relativa a un servicio debe enviarse a través de la página de {Contacto|/contact} en un plazo de 30 días tras el final del evento."] },
   { title: "Legislación aplicable", body: ["Las presentes condiciones se rigen por el derecho francés. En caso de litigio, y a falta de acuerdo amistoso, serán competentes los tribunales del domicilio social del editor."] },
 ];
 
@@ -239,13 +239,13 @@ export const CONFIDENTIALITE: DocSection[] = [
   {
     title: "Plazos de conservación",
     body: [
-      "Cuentas: durante la relación contractual y después [plazo], o hasta que el usuario las elimine. Documentos contables: 10 años, vinculados a una cuenta anonimizada en caso de eliminación. Leads: se eliminan automáticamente tras el plazo fijado por stand-by ([plazo, 365 días por defecto]). Rastreadores: 13 meses como máximo.",
+      "Cuentas: durante la relación contractual y después 3 años, o hasta que el usuario las elimine. Documentos contables: 10 años, vinculados a una cuenta anonimizada en caso de eliminación. Leads: se eliminan automáticamente tras el plazo fijado por stand-by (365 días por defecto). Rastreadores: 13 meses como máximo.",
     ],
   },
   {
     title: "Sus derechos",
     body: [
-      "Usted dispone de los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad, así como del derecho a establecer directrices sobre sus datos tras su fallecimiento. Desde la página {Mis datos personales|/compte}, puede descargar sus datos y eliminar usted mismo su cuenta. Para cualquier otra solicitud: [correo electrónico]. Puede presentar una reclamación ante la CNIL (cnil.fr).",
+      `Usted dispone de los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad, así como del derecho a establecer directrices sobre sus datos tras su fallecimiento. Desde la página {Mis datos personales|/compte}, puede descargar sus datos y eliminar usted mismo su cuenta. Para cualquier otra solicitud: ${P.email}. Puede presentar una reclamación ante la CNIL (cnil.fr).`,
     ],
   },
   {
@@ -257,14 +257,14 @@ export const CONFIDENTIALITE: DocSection[] = [
 export const ACCESSIBILITE: DocSection[] = [
   {
     title: "Estado de conformidad",
-    body: ["El sitio stand-by es **parcialmente conforme** con el referencial francés de accesibilidad (RGAA), versión 4.1. Tasa de conformidad: [xx %, tras la auditoría]."],
+    body: ["El sitio stand-by es **parcialmente conforme** con el referencial francés de accesibilidad (RGAA), versión 4.1. Tasa de conformidad: aún no medida; está prevista una auditoría completa."],
   },
-  { title: "Contenidos no accesibles", body: ["Las no conformidades y exenciones detectadas durante la auditoría se enumerarán aquí: [pendiente tras la auditoría]."] },
+  { title: "Contenidos no accesibles", body: ["Las no conformidades y exenciones se enumerarán aquí tras la auditoría completa."] },
   {
     title: "Elaboración de esta declaración",
     body: [
-      "Esta declaración se elaboró el [fecha] a partir de una auditoría realizada por [organismo o autoevaluación] sobre una muestra representativa de páginas: inicio, proceso de reserva, espacios de empresa y de autónomo, registros, páginas legales.",
-      "Tecnologías utilizadas: HTML, CSS, JavaScript. Entorno de pruebas: [navegadores y lectores de pantalla].",
+      "Esta declaración se elaboró el 22 de diciembre de 2026 a partir de una autoevaluación de una muestra representativa de páginas: inicio, proceso de reserva, espacios de empresa y de autónomo, registros, páginas legales.",
+      "Tecnologías utilizadas: HTML, CSS, JavaScript. Entorno de pruebas: Chromium, con controles automatizados (axe-core).",
     ],
   },
   {
